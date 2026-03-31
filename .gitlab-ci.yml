@@ -1,11 +1,16 @@
-variables:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
-
 stages:
+  - test
   - build
 
-build:
+frontend-test:
+  stage: test
+  script:
+    - pnpm install --frozen-lockfile
+    - pnpm run format:check
+    - pnpm run lint
+
+frontend-build:
   stage: build
   script:
-    - pnpm install
+    - pnpm install --frozen-lockfile
     - pnpm run build
