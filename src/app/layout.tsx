@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { AppLayout } from "@/components/layout/app-layout";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -25,8 +26,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html
+      lang="en"
+      className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} h-full antialiased`}
+    >
+      <body className="h-full overflow-hidden">
+        <AppLayout>{children}</AppLayout>
+      </body>
     </html>
   );
 }

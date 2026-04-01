@@ -52,51 +52,52 @@
   /* Project design tokens (BAS world design language) */
 
   /* Brand greens */
-  --green:       #00a651;
-  --green-dark:  #007a3d;
-  --green-10:    #e6f6ee;
-  --green-20:    #c3eacf;
+  --green: #00a651;
+  --green-dark: #007a3d;
+  --green-light: #5ee090;
+  --green-10: #e6f6ee;
+  --green-20: #c3eacf;
 
   /* Sidebar-specific */
-  --sb-bg:       #0f1910;
-  --sb-row:      rgba(255, 255, 255, 0.055);
-  --sb-active:   rgba(0, 166, 81, 0.18);
-  --sb-border:   rgba(255, 255, 255, 0.07);
+  --sb-bg: #0f1910;
+  --sb-row: rgba(255, 255, 255, 0.055);
+  --sb-active: rgba(0, 166, 81, 0.18);
+  --sb-border: rgba(255, 255, 255, 0.07);
 
   /* Text hierarchy */
-  --txt-p:       #111827;
-  --txt-s:       #4b5563;
-  --txt-m:       #9ca3af;
+  --txt-p: #111827;
+  --txt-s: #4b5563;
+  --txt-m: #9ca3af;
 
   /* Borders */
   --border-default: #e5e7eb;
-  --border-soft:    #f1f3f2;
+  --border-soft: #f1f3f2;
 
   /* Surfaces */
-  --bg:          #f4f6f5;
-  --white:       #ffffff;
+  --bg: #f4f6f5;
+  --white: #ffffff;
 
   /* Semantic status colors */
-  --red:         #dc2626;
-  --red-10:      #fee2e2;
-  --amber:       #d97706;
-  --amber-10:    #fef3c7;
-  --blue:        #2563eb;
-  --blue-10:     #eff6ff;
-  --purple:      #7c3aed;
-  --purple-10:   #ede9fe;
+  --red: #dc2626;
+  --red-10: #fee2e2;
+  --amber: #d97706;
+  --amber-10: #fef3c7;
+  --blue: #2563eb;
+  --blue-10: #eff6ff;
+  --purple: #7c3aed;
+  --purple-10: #ede9fe;
 
   /* Elevation */
-  --shadow-sm:   0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md:   0 4px 16px rgba(0, 0, 0, 0.09);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.09);
 
   /* Geometry */
-  --r:    8px;
+  --r: 8px;
   --r-lg: 12px;
 
   /* Layout constants */
   --sw: 240px;
-  --th: 58px;
+  --th: 67px;
 
   /* Typography */
   --font: "IBM Plex Sans", sans-serif;
@@ -105,49 +106,49 @@
   /* shadcn semantic (names shadcn expects) tokens mapped to project tokens  */
   /* when shadcn asks for --primary, give it BAS world green */
 
-  --background:           var(--bg);
-  --foreground:           var(--txt-p);
+  --background: var(--bg);
+  --foreground: var(--txt-p);
 
-  --card:                 var(--white);
-  --card-foreground:      var(--txt-p);
+  --card: var(--white);
+  --card-foreground: var(--txt-p);
 
-  --popover:              var(--white);
-  --popover-foreground:   var(--txt-p);
+  --popover: var(--white);
+  --popover-foreground: var(--txt-p);
 
   /* Primary = brand green: CTAs, active links, focus rings */
-  --primary:              var(--green);
-  --primary-foreground:   var(--white);
+  --primary: var(--green);
+  --primary-foreground: var(--white);
 
   /* Secondary = subtle green tint: badge backgrounds, light-emphasis states */
-  --secondary:            var(--green-10);
+  --secondary: var(--green-10);
   --secondary-foreground: var(--green-dark);
 
   /* Muted = near-white grey: disabled surfaces, ghost backgrounds */
-  --muted:                var(--border-soft);
-  --muted-foreground:     var(--txt-m);
+  --muted: var(--border-soft);
+  --muted-foreground: var(--txt-s);
 
   /* Accent = same tint as secondary; used by shadcn hover/active patterns */
-  --accent:               var(--green-10);
-  --accent-foreground:    var(--txt-p);
+  --accent: var(--green-10);
+  --accent-foreground: var(--txt-p);
 
-  --destructive:          var(--red);
+  --destructive: var(--red);
 
-  --border:               var(--border-default);
-  --input:                var(--border-default);
+  --border: var(--border-default);
+  --input: var(--border-default);
 
-  --ring:                 var(--green);
-  --radius:               var(--r);
+  --ring: var(--green);
+  --radius: var(--r);
 
   /*  Sidebar tokens  */
 
-  --sidebar:                    var(--sb-bg);
-  --sidebar-foreground:         rgba(255, 255, 255, 0.85);
-  --sidebar-primary:            var(--green);
+  --sidebar: var(--sb-bg);
+  --sidebar-foreground: rgba(255, 255, 255, 0.6);
+  --sidebar-primary: var(--green);
   --sidebar-primary-foreground: var(--white);
-  --sidebar-accent:             var(--sb-active);
-  --sidebar-accent-foreground:  var(--white);
-  --sidebar-border:             var(--sb-border);
-  --sidebar-ring:               var(--green);
+  --sidebar-accent: var(--sb-active);
+  --sidebar-accent-foreground: var(--green-light);
+  --sidebar-border: var(--sb-border);
+  --sidebar-ring: var(--green);
 
   /*  Chart tokens (semantic palette order)  */
 
