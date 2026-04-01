@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableHead, TableHeader, TableRow, TableCell } from "@/components/ui/table";
 
 export default function ProductsPage() {
   return (
@@ -29,6 +29,12 @@ export default function ProductsPage() {
               <TableHead>Category</TableHead>
             </TableRow>
           </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableCell> Thing </TableCell>
+              <TableCell> Category Thing</TableCell>
+            </TableRow>
+          </TableBody>
         </Table>
       </div>
 
