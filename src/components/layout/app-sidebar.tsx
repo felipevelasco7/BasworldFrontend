@@ -25,6 +25,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import type { SidebarStats } from "@/lib/types";
 
 type BadgeVariant = "default" | "alert";
 
@@ -32,7 +33,7 @@ type NavItem = {
   label: string;
   href: string;
   icon: React.ElementType;
-  badge?: string;
+  badgeKey?: keyof SidebarStats;
   badgeVariant?: BadgeVariant;
 };
 
@@ -41,7 +42,7 @@ type NavSection = {
   items: NavItem[];
 };
 
-const nav: NavSection[] = [
+const navStructure: NavSection[] = [
   {
     label: "Overview",
     items: [{ label: "Dashboard", href: "/", icon: LayoutDashboard }],
@@ -49,8 +50,8 @@ const nav: NavSection[] = [
   {
     label: "Catalogue",
     items: [
-      { label: "Products", href: "/products", icon: Package, badge: "284" },
-      { label: "Categories", href: "/categories", icon: Layers, badge: "32" },
+      { label: "Products", href: "/products", icon: Package, badgeKey: "products" },
+      { label: "Categories", href: "/categories", icon: Layers, badgeKey: "categories" },
     ],
   },
   {
@@ -60,7 +61,7 @@ const nav: NavSection[] = [
         label: "Availability",
         href: "/availability",
         icon: CalendarDays,
-        badge: "3",
+        badgeKey: "availability",
         badgeVariant: "alert",
       },
       { label: "Pricing", href: "/pricing", icon: CircleDollarSign },
@@ -68,7 +69,7 @@ const nav: NavSection[] = [
         label: "Eligibility Rules",
         href: "/eligibility-rules",
         icon: ShieldCheck,
-        badge: "2",
+        badgeKey: "eligibilityRules",
         badgeVariant: "alert",
       },
     ],
@@ -76,8 +77,8 @@ const nav: NavSection[] = [
   {
     label: "Setup",
     items: [
-      { label: "Depots", href: "/depots", icon: Warehouse, badge: "12" },
-      { label: "Countries", href: "/countries", icon: Globe, badge: "24" },
+      { label: "Depots", href: "/depots", icon: Warehouse, badgeKey: "depots" },
+      { label: "Countries", href: "/countries", icon: Globe, badgeKey: "countries" },
     ],
   },
 ];
@@ -99,13 +100,17 @@ function NavBadge({ count, variant = "default" }: { count: string; variant?: Bad
   );
 }
 
-export function AppSidebar() {
+interface AppSidebarProps {
+  stats: SidebarStats;
+}
+
+export function AppSidebar({ stats }: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
     <Sidebar collapsible="offcanvas" className="border-r-0! border-sidebar-border">
       {/* Brand header — height matches topbar via --th token */}
-      <SidebarHeader className="h-(--th) flex-row items-center gap-0 border-b border-sidebar-border p-0 px-4">
+      <SidebarHeader className="h-[var(--th)] flex-row items-center gap-0 border-b border-sidebar-border p-0 px-4">
         <Link href="/">
           <Image
             src="/Full-BAS-World-Logo.avif"
@@ -119,7 +124,7 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        {nav.map((section) => (
+        {navStructure.map((section) => (
           <SidebarGroup key={section.label} className="px-2.5 pb-2 pt-3.75">
             {/* Section label — 9.5px semibold from Figma */}
             <SidebarGroupLabel className="h-auto px-0 pb-1 text-[9.5px] font-semibold uppercase tracking-wider">
@@ -130,6 +135,7 @@ export function AppSidebar() {
               <SidebarMenu>
                 {section.items.map((item) => {
                   const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+                  const badgeCount = item.badgeKey ? String(stats[item.badgeKey]) : undefined;
 
                   return (
                     <SidebarMenuItem key={item.href}>
@@ -148,8 +154,8 @@ export function AppSidebar() {
                           )}
                           <item.icon />
                           <span>{item.label}</span>
-                          {item.badge && (
-                            <NavBadge count={item.badge} variant={item.badgeVariant} />
+                          {badgeCount && (
+                            <NavBadge count={badgeCount} variant={item.badgeVariant} />
                           )}
                         </Link>
                       </SidebarMenuButton>
