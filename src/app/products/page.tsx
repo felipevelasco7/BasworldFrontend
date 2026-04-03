@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import ViewProducts from "../../components/shared/datatable";
-import { products } from "../../lib/mock/product";
+import { mockProducts } from "@/lib/mock/products";
 import SearchFilter from "../../components/shared/productfilter";
 import { Product } from "@/lib/types/product";
 const productColumns = [
@@ -40,7 +40,7 @@ export default function ProductsPage() {
 
       <SearchFilter />
 
-      <ViewProducts data={products} columns={productColumns} />
+      <ViewProducts data={mockProducts} columns={productColumns} />
     </div>
   );
 }
