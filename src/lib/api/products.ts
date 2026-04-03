@@ -17,7 +17,7 @@ export async function getProducts(): Promise<Product[]> {
  * Example: return await fetch(`/api/products/${id}`).then(r => r.json())
  */
 
-export async function getProduct(id: string): Promise<Product | null> {
+export async function getProduct(id: number): Promise<Product | null> {
   const product = mockProducts.find((p) => p.id === id);
   return product || null;
 }
@@ -36,7 +36,7 @@ export async function getProduct(id: string): Promise<Product | null> {
 export async function createProduct(input: CreateProductInput): Promise<Product> {
   //Mock response
   const newProduct: Product = {
-    id: `product_${Date.now()}`,
+    id: Date.now(), //okay
     name: input.name,
     description: input.description,
     category: input.category,
@@ -58,7 +58,7 @@ export async function updateProduct(
   input: Partial<CreateProductInput>,
 ): Promise<Product> {
   // Mock response - in real implementation, this would update the product
-  const existingProduct = await getProduct(id);
+  const existingProduct = await getProduct(Number(id));
   if (!existingProduct) {
     throw new Error("Product not found");
   }

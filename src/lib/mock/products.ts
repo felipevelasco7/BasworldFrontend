@@ -23,7 +23,7 @@ export const mockProducts: Product[] = [
     id: 3,
     name: "BAS Delivery Service",
     description: "Delivery service for very old trucks",
-    category: "Service",
+    category: "Services",
     status: "active",
     createdAt: "2026-01-05",
     updatedAt: "2026-01-06",

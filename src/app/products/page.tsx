@@ -5,6 +5,7 @@ import ViewProducts from "../../components/shared/datatable";
 import { mockProducts } from "@/lib/mock/products";
 import SearchFilter from "../../components/shared/productfilter";
 import { Product } from "@/lib/types/product";
+
 const productColumns = [
   {
     header: "Product Name",
@@ -19,6 +20,7 @@ const productColumns = [
     render: (item: Product) => item.status,
   },
 ];
+
 export default function ProductsPage() {
   return (
     <div className="flex flex-col gap-8">
