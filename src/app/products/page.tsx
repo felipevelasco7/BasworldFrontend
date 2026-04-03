@@ -1,27 +1,39 @@
+"use client";
 import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import ViewProducts from "../../components/shared/datatable";
 import { mockProducts } from "@/lib/mock/products";
 import SearchFilter from "../../components/shared/productfilter";
 import { Product } from "@/lib/types/product";
+import { Column } from "../../components/shared/datatable";
 
-const productColumns = [
+const productColumns: Column<Product>[] = [
   {
     header: "Product Name",
     render: (item: Product) => item.name,
+    key: "name",
+    filterable: false,
   },
   {
     header: "Category",
+    key: "category",
     render: (item: Product) => item.category,
+    filterable: true,
   },
   {
     header: "Status",
+    key: "status",
     render: (item: Product) => item.status,
+    filterable: true,
   },
 ];
 
 export default function ProductsPage() {
+  const filterableColumns = productColumns.filter((column) => column.filterable);
+  const [filters, setFilters] = useState<Record<string, string>>({});
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex w-full items-start justify-between">
@@ -39,8 +51,12 @@ export default function ProductsPage() {
           </Link>
         </Button>
       </div>
-
-      <SearchFilter />
+      <SearchFilter
+        columns={productColumns}
+        data={mockProducts}
+        filters={filters}
+        onFiltersChange={setFilters}
+      />
 
       <ViewProducts data={mockProducts} columns={productColumns} />
     </div>

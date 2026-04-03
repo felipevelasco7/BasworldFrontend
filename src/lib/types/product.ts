@@ -2,7 +2,7 @@ export interface Product {
   id: number;
   name: string;
   description: string;
-  category?: string;
+  category: string;
   status: "active" | "inactive" | "draft";
   createdAt: string;
   updatedAt: string;

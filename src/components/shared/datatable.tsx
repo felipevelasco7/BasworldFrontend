@@ -6,10 +6,13 @@ import {
   TableRow,
   TableCell,
 } from "@/components/ui/table";
+import { Badge } from "../ui/badge";
 
-type Column<T> = {
+export type Column<T> = {
   header: string;
+  key: keyof T;
   render: (item: T) => React.ReactNode;
+  filterable: boolean;
 };
 
 type ViewProductsProps<T> = {

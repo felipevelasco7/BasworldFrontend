@@ -39,7 +39,7 @@ export async function createProduct(input: CreateProductInput): Promise<Product>
     id: Date.now(), //okay
     name: input.name,
     description: input.description,
-    category: input.category,
+    category: input.category ?? "Uncategorized",
     status: "draft",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
