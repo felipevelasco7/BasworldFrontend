@@ -1,6 +1,6 @@
-import type { Product } from "@/lib/types";
+import type { Product } from "@/lib/types/product";
 import { Button } from "@/components/ui/button";
-import Link from "next/dist/client/link";
+import Link from "next/link";
 import { Pencil } from "lucide-react";
 
 interface ProductDetailsCardProps {
