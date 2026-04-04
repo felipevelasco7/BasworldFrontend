@@ -22,28 +22,25 @@ export function ProductDetailsCard({ product }: ProductDetailsCardProps) {
         <div>
           <p className="text-sm font-semibold text-muted-foreground">Product details</p>
           <h1 className="mt-1 text-2xl font-bold text-foreground">{product.name}</h1>
-          
         </div>
-        
+
         <div className="flex gap-2 items-center">
           <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
             {product.status}
           </span>
-        
-          <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"  >
-            
+
+          <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold">
             <Link href={`/products/edit/${product.id}`}>
               <Pencil size={10} />
               Edit Product
             </Link>
           </Button>
         </div>
-
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <div>
-          <p className="text-sm text-muted-foreground font-semibold" >Description</p>
+          <p className="text-sm text-muted-foreground font-semibold">Description</p>
           <p className="mt-1 text-sm text-foreground">{product.description}</p>
         </div>
 
