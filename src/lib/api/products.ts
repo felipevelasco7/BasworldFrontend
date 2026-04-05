@@ -48,7 +48,7 @@ export async function updateProduct(
   input: Partial<CreateProductInput>,
 ): Promise<Product> {
   // Mock response - in real implementation, this would update the product
-  const existingProduct = await getProduct(id);
+  const existingProduct = await getProduct(Number(id));
   if (!existingProduct) {
     throw new Error("Product not found");
   }

@@ -1,24 +1,64 @@
+"use client";
 import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
+import ViewProducts from "../../components/shared/datatable";
+import { mockProducts } from "@/lib/mock/products";
+import SearchFilter from "../../components/shared/productfilter";
+import { Product } from "@/lib/types/product";
+import { Column } from "../../components/shared/datatable";
+
+const productColumns: Column<Product>[] = [
+  {
+    header: "Product Name",
+    render: (item: Product) => item.name,
+    key: "name",
+    filterable: false,
+  },
+  {
+    header: "Category",
+    key: "category",
+    render: (item: Product) => item.category,
+    filterable: true,
+  },
+  {
+    header: "Status",
+    key: "status",
+    render: (item: Product) => item.status,
+    filterable: true,
+  },
+];
 
 export default function ProductsPage() {
-  return (
-    <div className="flex items-start justify-between">
-      <div>
-        <h1 className="text-[22px] font-bold leading-tight text-foreground">Products</h1>
-        <p className="mt-1 text-[13px] text-muted-foreground">
-          Create and manage cross-sell products. Use Availability, Pricing, and Eligibility Rules to
-          configure each product.
-        </p>
-      </div>
+  const filterableColumns = productColumns.filter((column) => column.filterable);
+  const [filters, setFilters] = useState<Record<string, string>>({});
 
-      <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold">
-        <Link href="/products/create">
-          <Plus size={14} strokeWidth={2.5} />
-          Create Product
-        </Link>
-      </Button>
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex w-full items-start justify-between">
+        <div>
+          <h1 className="text-[22px] font-bold leading-tight text-foreground">Products</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            Create and manage cross-sell products. Use Availability, Pricing, and Eligibility Rules
+            to configure each product.
+          </p>
+        </div>
+        <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold">
+          <Link href="/products/create">
+            <Plus size={14} strokeWidth={2.5} />
+            Create Product
+          </Link>
+        </Button>
+      </div>
+      <SearchFilter
+        columns={productColumns}
+        data={mockProducts}
+        filters={filters}
+        onFiltersChange={setFilters}
+      />
+
+      <ViewProducts data={mockProducts} columns={productColumns} />
     </div>
   );
 }
