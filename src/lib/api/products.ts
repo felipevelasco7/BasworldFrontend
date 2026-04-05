@@ -22,30 +22,20 @@ export async function getProduct(id: number): Promise<Product | null> {
   return product || null;
 }
 
-/**
- * Create a new product
- * TODO: Replace with real API call to backend
- * Example:
- * return await fetch('/api/products', {
- *   method: 'POST',
- *   headers: { 'Content-Type': 'application/json' },
- *   body: JSON.stringify(input)
- * }).then(r => r.json())
- */
-
 export async function createProduct(input: CreateProductInput): Promise<Product> {
-  //Mock response
-  const newProduct: Product = {
-    id: Date.now(), //okay
-    name: input.name,
-    description: input.description,
-    category: input.category ?? "Uncategorized",
-    status: "draft",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const res = await fetch(`${apiUrl}/products/create`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
 
-  return newProduct;
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error((error as { message?: string }).message ?? "Failed to create product");
+  }
+
+  return res.json() as Promise<Product>;
 }
 
 /**
@@ -54,7 +44,7 @@ export async function createProduct(input: CreateProductInput): Promise<Product>
  */
 
 export async function updateProduct(
-  id: string,
+  id: number,
   input: Partial<CreateProductInput>,
 ): Promise<Product> {
   // Mock response - in real implementation, this would update the product
@@ -66,7 +56,6 @@ export async function updateProduct(
   const updatedProduct: Product = {
     ...existingProduct,
     ...input,
-    updatedAt: new Date().toISOString(),
   };
 
   return updatedProduct;
