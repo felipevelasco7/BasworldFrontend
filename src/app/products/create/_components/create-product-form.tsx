@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,14 @@ import type { ProductType } from "@/lib/types/product";
 
 type ProductStatus = "active" | "draft" | "archived";
 
+type FormValues = {
+  name: string;
+  description: string;
+  productType: string | null;
+  category: string | null;
+  status: ProductStatus;
+};
+
 const PRODUCT_TYPES = ["Physical", "Documents", "Services"];
 
 const PRODUCT_TYPE_MAP: Record<string, ProductType> = {
@@ -73,45 +81,41 @@ const STATUS_INDICATOR_CLASSES: Record<ProductStatus, string> = {
 
 export function CreateProductForm() {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [productType, setProductType] = useState<string | null>(null);
-  const [category, setCategory] = useState<string | null>(null);
-  const [status, setStatus] = useState<ProductStatus>("draft");
-  const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState<{ name?: string; productType?: string }>({});
 
-  async function handleSave() {
-    const next: typeof errors = {};
-    if (!name.trim()) next.name = "Product name is required.";
-    const mappedType = productType ? PRODUCT_TYPE_MAP[productType] : undefined;
-    if (!mappedType) next.productType = "Please select a product type.";
-    if (Object.keys(next).length) {
-      setErrors(next);
-      return;
-    }
-    setErrors({});
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({
+    defaultValues: {
+      name: "",
+      description: "",
+      productType: null,
+      category: null,
+      status: "draft",
+    },
+  });
 
-    setIsLoading(true);
+  async function onSubmit(data: FormValues) {
+    const mappedType = PRODUCT_TYPE_MAP[data.productType!];
     try {
       await createProduct({
-        name,
-        description,
-        status: status.toUpperCase() as "ACTIVE" | "DRAFT" | "ARCHIVED",
+        name: data.name,
+        description: data.description,
+        status: data.status.toUpperCase() as "ACTIVE" | "DRAFT" | "ARCHIVED",
         productType: mappedType,
-        category: category ?? undefined,
+        category: data.category ?? undefined,
       });
       toast.success("Product created", {
-        description:
-          "Complete the setup by configuring availability, pricing, and eligibility rules.",
+        //description:
+        //"Complete the setup by configuring availability, pricing, and eligibility rules.",
       });
       router.push("/products");
     } catch (err) {
       toast.error("Failed to create product", {
         description: err instanceof Error ? err.message : "Something went wrong.",
       });
-    } finally {
-      setIsLoading(false);
     }
   }
 
@@ -133,14 +137,10 @@ export function CreateProductForm() {
           <Input
             placeholder="e.g. Winter Tyre Set 22.5″"
             className="h-9.5 text-[13.5px]"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              setErrors((p) => ({ ...p, name: undefined }));
-            }}
             aria-invalid={!!errors.name}
+            {...register("name", { required: "Product name is required." })}
           />
-          {errors.name && <p className="text-[11.5px] text-destructive">{errors.name}</p>}
+          {errors.name && <p className="text-[11.5px] text-destructive">{errors.name.message}</p>}
         </div>
 
         {/* Description */}
@@ -151,8 +151,7 @@ export function CreateProductForm() {
           <Textarea
             placeholder="Briefly describe what this product is and when it applies…"
             className="min-h-15 text-[13.5px]"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            {...register("description")}
           />
           <p className="text-[11.5px] text-muted-foreground">
             Optional. Shown to sales staff for context.
@@ -167,32 +166,36 @@ export function CreateProductForm() {
               <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
                 Type <span className="text-destructive">*</span>
               </label>
-              <Combobox
-                items={PRODUCT_TYPES}
-                value={productType}
-                onValueChange={(v) => {
-                  setProductType(v);
-                  setErrors((p) => ({ ...p, productType: undefined }));
-                }}
-              >
-                <ComboboxInput
-                  placeholder="Select a type"
-                  className="h-9.5"
-                  aria-invalid={!!errors.productType}
-                />
-                <ComboboxContent>
-                  <ComboboxList>
-                    {(label: string) => (
-                      <ComboboxItem key={label} value={label}>
-                        {label}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                  <ComboboxEmpty>No results.</ComboboxEmpty>
-                </ComboboxContent>
-              </Combobox>
+              <Controller
+                name="productType"
+                control={control}
+                rules={{ required: "Please select a product type." }}
+                render={({ field }) => (
+                  <Combobox
+                    items={PRODUCT_TYPES}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <ComboboxInput
+                      placeholder="Select a type"
+                      className="h-9.5"
+                      aria-invalid={!!errors.productType}
+                    />
+                    <ComboboxContent>
+                      <ComboboxList>
+                        {(label: string) => (
+                          <ComboboxItem key={label} value={label}>
+                            {label}
+                          </ComboboxItem>
+                        )}
+                      </ComboboxList>
+                      <ComboboxEmpty>No results.</ComboboxEmpty>
+                    </ComboboxContent>
+                  </Combobox>
+                )}
+              />
               {errors.productType && (
-                <p className="text-[11.5px] text-destructive">{errors.productType}</p>
+                <p className="text-[11.5px] text-destructive">{errors.productType.message}</p>
               )}
             </div>
 
@@ -201,13 +204,19 @@ export function CreateProductForm() {
               <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
                 Category
               </label>
-              <Combobox value={category} onValueChange={setCategory}>
-                <ComboboxInput placeholder="Select a category" className="h-9.5" />
-                <ComboboxContent>
-                  <ComboboxList />
-                  <ComboboxEmpty>No options.</ComboboxEmpty>
-                </ComboboxContent>
-              </Combobox>
+              <Controller
+                name="category"
+                control={control}
+                render={({ field }) => (
+                  <Combobox value={field.value} onValueChange={field.onChange}>
+                    <ComboboxInput placeholder="Select a category" className="h-9.5" />
+                    <ComboboxContent>
+                      <ComboboxList />
+                      <ComboboxEmpty>No options.</ComboboxEmpty>
+                    </ComboboxContent>
+                  </Combobox>
+                )}
+              />
             </div>
 
             {/* Subcategory */}
@@ -224,7 +233,6 @@ export function CreateProductForm() {
               </Combobox>
             </div>
           </div>
-          <p className="text-[11.5px] text-muted-foreground">Optional. Select a category first.</p>
         </div>
 
         {/* Status — selectable choice pills */}
@@ -232,29 +240,31 @@ export function CreateProductForm() {
           <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
             Status <span className="text-destructive">*</span>
           </label>
-          <RadioGroup
-            value={status}
-            onValueChange={(val) => setStatus(val as ProductStatus)}
-            className="flex gap-2"
-          >
-            {STATUS_OPTIONS.map(({ value, label }) => (
-              <div
-                key={value}
-                onClick={() => setStatus(value)}
-                className={cn(
-                  "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
-                  status === value ? STATUS_SELECTED_CLASSES[value] : STATUS_UNSELECTED,
-                )}
-              >
-                <RadioGroupItem
-                  value={value}
-                  id={`status-${value}`}
-                  className={cn("pointer-events-none", STATUS_INDICATOR_CLASSES[value])}
-                />
-                {label}
-              </div>
-            ))}
-          </RadioGroup>
+          <Controller
+            name="status"
+            control={control}
+            render={({ field }) => (
+              <RadioGroup value={field.value} onValueChange={field.onChange} className="flex gap-2">
+                {STATUS_OPTIONS.map(({ value, label }) => (
+                  <div
+                    key={value}
+                    onClick={() => field.onChange(value)}
+                    className={cn(
+                      "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
+                      field.value === value ? STATUS_SELECTED_CLASSES[value] : STATUS_UNSELECTED,
+                    )}
+                  >
+                    <RadioGroupItem
+                      value={value}
+                      id={`status-${value}`}
+                      className={cn("pointer-events-none", STATUS_INDICATOR_CLASSES[value])}
+                    />
+                    {label}
+                  </div>
+                ))}
+              </RadioGroup>
+            )}
+          />
           <p className="text-[11.5px] text-muted-foreground">
             Draft products are not visible to sales. You can activate after setup.
           </p>
@@ -288,11 +298,11 @@ export function CreateProductForm() {
         </AlertDialog>
 
         <Button
-          onClick={handleSave}
-          disabled={isLoading}
+          onClick={handleSubmit(onSubmit)}
+          disabled={isSubmitting}
           className="h-7.25 px-4 text-[13px] font-bold"
         >
-          {isLoading ? "Saving…" : "Save and continue →"}
+          {isSubmitting ? "Saving…" : "Save and continue →"}
         </Button>
       </CardFooter>
     </Card>
