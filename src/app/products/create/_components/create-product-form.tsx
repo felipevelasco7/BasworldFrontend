@@ -79,17 +79,18 @@ export function CreateProductForm() {
   const [category, setCategory] = useState<string | null>(null);
   const [status, setStatus] = useState<ProductStatus>("draft");
   const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState<{ name?: string; productType?: string }>({});
 
   async function handleSave() {
-    if (!name.trim()) {
-      toast.error("Product name is required.");
-      return;
-    }
+    const next: typeof errors = {};
+    if (!name.trim()) next.name = "Product name is required.";
     const mappedType = productType ? PRODUCT_TYPE_MAP[productType] : undefined;
-    if (!mappedType) {
-      toast.error("Please select a product type.");
+    if (!mappedType) next.productType = "Please select a product type.";
+    if (Object.keys(next).length) {
+      setErrors(next);
       return;
     }
+    setErrors({});
 
     setIsLoading(true);
     try {
@@ -131,10 +132,15 @@ export function CreateProductForm() {
           </label>
           <Input
             placeholder="e.g. Winter Tyre Set 22.5″"
-            className="h-[38px] text-[13.5px]"
+            className="h-9.5 text-[13.5px]"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value);
+              setErrors((p) => ({ ...p, name: undefined }));
+            }}
+            aria-invalid={!!errors.name}
           />
+          {errors.name && <p className="text-[11.5px] text-destructive">{errors.name}</p>}
         </div>
 
         {/* Description */}
@@ -161,8 +167,19 @@ export function CreateProductForm() {
               <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
                 Type <span className="text-destructive">*</span>
               </label>
-              <Combobox items={PRODUCT_TYPES} value={productType} onValueChange={setProductType}>
-                <ComboboxInput placeholder="Select a type" className="h-[38px]" />
+              <Combobox
+                items={PRODUCT_TYPES}
+                value={productType}
+                onValueChange={(v) => {
+                  setProductType(v);
+                  setErrors((p) => ({ ...p, productType: undefined }));
+                }}
+              >
+                <ComboboxInput
+                  placeholder="Select a type"
+                  className="h-9.5"
+                  aria-invalid={!!errors.productType}
+                />
                 <ComboboxContent>
                   <ComboboxList>
                     {(label: string) => (
@@ -174,6 +191,9 @@ export function CreateProductForm() {
                   <ComboboxEmpty>No results.</ComboboxEmpty>
                 </ComboboxContent>
               </Combobox>
+              {errors.productType && (
+                <p className="text-[11.5px] text-destructive">{errors.productType}</p>
+              )}
             </div>
 
             {/* Category */}
@@ -182,7 +202,7 @@ export function CreateProductForm() {
                 Category
               </label>
               <Combobox value={category} onValueChange={setCategory}>
-                <ComboboxInput placeholder="Select a category" className="h-[38px]" />
+                <ComboboxInput placeholder="Select a category" className="h-9.5" />
                 <ComboboxContent>
                   <ComboboxList />
                   <ComboboxEmpty>No options.</ComboboxEmpty>
@@ -196,7 +216,7 @@ export function CreateProductForm() {
                 Subcategory
               </label>
               <Combobox>
-                <ComboboxInput placeholder="Select a subcategory" className="h-[38px]" />
+                <ComboboxInput placeholder="Select a subcategory" className="h-9.5" />
                 <ComboboxContent>
                   <ComboboxList />
                   <ComboboxEmpty>No options.</ComboboxEmpty>
@@ -270,7 +290,7 @@ export function CreateProductForm() {
         <Button
           onClick={handleSave}
           disabled={isLoading}
-          className="h-[29px] px-4 text-[13px] font-bold"
+          className="h-7.25 px-4 text-[13px] font-bold"
         >
           {isLoading ? "Saving…" : "Save and continue →"}
         </Button>
