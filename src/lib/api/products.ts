@@ -7,20 +7,21 @@ import { mockProducts } from "@/lib/mock";
  * Example: return await fetch('/api/products').then(r => r.json())
  */
 
-export async function getProducts(): Promise<Product[]> {
-  return mockProducts;
-}
+export async function getProducts() {
+  const response = await fetch("http://localhost:8080/products");
 
+  if (!response.ok) {
+    throw new Error("Failed to fetch products");
+  }
+
+  return response.json();
+}
 /**
  * Get a single product by ID
  * TODO: Replace with real API call to backend
  * Example: return await fetch(`/api/products/${id}`).then(r => r.json())
  */
 
-export async function getProduct(id: number): Promise<Product | null> {
-  const product = mockProducts.find((p) => p.id === id);
-  return product || null;
-}
 
 export async function createProduct(input: CreateProductInput): Promise<Product> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
@@ -43,23 +44,7 @@ export async function createProduct(input: CreateProductInput): Promise<Product>
  * TODO: Replace with real API call to backend
  */
 
-export async function updateProduct(
-  id: number,
-  input: Partial<CreateProductInput>,
-): Promise<Product> {
-  // Mock response - in real implementation, this would update the product
-  const existingProduct = await getProduct(Number(id));
-  if (!existingProduct) {
-    throw new Error("Product not found");
-  }
 
-  const updatedProduct: Product = {
-    ...existingProduct,
-    ...input,
-  };
-
-  return updatedProduct;
-}
 
 /**
  * Delete a product

@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import ViewProducts from "../../components/shared/datatable";
-import { mockProducts } from "@/lib/mock/products";
 import SearchFilter from "../../components/shared/productfilter";
 import { Product } from "@/lib/types/product";
 import { Column } from "../../components/shared/datatable";
-
+import { getProducts } from "../../lib/api/products";
+//TODO: Add the badges and make the filtering work.
 const productColumns: Column<Product>[] = [
   {
     header: "Product Name",
@@ -17,9 +17,9 @@ const productColumns: Column<Product>[] = [
     filterable: false,
   },
   {
-    header: "Category",
-    key: "category",
-    render: (item: Product) => item.category,
+    header: "Type",
+    key: "productType",
+    render: (item: Product) => item.productType,
     filterable: true,
   },
   {
@@ -31,8 +31,20 @@ const productColumns: Column<Product>[] = [
 ];
 
 export default function ProductsPage() {
+  const [products, setProducts] = useState([]);
+
+useEffect(() => {
+  getProducts()
+    .then((data) => {
+      setProducts(data);
+    })
+    .catch((error) => {
+      console.error(error);
+    });
+}, []);
   const filterableColumns = productColumns.filter((column) => column.filterable);
   const [filters, setFilters] = useState<Record<string, string>>({});
+
 
   return (
     <div className="flex flex-col gap-8">
@@ -53,12 +65,12 @@ export default function ProductsPage() {
       </div>
       <SearchFilter
         columns={productColumns}
-        data={mockProducts}
+        data={products}
         filters={filters}
         onFiltersChange={setFilters}
       />
 
-      <ViewProducts data={mockProducts} columns={productColumns} />
+      <ViewProducts data={products} columns={productColumns} />
     </div>
   );
 }
