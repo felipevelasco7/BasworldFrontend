@@ -33,18 +33,17 @@ const productColumns: Column<Product>[] = [
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
 
-useEffect(() => {
-  getProducts()
-    .then((data) => {
-      setProducts(data);
-    })
-    .catch((error) => {
-      console.error(error);
-    });
-}, []);
+  useEffect(() => {
+    getProducts()
+      .then((data) => {
+        setProducts(data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  }, []);
   const filterableColumns = productColumns.filter((column) => column.filterable);
   const [filters, setFilters] = useState<Record<string, string>>({});
-
 
   return (
     <div className="flex flex-col gap-8">

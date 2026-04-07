@@ -22,7 +22,6 @@ export async function getProducts() {
  * Example: return await fetch(`/api/products/${id}`).then(r => r.json())
  */
 
-
 export async function createProduct(input: CreateProductInput): Promise<Product> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
   const res = await fetch(`${apiUrl}/products/create`, {
@@ -43,8 +42,6 @@ export async function createProduct(input: CreateProductInput): Promise<Product>
  * Update an existing product
  * TODO: Replace with real API call to backend
  */
-
-
 
 /**
  * Delete a product
