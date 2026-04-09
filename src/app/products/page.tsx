@@ -7,7 +7,7 @@ import ViewProducts from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
 import { Product } from "@/lib/types/product";
 import { Column } from "../../components/shared/datatable";
-import { getProducts } from "../../lib/api/products";
+import { getProducts, getFilteredProducts } from "../../lib/api/products";
 //TODO: Add the badges and make the filtering work.
 const productColumns: Column<Product>[] = [
   {
@@ -30,20 +30,27 @@ const productColumns: Column<Product>[] = [
   },
 ];
 
+const [filters, setFilters] = useState<Record<string, string>>({});
+
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    getProducts()
-      .then((data) => {
-        setProducts(data);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  }, []);
+    const hasFilters = Object.values(filters).some((value) => value !== "");
+
+    if (!hasFilters) {
+      getProducts()
+        .then((data) => setProducts(data))
+        .catch((error) => console.error(error));
+      return;
+    }
+
+    getFilteredProducts(filters)
+      .then((data) => setProducts(data))
+      .catch((error) => console.error(error));
+  }, [filters]);
+
   const filterableColumns = productColumns.filter((column) => column.filterable);
-  const [filters, setFilters] = useState<Record<string, string>>({});
 
   return (
     <div className="flex flex-col gap-8">
