@@ -36,14 +36,14 @@ export async function getFilteredProducts(filters: Record<string, string>) {
   });
 
   const response = await fetch(`/products/filter?${params.toString()}`, {
-  credentials: "include",
-});
+    credentials: "include",
+  });
 
-if (!response.ok) {
-  throw new Error("Failed to fetch filtered products");
-}
+  if (!response.ok) {
+    throw new Error("Failed to fetch filtered products");
+  }
 
-return await response.json();
+  return await response.json();
 }
 /**
  * Get a single product by ID

@@ -7,7 +7,7 @@ import ViewProducts from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
 import { Product, ProductStatus, ProductType } from "@/lib/types/product";
 import { Column } from "../../components/shared/datatable";
-import { getProducts } from "../../lib/api/products";
+import { getProducts, getFilteredProducts } from "../../lib/api/products";
 //TODO: make the filtering work.
 
 const productColumns: Column<Product>[] = [
@@ -70,7 +70,7 @@ const STATUS_BADGE_CONFIG: Record<
 };
 
 export default function ProductsPage() {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<Product[]>([]);
 
   useEffect(() => {
     getProducts()
@@ -81,7 +81,17 @@ export default function ProductsPage() {
         console.error(error);
       });
   }, []);
-  const filterableColumns = productColumns.filter((column) => column.filterable);
+
+  const handleFiltersChange = async (newFilters: Record<string, string>) => {
+    setFilters(newFilters);
+
+    try {
+      const data = await getFilteredProducts(newFilters);
+      setProducts(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
   const [filters, setFilters] = useState<Record<string, string>>({});
 
   return (
@@ -105,7 +115,7 @@ export default function ProductsPage() {
         columns={productColumns}
         data={products}
         filters={filters}
-        onFiltersChange={setFilters}
+        onFiltersChange={handleFiltersChange}
       />
 
       <ViewProducts
