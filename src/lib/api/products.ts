@@ -1,5 +1,4 @@
 import type { Product, CreateProductInput } from "@/lib/types";
-import { mockProducts } from "@/lib/mock";
 
 /**
  * Get all products
@@ -15,6 +14,36 @@ export async function getProducts() {
   }
 
   return response.json();
+}
+
+export async function getProductsbyFilter() {
+  const response = await fetch("http://localhost:8080/filter");
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch products");
+  }
+
+  return response.json();
+}
+
+export async function getFilteredProducts(filters: Record<string, string>) {
+  const params = new URLSearchParams();
+
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value) {
+      params.append(key, value);
+    }
+  });
+
+  const response = await fetch(`/products/filter?${params.toString()}`, {
+  credentials: "include",
+});
+
+if (!response.ok) {
+  throw new Error("Failed to fetch filtered products");
+}
+
+return await response.json();
 }
 /**
  * Get a single product by ID
