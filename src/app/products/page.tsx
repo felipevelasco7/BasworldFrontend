@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import ViewProducts from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
-import { Product } from "@/lib/types/product";
+import { Product, ProductStatus, ProductType } from "@/lib/types/product";
 import { Column } from "../../components/shared/datatable";
-import { getProducts, getFilteredProducts } from "../../lib/api/products";
-//TODO: Add the badges and make the filtering work.
+import { getProducts } from "../../lib/api/products";
+//TODO: make the filtering work.
+
 const productColumns: Column<Product>[] = [
   {
     header: "Product Name",
@@ -21,36 +22,67 @@ const productColumns: Column<Product>[] = [
     key: "productType",
     render: (item: Product) => item.productType,
     filterable: true,
+    displayType: "badge",
+    getBadgeClassName: (item) => TYPE_BADGE_CONFIG[item.productType].className ?? "",
+    getBadgeVariant: (item) => TYPE_BADGE_CONFIG[item.productType].variant,
   },
   {
     header: "Status",
     key: "status",
     render: (item: Product) => item.status,
     filterable: true,
+    displayType: "badge",
+    getBadgeClassName: (item) => STATUS_BADGE_CONFIG[item.status].className ?? "",
+    getBadgeVariant: (item) => STATUS_BADGE_CONFIG[item.status].variant,
   },
 ];
 
-const [filters, setFilters] = useState<Record<string, string>>({});
+//colors of badges
+
+const TYPE_BADGE_CONFIG: Record<
+  ProductType,
+  {
+    variant?: "default" | "secondary" | "destructive" | "outline";
+    className?: string;
+  }
+> = {
+  PHYSICAL: { variant: "outline" },
+  SERVICE: { variant: "outline" },
+  DOCUMENT: { variant: "outline" },
+};
+
+const STATUS_BADGE_CONFIG: Record<
+  ProductStatus,
+  {
+    variant?: "default" | "secondary" | "destructive" | "outline";
+    className?: string;
+  }
+> = {
+  ACTIVE: {
+    variant: "secondary",
+  },
+  DRAFT: {
+    className: "bg-status-draft-subtle text-status-draft",
+  },
+  ARCHIVED: {
+    variant: "outline",
+  },
+};
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    const hasFilters = Object.values(filters).some((value) => value !== "");
-
-    if (!hasFilters) {
-      getProducts()
-        .then((data) => setProducts(data))
-        .catch((error) => console.error(error));
-      return;
-    }
-
-    getFilteredProducts(filters)
-      .then((data) => setProducts(data))
-      .catch((error) => console.error(error));
-  }, [filters]);
-
+    getProducts()
+      .then((data) => {
+        setProducts(data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  }, []);
   const filterableColumns = productColumns.filter((column) => column.filterable);
+  const [filters, setFilters] = useState<Record<string, string>>({});
 
   return (
     <div className="flex flex-col gap-8">
@@ -76,7 +108,11 @@ export default function ProductsPage() {
         onFiltersChange={setFilters}
       />
 
-      <ViewProducts data={products} columns={productColumns} />
+      <ViewProducts
+        data={products}
+        columns={productColumns}
+        getRowClassName={(item) => (item.status === "ARCHIVED" ? "opacity-50 bg-muted/50" : "")}
+      />
     </div>
   );
 }

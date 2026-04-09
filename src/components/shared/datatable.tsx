@@ -13,14 +13,34 @@ export type Column<T> = {
   key: keyof T;
   render: (item: T) => React.ReactNode;
   filterable: boolean;
+  displayType?: "badge";
+  getBadgeClassName?: (item: T) => string;
+  getBadgeVariant?: (item: T) => "default" | "secondary" | "destructive" | "outline" | undefined;
 };
 
 type ViewProductsProps<T> = {
   data: T[];
   columns: Column<T>[];
+  getRowClassName?: (item: T) => string;
 };
 
-export default function DataTable<T>({ data, columns }: ViewProductsProps<T>) {
+function renderCell<T>(column: Column<T>, item: T) {
+  const value = column.render(item);
+  if (column.displayType === "badge") {
+    const text =
+      typeof value === "string"
+        ? value.charAt(0).toUpperCase() + value.slice(1).toLocaleLowerCase()
+        : value;
+    return (
+      <Badge variant={column.getBadgeVariant?.(item)} className={column.getBadgeClassName?.(item)}>
+        {text}
+      </Badge>
+    );
+  }
+  return value;
+}
+
+export default function DataTable<T>({ data, columns, getRowClassName }: ViewProductsProps<T>) {
   return (
     <div className="bg-white border rounded-md p- ">
       <Table>
@@ -34,9 +54,9 @@ export default function DataTable<T>({ data, columns }: ViewProductsProps<T>) {
 
         <TableBody>
           {data.map((item, index) => (
-            <TableRow key={index}>
+            <TableRow key={index} className={getRowClassName?.(item)}>
               {columns.map((column) => (
-                <TableCell key={column.header}>{column.render(item)}</TableCell>
+                <TableCell key={column.header}>{renderCell(column, item)}</TableCell>
               ))}
             </TableRow>
           ))}

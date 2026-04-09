@@ -7,7 +7,7 @@ export interface Product {
   description?: string;
   category?: string;
   status: ProductStatus;
-  productType?: ProductType;
+  productType: ProductType;
   createdAt: number;
 }
 
