@@ -26,6 +26,16 @@ export async function getProductsbyFilter() {
   return response.json();
 }
 
+export async function getFilterOptions() {
+  const response = await fetch("http://localhost:8080/filter");
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch products");
+  }
+
+  return response.json();
+}
+
 export async function getFilteredProducts(filters: Record<string, string>) {
   const params = new URLSearchParams();
 

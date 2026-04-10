@@ -18,3 +18,8 @@ export interface CreateProductInput {
   productType: ProductType;
   category?: string;
 }
+
+export type FilterOptions = {
+  productTypes: ProductType[];
+  statuses: ProductStatus[];
+};
