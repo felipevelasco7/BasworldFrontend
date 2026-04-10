@@ -7,7 +7,7 @@ export interface Product {
   description?: string;
   category?: string;
   status: ProductStatus;
-  productType?: ProductType;
+  productType: ProductType;
   createdAt: number;
 }
 
@@ -18,3 +18,8 @@ export interface CreateProductInput {
   productType: ProductType;
   category?: string;
 }
+
+export type FilterOptions = {
+  productTypes: ProductType[];
+  statuses: ProductStatus[];
+};
