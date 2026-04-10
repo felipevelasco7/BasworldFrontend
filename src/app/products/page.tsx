@@ -71,7 +71,6 @@ const STATUS_BADGE_CONFIG: Record<
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
-
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
     productTypes: [],
     statuses: [],
@@ -124,7 +123,6 @@ export default function ProductsPage() {
       </div>
       <SearchFilter
         columns={productColumns}
-        data={products}
         filters={filters}
         filterOptions={filterOptions}
         onFiltersChange={handleFiltersChange}
