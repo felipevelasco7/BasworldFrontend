@@ -9,29 +9,22 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { SearchIcon } from "lucide-react";
 import { Column } from "./datatable";
+import { FilterOptions } from "@/lib/types";
 
 //I really wanted for these pieces to be reusable, so this is the code that makes something "Generic". I used help
 type FilterBarProps<T> = {
   columns: Column<T>[];
   data: T[];
   filters: Record<string, string>;
+  filterOptions: FilterOptions;
   onFiltersChange: (filters: Record<string, string>) => void;
 };
-
-function buildFilterOptions<T>(data: T[], key: keyof T) {
-  const values = data.map((item) => String(item[key]));
-  const uniqueValues = [...new Set(values)];
-
-  return uniqueValues.map((value) => ({
-    label: value,
-    value: value,
-  }));
-}
 
 export default function SearchFilter<T>({
   columns,
   data,
   filters,
+  filterOptions,
   onFiltersChange,
 }: FilterBarProps<T>) {
   const filterableColumns = columns.filter((column: Column<T>) => column.filterable);
@@ -48,7 +41,21 @@ export default function SearchFilter<T>({
       <div className="flex gap-4">
         {filterableColumns.map((column: Column<T>) => {
           const filterKey = String(column.key);
-          const options = buildFilterOptions(data, column.key);
+          let options: { label: string; value: string }[] = [];
+
+          if (filterKey === "status") {
+            options = filterOptions.statuses.map((status) => ({
+              label: status,
+              value: status,
+            }));
+          }
+
+          if (filterKey === "productType") {
+            options = filterOptions.productTypes.map((type) => ({
+              label: type,
+              value: type,
+            }));
+          }
 
           return (
             <div key={filterKey}>

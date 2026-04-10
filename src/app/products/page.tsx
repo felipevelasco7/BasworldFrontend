@@ -5,10 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import ViewProducts from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
-import { Product, ProductStatus, ProductType } from "@/lib/types/product";
+import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
 import { Column } from "../../components/shared/datatable";
-import { getProducts, getFilteredProducts } from "../../lib/api/products";
-//TODO: make the filtering work.
+import { getProducts, getFilteredProducts, getFilterOptions } from "../../lib/api/products";
 
 const productColumns: Column<Product>[] = [
   {
@@ -80,7 +79,21 @@ export default function ProductsPage() {
       .catch((error) => {
         console.error(error);
       });
+    getFilterOptions()
+      .then((data) => {
+        setFilterOptions(data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
   }, []);
+
+  const [filters, setFilters] = useState<Record<string, string>>({});
+
+  const [filterOptions, setFilterOptions] = useState<FilterOptions>({
+    productTypes: [],
+    statuses: [],
+  });
 
   const handleFiltersChange = async (newFilters: Record<string, string>) => {
     setFilters(newFilters);
@@ -92,7 +105,6 @@ export default function ProductsPage() {
       console.error(error);
     }
   };
-  const [filters, setFilters] = useState<Record<string, string>>({});
 
   return (
     <div className="flex flex-col gap-8">
@@ -115,6 +127,7 @@ export default function ProductsPage() {
         columns={productColumns}
         data={products}
         filters={filters}
+        filterOptions={filterOptions}
         onFiltersChange={handleFiltersChange}
       />
 
