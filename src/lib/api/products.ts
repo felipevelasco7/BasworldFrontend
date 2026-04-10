@@ -35,7 +35,7 @@ export async function getFilteredProducts(filters: Record<string, string>) {
     }
   });
 
-  const response = await fetch(`/products/filter?${params.toString()}`, {
+  const response = await fetch(`http://localhost:8080/products/filter?${params.toString()}`, {
     credentials: "include",
   });
 
