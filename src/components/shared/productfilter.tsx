@@ -14,7 +14,6 @@ import { FilterOptions } from "@/lib/types";
 //I really wanted for these pieces to be reusable, so this is the code that makes something "Generic". I used help
 type FilterBarProps<T> = {
   columns: Column<T>[];
-  data: T[];
   filters: Record<string, string>;
   filterOptions: FilterOptions;
   onFiltersChange: (filters: Record<string, string>) => void;
@@ -22,7 +21,6 @@ type FilterBarProps<T> = {
 
 export default function SearchFilter<T>({
   columns,
-  data,
   filters,
   filterOptions,
   onFiltersChange,

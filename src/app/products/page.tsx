@@ -70,6 +70,12 @@ const STATUS_BADGE_CONFIG: Record<
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [filters, setFilters] = useState<Record<string, string>>({});
+
+  const [filterOptions, setFilterOptions] = useState<FilterOptions>({
+    productTypes: [],
+    statuses: [],
+  });
 
   useEffect(() => {
     getProducts()
@@ -87,13 +93,6 @@ export default function ProductsPage() {
         console.error(error);
       });
   }, []);
-
-  const [filters, setFilters] = useState<Record<string, string>>({});
-
-  const [filterOptions, setFilterOptions] = useState<FilterOptions>({
-    productTypes: [],
-    statuses: [],
-  });
 
   const handleFiltersChange = async (newFilters: Record<string, string>) => {
     setFilters(newFilters);
