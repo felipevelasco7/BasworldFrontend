@@ -17,7 +17,7 @@ export async function getProducts() {
 }
 
 export async function getProductsbyFilter() {
-  const response = await fetch("http://localhost:8080/filter");
+  const response = await fetch("http://localhost:8080/products/filter");
 
   if (!response.ok) {
     throw new Error("Failed to fetch products");
@@ -27,10 +27,10 @@ export async function getProductsbyFilter() {
 }
 
 export async function getFilterOptions() {
-  const response = await fetch("http://localhost:8080/filter");
+  const response = await fetch("http://localhost:8080/products/filteroptions");
 
   if (!response.ok) {
-    throw new Error("Failed to fetch products");
+    throw new Error("Failed to fetch filter options");
   }
 
   return response.json();
