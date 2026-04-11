@@ -4,11 +4,26 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,} from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import ViewProducts, { Column } from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
 import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
-import { getProducts, getFilteredProducts, getFilterOptions, deleteProduct } from "../../lib/api/products";
+import {
+  getProducts,
+  getFilteredProducts,
+  getFilterOptions,
+  deleteProduct,
+} from "../../lib/api/products";
 
 const productColumns: Column<Product>[] = [
   {
@@ -68,7 +83,6 @@ const STATUS_BADGE_CONFIG: Record<
     variant: "outline",
   },
 };
-
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
