@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
-import ViewProducts from "../../components/shared/datatable";
+import { Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,} from "@/components/ui/alert-dialog";
+import ViewProducts, { Column } from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
 import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
-import { Column } from "../../components/shared/datatable";
-import { getProducts, getFilteredProducts, getFilterOptions } from "../../lib/api/products";
+import { getProducts, getFilteredProducts, getFilterOptions, deleteProduct } from "../../lib/api/products";
 
 const productColumns: Column<Product>[] = [
   {
@@ -68,6 +69,7 @@ const STATUS_BADGE_CONFIG: Record<
   },
 };
 
+
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
@@ -75,6 +77,8 @@ export default function ProductsPage() {
     productTypes: [],
     statuses: [],
   });
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     getProducts()
@@ -104,6 +108,64 @@ export default function ProductsPage() {
     }
   };
 
+  async function handleDeleteProduct(id: number) {
+    try {
+      setIsDeleting(true);
+      await deleteProduct(String(id));
+      setProducts((prev) => prev.filter((product) => product.id !== id));
+      toast.success("Product deleted");
+    } catch (error) {
+      toast.error("Failed to delete product", {
+        description: error instanceof Error ? error.message : "Something went wrong.",
+      });
+    } finally {
+      setIsDeleting(false);
+      setDeletingId(null);
+    }
+  }
+
+  const columnsWithActions: Column<Product>[] = [
+    ...productColumns,
+    {
+      header: "Actions",
+      key: "id",
+      filterable: false,
+      render: (item: Product) => (
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <button
+              type="button"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-destructive opacity-0 transition-opacity hover:bg-destructive/10 group-hover:opacity-100"
+              aria-label={`Delete ${item.name}`}
+              title="Delete product"
+              onClick={() => setDeletingId(item.id)}
+            >
+              <Trash2 size={14} />
+            </button>
+          </AlertDialogTrigger>
+          <AlertDialogContent size="sm">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete product?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete {item.name}? This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => setDeletingId(null)}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={isDeleting && deletingId === item.id}
+                onClick={() => handleDeleteProduct(item.id)}
+              >
+                {isDeleting && deletingId === item.id ? "Deleting..." : "Delete"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      ),
+    },
+  ];
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex w-full items-start justify-between">
@@ -122,7 +184,7 @@ export default function ProductsPage() {
         </Button>
       </div>
       <SearchFilter
-        columns={productColumns}
+        columns={columnsWithActions}
         filters={filters}
         filterOptions={filterOptions}
         onFiltersChange={handleFiltersChange}
@@ -130,8 +192,10 @@ export default function ProductsPage() {
 
       <ViewProducts
         data={products}
-        columns={productColumns}
-        getRowClassName={(item) => (item.status === "ARCHIVED" ? "opacity-50 bg-muted/50" : "")}
+        columns={columnsWithActions}
+        getRowClassName={(item) =>
+          `group ${item.status === "ARCHIVED" ? "opacity-50 bg-muted/50" : ""}`
+        }
       />
     </div>
   );
