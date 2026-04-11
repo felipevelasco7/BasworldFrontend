@@ -90,6 +90,15 @@ export async function createProduct(input: CreateProductInput): Promise<Product>
  * TODO: Replace with real API call to backend
  */
 export async function deleteProduct(id: string): Promise<void> {
-  //Mock implementation - in real implementation, this would delete the product
-  return;
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+
+  const res = await fetch(`${apiUrl}/products/${id}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+  });
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error((error as { message?: string }).message ?? "Failed to delete product");
+  }
 }
