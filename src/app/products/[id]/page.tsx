@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getProduct } from "@/lib/api/products";
+import { getProducts } from "@/lib/api/products";
 import { ProductDetailsCard } from "@/components/products/product-details-card";
 
 type ProductPageProps = {
@@ -10,7 +10,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
   const normalizedId = decodeURIComponent(id).trim();
 
-  const product = await getProduct(normalizedId);
+  const product = await getProducts();
 
   if (!product) {
     notFound();
