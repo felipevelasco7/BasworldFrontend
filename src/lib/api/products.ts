@@ -99,3 +99,13 @@ export async function deleteProduct(id: string): Promise<void> {
     throw new Error((error as { message?: string }).message ?? "Failed to delete product");
   }
 }
+
+export async function getProductById(id: string): Promise<Product> {
+  const response = await fetch(`http://localhost:8080/products/${id}`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch product");
+  }
+
+  return response.json();
+}
