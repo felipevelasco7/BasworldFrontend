@@ -22,6 +22,7 @@ type ViewProductsProps<T> = {
   data: T[];
   columns: Column<T>[];
   getRowClassName?: (item: T) => string;
+  onRowClick?: (item: T) => void;
 };
 
 function renderCell<T>(column: Column<T>, item: T) {
@@ -40,7 +41,7 @@ function renderCell<T>(column: Column<T>, item: T) {
   return value;
 }
 
-export default function DataTable<T>({ data, columns, getRowClassName }: ViewProductsProps<T>) {
+export default function DataTable<T>({ data, columns, getRowClassName, onRowClick }: ViewProductsProps<T>) {
   return (
     <div className="bg-white border rounded-md p- ">
       <Table>
@@ -54,7 +55,11 @@ export default function DataTable<T>({ data, columns, getRowClassName }: ViewPro
 
         <TableBody>
           {data.map((item, index) => (
-            <TableRow key={index} className={getRowClassName?.(item)}>
+            <TableRow 
+              key={index} 
+              className={`${getRowClassName?.(item)} ${onRowClick ? "cursor-pointer hover:bg-muted/50" : ""}`}
+              onClick={() => onRowClick?.(item)}
+            >
               {columns.map((column) => (
                 <TableCell key={column.header}>{renderCell(column, item)}</TableCell>
               ))}

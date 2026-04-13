@@ -6,9 +6,10 @@ export interface Product {
   name: string;
   description?: string;
   category?: string;
-  status: ProductStatus;
-  productType: ProductType;
-  createdAt: number;
+  productType?: string;
+  status: "active" | "inactive" | "draft";
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreateProductInput {
