@@ -7,12 +7,19 @@ interface ProductDetailsCardProps {
   product: Product;
 }
 
-function formatDate(date: string) {
+function formatDate(date: string | null | undefined) {
+  if (!date) return "—";
+  
+  const dateObj = new Date(date);
+  if (isNaN(dateObj.getTime())) {
+    return "Invalid date";
+  }
+  
   return new Intl.DateTimeFormat("es-ES", {
     year: "numeric",
     month: "long",
     day: "2-digit",
-  }).format(new Date(date));
+  }).format(dateObj);
 }
 
 export function ProductDetailsCard({ product }: ProductDetailsCardProps) {
@@ -20,7 +27,6 @@ export function ProductDetailsCard({ product }: ProductDetailsCardProps) {
     <section className="max-w-3xl rounded-xl border border-border bg-card p-6 shadow-sm">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-muted-foreground">Product details</p>
           <h1 className="mt-1 text-2xl font-bold text-foreground">{product.name}</h1>
         </div>
 
