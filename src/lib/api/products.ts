@@ -100,7 +100,6 @@ export async function deleteProduct(id: string): Promise<void> {
   }
 }
 
-
 export async function getProductById(id: string): Promise<Product> {
   const response = await fetch(`http://localhost:8080/products/${id}`);
 

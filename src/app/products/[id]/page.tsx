@@ -10,15 +10,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
   const normalizedId = decodeURIComponent(id).trim();
 
+  let product;
   try {
-    const product = await getProductById(normalizedId);
-
-    return (
-      <div className="space-y-6">
-        <ProductDetailsCard product={product} />
-      </div>
-    );
-  } catch (error) {
+    product = await getProductById(normalizedId);
+  } catch {
     notFound();
   }
+
+  return (
+    <div className="space-y-6">
+      <ProductDetailsCard product={product} />
+    </div>
+  );
 }

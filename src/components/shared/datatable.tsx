@@ -41,7 +41,12 @@ function renderCell<T>(column: Column<T>, item: T) {
   return value;
 }
 
-export default function DataTable<T>({ data, columns, getRowClassName, onRowClick }: ViewProductsProps<T>) {
+export default function DataTable<T>({
+  data,
+  columns,
+  getRowClassName,
+  onRowClick,
+}: ViewProductsProps<T>) {
   return (
     <div className="bg-white border rounded-md p- ">
       <Table>
@@ -55,8 +60,8 @@ export default function DataTable<T>({ data, columns, getRowClassName, onRowClic
 
         <TableBody>
           {data.map((item, index) => (
-            <TableRow 
-              key={index} 
+            <TableRow
+              key={index}
               className={`${getRowClassName?.(item)} ${onRowClick ? "cursor-pointer hover:bg-muted/50" : ""}`}
               onClick={() => onRowClick?.(item)}
             >

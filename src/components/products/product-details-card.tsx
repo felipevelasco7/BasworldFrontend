@@ -1,6 +1,13 @@
 import type { Product } from "@/lib/types/product";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 
@@ -10,12 +17,12 @@ interface ProductDetailsCardProps {
 
 function formatDate(date: string | null | undefined) {
   if (!date) return "—";
-  
+
   const dateObj = new Date(date);
   if (isNaN(dateObj.getTime())) {
     return "Invalid date";
   }
-  
+
   return new Intl.DateTimeFormat("es-ES", {
     year: "numeric",
     month: "long",
