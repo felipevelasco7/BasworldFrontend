@@ -2,17 +2,19 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import ViewProducts, { Column } from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
 import { DeleteProductAction } from "../../components/shared/delete-product-action";
+import { ProductDetailsCard } from "@/components/products/product-details-card";
 import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
 import {
   getProducts,
   getFilteredProducts,
   getFilterOptions,
   deleteProduct,
+  getProductById,
 } from "../../lib/api/products";
 
 const productColumns: Column<Product>[] = [
@@ -41,8 +43,6 @@ const productColumns: Column<Product>[] = [
     getBadgeVariant: (item) => STATUS_BADGE_CONFIG[item.status].variant,
   },
 ];
-
-//colors of badges
 
 const TYPE_BADGE_CONFIG: Record<
   ProductType,
@@ -81,6 +81,8 @@ export default function ProductsPage() {
     productTypes: [],
     statuses: [],
   });
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
 
   useEffect(() => {
     getProducts()
@@ -99,6 +101,19 @@ export default function ProductsPage() {
       });
   }, []);
 
+  const handleRowClick = async (product: Product) => {
+    try {
+      setIsLoadingDetails(true);
+      const fullProduct = await getProductById(String(product.id));
+      setSelectedProduct(fullProduct);
+    } catch (error) {
+      toast.error("Failed to load product details");
+      console.error(error);
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  };
+
   const handleFiltersChange = async (newFilters: Record<string, string>) => {
     setFilters(newFilters);
 
@@ -115,6 +130,7 @@ export default function ProductsPage() {
       await deleteProduct(String(id));
       setProducts((prev) => prev.filter((product) => product.id !== id));
       toast.success("Product deleted");
+      setSelectedProduct(null);
     } catch (error) {
       toast.error("Failed to delete product", {
         description: error instanceof Error ? error.message : "Something went wrong.",
@@ -167,7 +183,34 @@ export default function ProductsPage() {
         getRowClassName={(item) =>
           `group ${item.status === "ARCHIVED" ? "opacity-50 bg-muted/50" : ""}`
         }
+        onRowClick={handleRowClick}
       />
+
+      {selectedProduct && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setSelectedProduct(null)}
+        >
+          <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="max-h-[90vh] overflow-y-auto">
+              {isLoadingDetails ? (
+                <div className="text-center text-muted-foreground">Loading...</div>
+              ) : (
+                <div className="relative">
+                  <button
+                    onClick={() => setSelectedProduct(null)}
+                    className="absolute top-2 right-2 rounded-full bg-muted p-1 text-muted-foreground hover:bg-muted/80"
+                    aria-label="Close details"
+                  >
+                    <X size={20} />
+                  </button>
+                  <ProductDetailsCard product={selectedProduct} />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -8,7 +8,8 @@ export interface Product {
   category?: string;
   status: ProductStatus;
   productType: ProductType;
-  createdAt: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreateProductInput {
