@@ -8,6 +8,9 @@ interface ProductDetailsCardProps {
 }
 
 function formatDate(date: string | number) {
+  if (!date) {
+    return "-";
+  }
   try {
     const dateObj = typeof date === "string" ? new Date(date) : new Date(date);
     if (isNaN(dateObj.getTime())) {
