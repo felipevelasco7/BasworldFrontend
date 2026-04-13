@@ -27,6 +27,7 @@ import {
   deleteProduct,
   getProductById,
 } from "../../lib/api/products";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const productColumns: Column<Product>[] = [
   {
@@ -231,21 +232,20 @@ export default function ProductsPage() {
         onRowClick={handleRowClick}
       />
 
-      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-        <SheetContent className="overflow-y-auto">
-          <SheetHeader>
-            <SheetTitle>Product Details</SheetTitle>
-            <SheetClose />
-          </SheetHeader>
+      <Dialog open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Product Details</DialogTitle>
+          </DialogHeader>
           {isLoadingDetails ? (
             <div className="mt-4 text-center text-muted-foreground">Loading...</div>
           ) : selectedProduct ? (
-            <div className="mt-6">
+            <div className="mt-4">
               <ProductDetailsCard product={selectedProduct} />
             </div>
           ) : null}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

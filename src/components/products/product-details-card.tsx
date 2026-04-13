@@ -1,5 +1,6 @@
 import type { Product } from "@/lib/types/product";
 import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 
@@ -25,7 +26,7 @@ function formatDate(date: string | null | undefined) {
 export function ProductDetailsCard({ product }: ProductDetailsCardProps) {
   return (
     <section className="max-w-3xl rounded-xl border border-border bg-card p-6 shadow-sm">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-4 mb-6">
         <div>
           <h1 className="mt-1 text-2xl font-bold text-foreground">{product.name}</h1>
         </div>
@@ -44,30 +45,36 @@ export function ProductDetailsCard({ product }: ProductDetailsCardProps) {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div>
-          <p className="text-sm text-muted-foreground font-semibold">Description</p>
-          <p className="mt-1 text-sm text-foreground">{product.description}</p>
-        </div>
-
-        <div>
-          <p className="text-sm text-muted-foreground font-semibold">Category</p>
-          <p className="mt-1 text-sm text-foreground">{product.category ?? "No category"}</p>
-        </div>
-        <div>
-          <p className="text-sm text-muted-foreground font-semibold">Product type</p>
-          <p className="mt-1 text-sm text-foreground">{product.productType ?? "No product type"}</p>
-        </div>
-        <div>
-          <p className="text-sm text-muted-foreground font-semibold">Created at</p>
-          <p className="mt-1 text-sm text-foreground">{formatDate(product.createdAt)}</p>
-        </div>
-
-        <div>
-          <p className="text-sm text-muted-foreground font-semibold">Updated at</p>
-          <p className="mt-1 text-sm text-foreground">{formatDate(product.updatedAt)}</p>
-        </div>
-      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-1/3">Property</TableHead>
+            <TableHead>Value</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell className="font-semibold text-muted-foreground">Description</TableCell>
+            <TableCell>{product.description ?? "No description"}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell className="font-semibold text-muted-foreground">Category</TableCell>
+            <TableCell>{product.category ?? "No category"}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell className="font-semibold text-muted-foreground">Product type</TableCell>
+            <TableCell>{product.productType ?? "No product type"}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell className="font-semibold text-muted-foreground">Created at</TableCell>
+            <TableCell>{formatDate(product.createdAt)}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell className="font-semibold text-muted-foreground">Updated at</TableCell>
+            <TableCell>{formatDate(product.updatedAt)}</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </section>
   );
 }
