@@ -141,7 +141,7 @@ export default function ProductsPage() {
   const columnsWithActions: Column<Product>[] = [
     ...productColumns,
     {
-      header: "Actions",
+      header: "",
       key: "id",
       filterable: false,
       render: (item: Product) => (
