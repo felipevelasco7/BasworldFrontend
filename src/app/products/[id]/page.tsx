@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getProducts } from "@/lib/api/products";
+import { getProductById } from "@/lib/api/products";
 import { ProductDetailsCard } from "@/components/products/product-details-card";
 
 type ProductPageProps = {
@@ -10,15 +10,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
   const normalizedId = decodeURIComponent(id).trim();
 
-  const product = await getProducts();
+  try {
+    const product = await getProductById(normalizedId);
 
-  if (!product) {
+    return (
+      <div className="space-y-6">
+        <ProductDetailsCard product={product} />
+      </div>
+    );
+  } catch (error) {
     notFound();
   }
-
-  return (
-    <div className="space-y-6">
-      <ProductDetailsCard product={product} />
-    </div>
-  );
 }

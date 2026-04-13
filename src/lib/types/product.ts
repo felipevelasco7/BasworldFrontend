@@ -6,8 +6,13 @@ export interface Product {
   name: string;
   description?: string;
   category?: string;
+<<<<<<< HEAD
   productType?: string;
   status: "active" | "inactive" | "draft";
+=======
+  status: ProductStatus;
+  productType: ProductType;
+>>>>>>> 397ccb9 (view product details, added clicking to the product rows)
   createdAt: string;
   updatedAt: string;
 }

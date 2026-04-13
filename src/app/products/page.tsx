@@ -2,17 +2,30 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {Sheet,  SheetClose,  SheetContent,  SheetHeader,  SheetTitle,} from "@/components/ui/sheet";
 import ViewProducts, { Column } from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
-import { DeleteProductAction } from "../../components/shared/delete-product-action";
+import { ProductDetailsCard } from "@/components/products/product-details-card";
 import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
 import {
   getProducts,
   getFilteredProducts,
   getFilterOptions,
   deleteProduct,
+  getProductById,
 } from "../../lib/api/products";
 
 const productColumns: Column<Product>[] = [
@@ -41,8 +54,6 @@ const productColumns: Column<Product>[] = [
     getBadgeVariant: (item) => STATUS_BADGE_CONFIG[item.status].variant,
   },
 ];
-
-//colors of badges
 
 const TYPE_BADGE_CONFIG: Record<
   ProductType,
@@ -81,6 +92,11 @@ export default function ProductsPage() {
     productTypes: [],
     statuses: [],
   });
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
 
   useEffect(() => {
     getProducts()
@@ -99,6 +115,20 @@ export default function ProductsPage() {
       });
   }, []);
 
+  const handleRowClick = async (product: Product) => {
+    try {
+      setIsLoadingDetails(true);
+      const fullProduct = await getProductById(String(product.id));
+      setSelectedProduct(fullProduct);
+      setIsSheetOpen(true);
+    } catch (error) {
+      toast.error("Failed to load product details");
+      console.error(error);
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  };
+
   const handleFiltersChange = async (newFilters: Record<string, string>) => {
     setFilters(newFilters);
 
@@ -115,6 +145,7 @@ export default function ProductsPage() {
       await deleteProduct(String(id));
       setProducts((prev) => prev.filter((product) => product.id !== id));
       toast.success("Product deleted");
+      setIsSheetOpen(false);
     } catch (error) {
       toast.error("Failed to delete product", {
         description: error instanceof Error ? error.message : "Something went wrong.",
@@ -129,10 +160,40 @@ export default function ProductsPage() {
       key: "id",
       filterable: false,
       render: (item: Product) => (
-        <DeleteProductAction
-          productName={item.name}
-          onConfirm={() => handleDeleteProduct(item.id)}
-        />
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <button
+              type="button"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-destructive opacity-0 transition-opacity hover:bg-destructive/10 group-hover:opacity-100"
+              aria-label={`Delete ${item.name}`}
+              title="Delete product"
+              onClick={(e) => {
+                e.stopPropagation();
+                setDeletingId(item.id);
+              }}
+            >
+              <Trash2 size={14} />
+            </button>
+          </AlertDialogTrigger>
+          <AlertDialogContent size="sm">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete product?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete {item.name}? This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => setDeletingId(null)}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={isDeleting && deletingId === item.id}
+                onClick={() => handleDeleteProduct(item.id)}
+              >
+                {isDeleting && deletingId === item.id ? "Deleting..." : "Delete"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       ),
     },
   ];
@@ -167,7 +228,24 @@ export default function ProductsPage() {
         getRowClassName={(item) =>
           `group ${item.status === "ARCHIVED" ? "opacity-50 bg-muted/50" : ""}`
         }
+        onRowClick={handleRowClick}
       />
+
+      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+        <SheetContent className="overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>Product Details</SheetTitle>
+            <SheetClose />
+          </SheetHeader>
+          {isLoadingDetails ? (
+            <div className="mt-4 text-center text-muted-foreground">Loading...</div>
+          ) : selectedProduct ? (
+            <div className="mt-6">
+              <ProductDetailsCard product={selectedProduct} />
+            </div>
+          ) : null}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
