@@ -14,6 +14,7 @@ import {
   getFilterOptions,
   deleteProduct,
 } from "../../lib/api/products";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const productColumns: Column<Product>[] = [
   {
@@ -167,7 +168,23 @@ export default function ProductsPage() {
         getRowClassName={(item) =>
           `group ${item.status === "ARCHIVED" ? "opacity-50 bg-muted/50" : ""}`
         }
+        onRowClick={handleRowClick}
       />
+
+      <Dialog open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Product Details</DialogTitle>
+          </DialogHeader>
+          {isLoadingDetails ? (
+            <div className="mt-4 text-center text-muted-foreground">Loading...</div>
+          ) : selectedProduct ? (
+            <div className="mt-4">
+              <ProductDetailsCard product={selectedProduct} />
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
