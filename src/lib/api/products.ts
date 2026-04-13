@@ -7,7 +7,7 @@ import type { Product, CreateProductInput } from "@/lib/types";
  */
 
 export async function getProducts() {
-  const response = await fetch("http://localhost:8080/products");
+  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch products");
@@ -17,7 +17,7 @@ export async function getProducts() {
 }
 
 export async function getProductsbyFilter() {
-  const response = await fetch("http://localhost:8080/products/filter");
+  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products/filter`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch products");
@@ -27,7 +27,7 @@ export async function getProductsbyFilter() {
 }
 
 export async function getFilterOptions() {
-  const response = await fetch("http://localhost:8080/products/filteroptions");
+  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products/filteroptions`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch filter options");
@@ -45,9 +45,12 @@ export async function getFilteredProducts(filters: Record<string, string>) {
     }
   });
 
-  const response = await fetch(`http://localhost:8080/products/filter?${params.toString()}`, {
-    credentials: "include",
-  });
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/products/filter?${params.toString()}`,
+    {
+      credentials: "include",
+    },
+  );
 
   if (!response.ok) {
     throw new Error("Failed to fetch filtered products");
