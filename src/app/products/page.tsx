@@ -119,7 +119,10 @@ export default function ProductsPage() {
     setFilters(newFilters);
 
     try {
-      const data = await getFilteredProducts(newFilters);
+      const hasFilters = Object.keys(newFilters).length > 0;
+
+      const data = hasFilters ? await getFilteredProducts(newFilters) : await getProducts();
+
       setProducts(data);
     } catch (error) {
       console.error(error);
