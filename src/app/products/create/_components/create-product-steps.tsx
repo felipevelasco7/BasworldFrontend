@@ -31,7 +31,7 @@ const SETUP_STEPS = [
 
 export function CreateProductSteps() {
   return (
-    <div className="flex w-95 shrink-0 flex-col gap-2">
+    <div className="flex w-full flex-col gap-2 lg:w-95 lg:shrink-0">
       <Card className="py-0 shadow-(--shadow-sm)">
         <CardContent className="p-5">
           <p className="text-[12.5px] font-bold text-foreground">What happens next</p>

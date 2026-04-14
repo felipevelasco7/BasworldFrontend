@@ -133,23 +133,23 @@ export function EditProductForm({
       {/* Fields */}
       <div className="space-y-4 border-t border-border pt-4">
         {/* Description */}
-        <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
+        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
           <p className="text-sm font-semibold text-muted-foreground">Description</p>
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <Textarea className="min-h-15 text-[13.5px]" {...register("description")} />
           </div>
         </div>
 
         {/* Category */}
-        <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
+        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
           <p className="text-sm font-semibold text-muted-foreground">Category</p>
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <Controller
               name="category"
               control={control}
               render={({ field }) => (
                 <Combobox value={field.value} onValueChange={field.onChange}>
-                  <ComboboxInput placeholder="Select a category" className="h-9.5" />
+                  <ComboboxInput placeholder="Select a category" className="h-9.5 w-full" />
                   <ComboboxContent>
                     <ComboboxList />
                     <ComboboxEmpty>No options.</ComboboxEmpty>
@@ -161,9 +161,9 @@ export function EditProductForm({
         </div>
 
         {/* Product type */}
-        <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
+        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
           <p className="text-sm font-semibold text-muted-foreground">Product type</p>
-          <div className="col-span-2 flex flex-col gap-1">
+          <div className="flex flex-col gap-1 sm:col-span-2">
             <Controller
               name="productType"
               control={control}
@@ -176,7 +176,7 @@ export function EditProductForm({
                 >
                   <ComboboxInput
                     placeholder="Select a type"
-                    className="h-9.5"
+                    className="h-9.5 w-full"
                     aria-invalid={!!errors.productType}
                   />
                   <ComboboxContent>
@@ -199,9 +199,9 @@ export function EditProductForm({
         </div>
 
         {/* Status */}
-        <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
+        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
           <p className="text-sm font-semibold text-muted-foreground">Status</p>
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <Controller
               name="status"
               control={control}
@@ -209,7 +209,7 @@ export function EditProductForm({
                 <RadioGroup
                   value={field.value}
                   onValueChange={field.onChange}
-                  className="flex gap-2"
+                  className="flex flex-wrap gap-2"
                 >
                   {STATUS_OPTIONS.map(({ value, label }) => (
                     <div
