@@ -1,4 +1,4 @@
-import type { Product, CreateProductInput } from "@/lib/types";
+import type { Product, CreateProductInput, UpdateProductInput } from "@/lib/types";
 
 /**
  * Get all products
@@ -80,10 +80,21 @@ export async function createProduct(input: CreateProductInput): Promise<Product>
   return res.json() as Promise<Product>;
 }
 
-/**
- * Update an existing product
- * TODO: Replace with real API call to backend
- */
+export async function updateProduct(id: string, input: UpdateProductInput): Promise<Product> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const res = await fetch(`${apiUrl}/products/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error((error as { message?: string }).message ?? "Failed to update product");
+  }
+
+  return res.json() as Promise<Product>;
+}
 
 /**
  * Delete a product
