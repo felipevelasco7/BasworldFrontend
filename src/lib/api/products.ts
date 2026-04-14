@@ -7,8 +7,9 @@ import type { Product, CreateProductInput, UpdateProductInput } from "@/lib/type
  */
 
 export async function getProducts() {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products`);
-
+  
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/products`);
   if (!response.ok) {
     throw new Error("Failed to fetch products");
   }
@@ -17,7 +18,8 @@ export async function getProducts() {
 }
 
 export async function getProductsbyFilter() {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products/filter`);
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/products/filter`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch products");
@@ -27,7 +29,8 @@ export async function getProductsbyFilter() {
 }
 
 export async function getFilterOptions() {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products/filteroptions`);
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/products/filteroptions`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch filter options");
@@ -115,7 +118,8 @@ export async function deleteProduct(id: string): Promise<void> {
 }
 
 export async function getProductById(id: string): Promise<Product> {
-  const response = await fetch(`http://localhost:8080/products/${id}`);
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/products/${id}`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch product");
