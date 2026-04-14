@@ -14,13 +14,13 @@ export async function AppLayout({ children }: AppLayoutProps) {
   return (
     <SidebarProvider
       defaultOpen={true}
-      className="[--sidebar-width:var(--sw)] [--sidebar-width-icon:var(--sw)]"
+      className="[--sidebar-width:var(--sw)] [--sidebar-width-icon:var(--sw)] h-full overflow-hidden"
     >
       <AppSidebar stats={stats} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader user={user} />
-        <main className="flex-1 overflow-auto bg-background p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto bg-background p-6">{children}</main>
       </div>
     </SidebarProvider>
   );

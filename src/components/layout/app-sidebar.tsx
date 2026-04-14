@@ -106,7 +106,6 @@ interface AppSidebarProps {
 
 export function AppSidebar({ stats }: AppSidebarProps) {
   const pathname = usePathname();
-
   return (
     <Sidebar collapsible="offcanvas" className="border-r-0! border-sidebar-border">
       {/* Brand header — height matches topbar via --th token */}
