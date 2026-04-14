@@ -20,7 +20,21 @@ export interface CreateProductInput {
   category?: string;
 }
 
+export interface UpdateProductInput {
+  name: string;
+  description?: string;
+  status: ProductStatus;
+  productType: ProductType;
+  category?: string;
+}
+
 export type FilterOptions = {
   productTypes: ProductType[];
   statuses: ProductStatus[];
+};
+
+export const PRODUCT_TYPE_REVERSE_MAP: Record<ProductType, string> = {
+  PHYSICAL: "Physical",
+  DOCUMENT: "Documents",
+  SERVICE: "Services",
 };

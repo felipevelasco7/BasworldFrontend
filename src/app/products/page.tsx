@@ -83,6 +83,7 @@ export default function ProductsPage() {
   });
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+  const [isProductEditing, setIsProductEditing] = useState(false);
 
   useEffect(() => {
     getProducts()
@@ -189,7 +190,9 @@ export default function ProductsPage() {
       {selectedProduct && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={() => setSelectedProduct(null)}
+          onClick={() => {
+            if (!isProductEditing) setSelectedProduct(null);
+          }}
         >
           <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="max-h-[90vh] overflow-y-auto">
@@ -199,12 +202,22 @@ export default function ProductsPage() {
                 <div className="relative">
                   <button
                     onClick={() => setSelectedProduct(null)}
-                    className="absolute top-2 right-2 rounded-full bg-muted p-1 text-muted-foreground hover:bg-muted/80"
+                    className={`absolute top-2 right-2 rounded-full bg-muted p-1 text-muted-foreground hover:bg-muted/80 ${isProductEditing ? "hidden" : ""}`}
                     aria-label="Close details"
                   >
                     <X size={20} />
                   </button>
-                  <ProductDetailsCard product={selectedProduct} />
+                  <ProductDetailsCard
+                    product={selectedProduct}
+                    filterOptions={filterOptions}
+                    onEditingChange={setIsProductEditing}
+                    onUpdated={() => {
+                      getProducts().then(setProducts).catch(console.error);
+                      getProductById(String(selectedProduct.id))
+                        .then(setSelectedProduct)
+                        .catch(console.error);
+                    }}
+                  />
                 </div>
               )}
             </div>
