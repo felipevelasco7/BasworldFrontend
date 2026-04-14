@@ -209,7 +209,10 @@ export function CreateProductForm() {
                 control={control}
                 render={({ field }) => (
                   <Combobox value={field.value} onValueChange={field.onChange}>
-                    <ComboboxInput placeholder="Select a category" className="h-9.5 w-full [&_input]:text-[13.5px]" />
+                    <ComboboxInput
+                      placeholder="Select a category"
+                      className="h-9.5 w-full [&_input]:text-[13.5px]"
+                    />
                     <ComboboxContent>
                       <ComboboxList />
                       <ComboboxEmpty>No options.</ComboboxEmpty>
@@ -225,7 +228,10 @@ export function CreateProductForm() {
                 Subcategory
               </label>
               <Combobox>
-                <ComboboxInput placeholder="Select a subcategory" className="h-9.5 w-full [&_input]:text-[13.5px]" />
+                <ComboboxInput
+                  placeholder="Select a subcategory"
+                  className="h-9.5 w-full [&_input]:text-[13.5px]"
+                />
                 <ComboboxContent>
                   <ComboboxList />
                   <ComboboxEmpty>No options.</ComboboxEmpty>
@@ -244,7 +250,11 @@ export function CreateProductForm() {
             name="status"
             control={control}
             render={({ field }) => (
-              <RadioGroup value={field.value} onValueChange={field.onChange} className="flex flex-wrap gap-2">
+              <RadioGroup
+                value={field.value}
+                onValueChange={field.onChange}
+                className="flex flex-wrap gap-2"
+              >
                 {STATUS_OPTIONS.map(({ value, label }) => (
                   <div
                     key={value}
