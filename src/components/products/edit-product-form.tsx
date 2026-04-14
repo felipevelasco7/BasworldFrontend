@@ -47,7 +47,6 @@ const PRODUCT_TYPE_MAP: Record<string, ProductType> = {
   Services: "SERVICE",
 };
 
-
 const STATUS_OPTIONS: { value: FormStatus; label: string }[] = [
   { value: "active", label: "Active" },
   { value: "draft", label: "Draft" },
@@ -75,7 +74,12 @@ interface EditProductFormProps {
   onCancel: () => void;
 }
 
-export function EditProductForm({ product, filterOptions, onSaved, onCancel }: EditProductFormProps) {
+export function EditProductForm({
+  product,
+  filterOptions,
+  onSaved,
+  onCancel,
+}: EditProductFormProps) {
   const {
     register,
     handleSubmit,
@@ -110,9 +114,7 @@ export function EditProductForm({ product, filterOptions, onSaved, onCancel }: E
     }
   }
 
-  const productTypeItems = filterOptions.productTypes.map(
-    (t) => PRODUCT_TYPE_REVERSE_MAP[t] ?? t,
-  );
+  const productTypeItems = filterOptions.productTypes.map((t) => PRODUCT_TYPE_REVERSE_MAP[t] ?? t);
 
   return (
     <>
@@ -124,9 +126,7 @@ export function EditProductForm({ product, filterOptions, onSaved, onCancel }: E
             aria-invalid={!!errors.name}
             {...register("name", { required: "Product name is required." })}
           />
-          {errors.name && (
-            <p className="text-[11.5px] text-destructive">{errors.name.message}</p>
-          )}
+          {errors.name && <p className="text-[11.5px] text-destructive">{errors.name.message}</p>}
         </div>
       </div>
 

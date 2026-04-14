@@ -12,6 +12,7 @@ interface ProductDetailsCardProps {
   product: Product;
   filterOptions: FilterOptions;
   onUpdated?: () => void;
+  onEditingChange?: (isEditing: boolean) => void;
 }
 
 function formatDate(date: string | number) {
@@ -29,11 +30,21 @@ function formatDate(date: string | number) {
   }
 }
 
-export function ProductDetailsCard({ product, filterOptions, onUpdated }: ProductDetailsCardProps) {
+export function ProductDetailsCard({
+  product,
+  filterOptions,
+  onUpdated,
+  onEditingChange,
+}: ProductDetailsCardProps) {
   const [isEditing, setIsEditing] = useState(false);
 
+  function setEditing(value: boolean) {
+    setIsEditing(value);
+    onEditingChange?.(value);
+  }
+
   function handleSaved() {
-    setIsEditing(false);
+    setEditing(false);
     onUpdated?.();
   }
 
@@ -45,7 +56,7 @@ export function ProductDetailsCard({ product, filterOptions, onUpdated }: Produc
           product={product}
           filterOptions={filterOptions}
           onSaved={handleSaved}
-          onCancel={() => setIsEditing(false)}
+          onCancel={() => setEditing(false)}
         />
       </section>
     );
@@ -65,7 +76,7 @@ export function ProductDetailsCard({ product, filterOptions, onUpdated }: Produc
           </span>
           <Button
             className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
-            onClick={() => setIsEditing(true)}
+            onClick={() => setEditing(true)}
           >
             <Pencil size={10} />
             Edit
