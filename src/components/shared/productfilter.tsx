@@ -57,22 +57,29 @@ export default function SearchFilter<T>({
 
           return (
             <div key={filterKey}>
-              <Combobox items={options}>
-                <ComboboxInput placeholder={`All ${column.header}`} />
+              <Combobox
+                items={options}
+                value={filters[filterKey] ?? ""}
+                onValueChange={(value) => {
+                  if (!value) {
+                    const updatedFilters = { ...filters };
+                    delete updatedFilters[filterKey];
+                    onFiltersChange(updatedFilters);
+                    return;
+                  }
+
+                  onFiltersChange({
+                    ...filters,
+                    [filterKey]: value,
+                  });
+                }}
+              >
+                <ComboboxInput placeholder={`All ${column.header}`} showClear />
                 <ComboboxContent>
                   <ComboboxEmpty>No items found.</ComboboxEmpty>
                   <ComboboxList>
                     {(item) => (
-                      <ComboboxItem
-                        key={item.value}
-                        value={item.value}
-                        onClick={() =>
-                          onFiltersChange({
-                            ...filters,
-                            [filterKey]: item.value,
-                          })
-                        }
-                      >
+                      <ComboboxItem key={item.value} value={item.value}>
                         {item.label}
                       </ComboboxItem>
                     )}
