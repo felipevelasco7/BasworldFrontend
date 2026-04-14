@@ -204,7 +204,16 @@ export default function ProductsPage() {
                   >
                     <X size={20} />
                   </button>
-                  <ProductDetailsCard product={selectedProduct} />
+                  <ProductDetailsCard
+                    product={selectedProduct}
+                    filterOptions={filterOptions}
+                    onUpdated={() => {
+                      getProducts().then(setProducts).catch(console.error);
+                      getProductById(String(selectedProduct.id))
+                        .then(setSelectedProduct)
+                        .catch(console.error);
+                    }}
+                  />
                 </div>
               )}
             </div>
