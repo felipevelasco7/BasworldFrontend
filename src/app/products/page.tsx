@@ -20,7 +20,6 @@ import {
 const productColumns: Column<Product>[] = [
   {
     header: "Product Name",
-    render: (item: Product) => item.name,
     key: "name",
     filterable: false,
   },
@@ -41,7 +40,17 @@ const productColumns: Column<Product>[] = [
     displayType: "badge",
     getBadgeClassName: (item) => STATUS_BADGE_CONFIG[item.status].className ?? "",
     getBadgeVariant: (item) => STATUS_BADGE_CONFIG[item.status].variant,
-  },
+  },  //filter by categories and subcategories when those features are implemented
+  // {
+  //   header: "Category",
+  //   key: "categoryId", 
+  //   filterable: true,
+  // },
+  // {
+  //   header: "Subcategory",
+  //   key: "subcategoryId", 
+  //   filterable: true,
+  // },
 ];
 
 const TYPE_BADGE_CONFIG: Record<
@@ -129,6 +138,14 @@ export default function ProductsPage() {
     }
   };
 
+  const handleSearchChange = (searchTerm: string) => {
+  if (!searchTerm) {
+    handleFiltersChange(filters);
+    return;
+  }
+  handleFiltersChange({ ...filters, search: searchTerm });
+};
+
   async function handleDeleteProduct(id: number) {
     try {
       await deleteProduct(String(id));
@@ -179,6 +196,7 @@ export default function ProductsPage() {
         filters={filters}
         filterOptions={filterOptions}
         onFiltersChange={handleFiltersChange}
+        onSearchChange={handleSearchChange}
       />
 
       <ViewProducts

@@ -1,19 +1,31 @@
 "use client";
 
 import { useForm, Controller } from "react-hook-form";
-import type { CreateSubcategoryInput } from "@/lib/types";
+import type { CreateSubcategoryInput, UpdateSubcategoryInput, Category } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 type FormStatus = "active" | "inactive";
+type FormData = CreateSubcategoryInput | UpdateSubcategoryInput;
 
 interface SubcategoryFormProps {
-  categoryId: number;
-  onSubmit: (data: CreateSubcategoryInput) => Promise<void>;
+  categories: Category[];
+  defaultCategoryId?: number;
+  defaultName?: string;
+  defaultIsActive?: boolean;
+  onSubmit: (data: FormData) => Promise<void>;
+  onCancel: () => void;
   isLoading?: boolean;
-  onCancel?: () => void;
+  isEditing?: boolean;
 }
 
 const STATUS_OPTIONS: { value: FormStatus; label: string }[] = [
@@ -33,28 +45,61 @@ const STATUS_INDICATOR_CLASSES: Record<FormStatus, string> = {
 
 const STATUS_UNSELECTED = "border-border bg-card text-muted-foreground";
 
-export function SubcategoryForm({ categoryId, onSubmit, isLoading, onCancel }: SubcategoryFormProps) {
+export function SubcategoryForm({
+  categories,
+  defaultCategoryId,
+  defaultName = "",
+  defaultIsActive = true,
+  onSubmit,
+  onCancel,
+  isLoading,
+  isEditing = false,
+}: SubcategoryFormProps) {
   const {
     register,
     handleSubmit,
     formState: { errors },
     control,
-    reset,
-  } = useForm<CreateSubcategoryInput>({
+  } = useForm<FormData>({
     defaultValues: {
-      name: "",
-      categoryId,
-      isActive: true,
+      name: defaultName,
+      categoryId: defaultCategoryId || (categories[0]?.id ?? 0),
+      isActive: defaultIsActive,
     },
   });
 
-  const handleFormSubmit = async (data: CreateSubcategoryInput) => {
-    await onSubmit(data);
-    reset();
-  };
-
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {/* Category Selection */}
+      <div>
+        <label className="text-sm font-medium">Parent Category</label>
+        <Controller
+          name="categoryId"
+          control={control}
+          rules={{ required: "Category is required" }}
+          render={({ field }) => (
+            <Select
+              value={String(field.value)}
+              onValueChange={(value) => field.onChange(Number(value))}
+            >
+              <SelectTrigger disabled={isLoading}>
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((category) => (
+                  <SelectItem key={category.id} value={String(category.id)}>
+                    {category.name} ({category.productType})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        />
+        {errors.categoryId && (
+          <p className="text-red-500 text-sm">{errors.categoryId.message}</p>
+        )}
+      </div>
+
       {/* Name Field */}
       <div>
         <label className="text-sm font-medium">Name</label>
@@ -113,18 +158,17 @@ export function SubcategoryForm({ categoryId, onSubmit, isLoading, onCancel }: S
       </div>
 
       <div className="flex gap-2">
-
-        <Button type="submit" disabled={isLoading} className="flex-2">
-          {isLoading ? "Saving..." : "Add Subcategory"}
-        </Button>
-        <Button 
-          type="button" 
-          variant= "destructive"
+        <Button
+          type="button"
+          variant="outline"
           disabled={isLoading}
           onClick={onCancel}
           className="flex-1"
         >
           Cancel
+        </Button>
+        <Button type="submit" disabled={isLoading} className="flex-1">
+          {isLoading ? "Saving..." : isEditing ? "Save Changes" : "Create Subcategory"}
         </Button>
       </div>
     </form>

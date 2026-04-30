@@ -36,6 +36,7 @@ export interface CreateSubcategoryInput {
 
 export interface UpdateSubcategoryInput {
   name: string;
+  categoryId: number;
   isActive: boolean;
 }
 

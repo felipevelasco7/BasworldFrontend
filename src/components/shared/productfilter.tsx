@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import {
   Combobox,
   ComboboxInput,
@@ -9,14 +12,21 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { SearchIcon } from "lucide-react";
 import { Column } from "./datatable";
-import { FilterOptions } from "@/lib/types";
 
-//I really wanted for these pieces to be reusable, so this is the code that makes something "Generic". I used help
 type FilterBarProps<T> = {
   columns: Column<T>[];
   filters: Record<string, string>;
-  filterOptions: FilterOptions;
+  filterOptions: Record<string, string[]>;
   onFiltersChange: (filters: Record<string, string>) => void;
+  onSearchChange?: (searchTerm: string) => void;
+};
+
+const FILTER_KEY_MAP: Record<string, string> = {
+  productType: "productTypes",
+  status: "statuses",
+  isActive: "statuses",
+  categoryId: "categories",
+  subcategoryId: "subcategories",
 };
 
 export default function SearchFilter<T>({
@@ -24,13 +34,24 @@ export default function SearchFilter<T>({
   filters,
   filterOptions,
   onFiltersChange,
+  onSearchChange,
 }: FilterBarProps<T>) {
+  const [searchTerm, setSearchTerm] = useState("");
   const filterableColumns = columns.filter((column: Column<T>) => column.filterable);
+
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    onSearchChange?.(value);
+  };
 
   return (
     <div className="bg-white border rounded-md p-4 flex items-center gap-4">
       <InputGroup className="w-64">
-        <InputGroupInput placeholder="Search..." />
+        <InputGroupInput
+          placeholder="Search..."
+          value={searchTerm}
+          onChange={(e) => handleSearchChange(e.target.value)}
+        />
         <InputGroupAddon>
           <SearchIcon />
         </InputGroupAddon>
@@ -39,21 +60,16 @@ export default function SearchFilter<T>({
       <div className="flex gap-4">
         {filterableColumns.map((column: Column<T>) => {
           const filterKey = String(column.key);
-          let options: { label: string; value: string }[] = [];
+          // Mapear el nombre de la columna al nombre correcto en filterOptions
+          const filterOptionsKey = FILTER_KEY_MAP[filterKey] || filterKey;
+          const options =
+            (filterOptions[filterOptionsKey] ?? []).map((value) => ({
+              label: value,
+              value: value,
+            })) || [];
 
-          if (filterKey === "status") {
-            options = filterOptions.statuses.map((status) => ({
-              label: status,
-              value: status,
-            }));
-          }
-
-          if (filterKey === "productType") {
-            options = filterOptions.productTypes.map((type) => ({
-              label: type,
-              value: type,
-            }));
-          }
+          // Si no hay opciones para este filtro, no renderizar
+          if (options.length === 0) return null;
 
           return (
             <div key={filterKey}>

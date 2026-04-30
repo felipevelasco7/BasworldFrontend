@@ -5,7 +5,10 @@ export interface Product {
   id: number;
   name: string;
   description?: string;
-  category?: string;
+  categoryId?: number;
+  categoryName?: string;
+  subcategoryId?: number;
+  subcategoryName?: string;
   status: ProductStatus;
   productType: ProductType;
   createdAt: string;
@@ -17,7 +20,8 @@ export interface CreateProductInput {
   description?: string;
   status: ProductStatus;
   productType: ProductType;
-  category?: string;
+  categoryId?: number;
+  subcategoryId?: number;
 }
 
 export interface UpdateProductInput {
@@ -25,7 +29,8 @@ export interface UpdateProductInput {
   description?: string;
   status: ProductStatus;
   productType: ProductType;
-  category?: string;
+  categoryId?: number;
+  subcategoryId?: number;
 }
 
 export type FilterOptions = {

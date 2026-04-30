@@ -141,7 +141,7 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
         </div>
 
       <Button type="submit" disabled={isLoading}>
-        {isLoading ? "Saving..." : "Create Category"}
+        {isLoading ? "Saving..." : "Save Category"}
       </Button>
     </form>
   );

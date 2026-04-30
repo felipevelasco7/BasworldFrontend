@@ -13,9 +13,8 @@ interface CategoryTreeItemProps {
   onDelete: (id: number) => void;
   onToggleActive: (id: number, isActive: boolean) => void;
   onDeleteSubcategory: (categoryId: number, subcategoryId: number) => void;
-  onCreateSubcategory: (categoryId: number, input: CreateSubcategoryInput) => Promise<void>;
-  onEditSubcategory?: (categoryId: number, subcategory: Subcategory) => void;  // ← Nuevo
-
+  onCreateSubcategory: (categoryId: number) => void;  
+  onEditSubcategory?: (categoryId: number, subcategory: Subcategory) => void;
 }
 
 export function CategoryTreeItem({
@@ -28,7 +27,6 @@ export function CategoryTreeItem({
   onEditSubcategory,
 }: CategoryTreeItemProps) {
   const [isExpanded, setIsExpanded] = useState(true);
-  const [showAddSubcategory, setShowAddSubcategory] = useState(false);
   const subcategories = category.subcategories ?? [];
   const hasSubcategories = subcategories.length > 0;
 
@@ -87,7 +85,7 @@ export function CategoryTreeItem({
         {/* Actions */}
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setShowAddSubcategory(!showAddSubcategory)}
+            onClick={() => onCreateSubcategory(category.id)}
             className="p-2 hover:bg-secondary rounded-md text-muted-foreground hover:text-foreground transition-colors"
             title="Add subcategory"
           >
@@ -109,20 +107,6 @@ export function CategoryTreeItem({
           </button>
         </div>
       </div>
-
-      {/* Add Subcategory Form */}
-      {showAddSubcategory && (
-        <div className="bg-secondary/30 border-b border-border/50 px-4 py-3">
-          <SubcategoryForm
-            categoryId={category.id}
-            onSubmit={(input) => {
-              onCreateSubcategory(category.id, input);
-              setShowAddSubcategory(false);
-            }}
-            onCancel={() => setShowAddSubcategory(false)}  // ← Nuevo
-          />
-        </div>
-      )}
 
       {/* Subcategories */}
       {isExpanded && hasSubcategories && (
@@ -159,22 +143,23 @@ export function CategoryTreeItem({
               </div>
 
               {/* Actions */}
+            {/* Actions */}
             <div className="flex items-center gap-2">
-                <button
-                  onClick={() => onEditSubcategory?.(category.id, subcategory)}  // ← Cambio
-                  className="p-2 hover:bg-secondary rounded-md text-muted-foreground hover:text-foreground transition-colors"
-                  title="Edit"
-                >
-                  <Edit2 className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => onDeleteSubcategory(category.id, subcategory.id)}
-                  className="p-2 hover:bg-destructive/10 rounded-md text-muted-foreground hover:text-destructive transition-colors"
-                  title="Delete"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
+            <button
+                onClick={() => onEditSubcategory?.(category.id, subcategory)} 
+                className="p-2 hover:bg-secondary rounded-md text-muted-foreground hover:text-foreground transition-colors"
+                title="Edit subcategory"
+            >
+                <Edit2 className="w-4 h-4" />
+            </button>
+            <button
+                onClick={() => onDeleteSubcategory(category.id, subcategory.id)}
+                className="p-2 hover:bg-destructive/10 rounded-md text-muted-foreground hover:text-destructive transition-colors"
+                title="Delete subcategory"
+            >
+                <Trash2 className="w-4 h-4" />
+            </button>
+            </div>
             </div>
           ))}
         </div>

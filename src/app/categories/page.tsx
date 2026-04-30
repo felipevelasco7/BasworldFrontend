@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { useSubcategories } from "@/hooks/useSubcategories";
 import { CategoryForm } from "@/components/categories/category-form";
 import { CategoryTreeItem } from "@/components/categories/category-tree-item";
-import type { CreateCategoryInput, Category, CreateSubcategoryInput, Subcategory } from "@/lib/types";
+import { SubcategoryForm } from "@/components/categories/subcategory-form";
+import type { CreateCategoryInput, Category, CreateSubcategoryInput, Subcategory, UpdateSubcategoryInput } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, X } from "lucide-react";
@@ -19,14 +20,71 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import SearchFilter from "@/components/shared/productfilter";
+import type { Column } from "@/components/shared/datatable";
+
 
 export default function CategoriesPage() {
   const { categories, loading, fetchCategories, createCategory, deleteCategory, updateCategory } = useCategories();
-  const { createSubcategory, deleteSubcategory } = useSubcategories();
+  const { createSubcategory: createSubcategoryApi, updateSubcategory, deleteSubcategory } = useSubcategories();
   const [searchTerm, setSearchTerm] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [categoryToDelete, setCategoryToDelete] = useState<number | null>(null);
+  
+  // Subcategory modal state
+  const [showSubcategoryForm, setShowSubcategoryForm] = useState(false);
+  const [editingSubcategory, setEditingSubcategory] = useState<{ categoryId: number; subcategory: Subcategory } | null>(null);
+  const [creatingSubcategoryForCategoryId, setCreatingSubcategoryForCategoryId] = useState<number | null>(null);
+  const [subcategoryToDelete, setSubcategoryToDelete] = useState<{ categoryId: number; subcategoryId: number } | null>(null);
+  
+  const [filters, setFilters] = useState<Record<string, string>>({});
+    const categoryColumns: Column<Category>[] = [
+    {
+        key: "name",
+        header: "Name",
+        filterable: false,
+    },
+    {
+        key: "productType",
+        header: "Product Type",
+        filterable: true,
+    },
+    {
+        key: "isActive",
+        header: "Status",
+        filterable: true,
+        displayType: "badge",
+        getBadgeVariant: (cat) => cat.isActive ? "default" : "secondary",
+    },
+    ];
+    const filterOptions = {
+    productTypes: ["PHYSICAL", "DOCUMENT", "SERVICE"],
+    statuses: ["Active", "Inactive"],
+  };
+
+
+    const filteredCategories = useMemo(() => {
+    return categories
+      .filter((cat) => {
+        if (
+          filters.productType &&
+          filters.productType !== cat.productType
+        ) {
+          return false;
+        }
+
+        if (filters.isActive) {
+          const isActive = filters.isActive === "Active";
+          if (cat.isActive !== isActive) {
+            return false;
+          }
+        }
+
+        return true;
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [categories, filters]);
 
   useEffect(() => {
     fetchCategories();
@@ -42,7 +100,6 @@ export default function CategoriesPage() {
       await updateCategory(editingCategory.id, data);
       setEditingCategory(null);
       setShowForm(false);
-      // Refetch para obtener cambios
       fetchCategories();
     }
   };
@@ -51,21 +108,30 @@ export default function CategoriesPage() {
     if (categoryToDelete) {
       await deleteCategory(categoryToDelete);
       setCategoryToDelete(null);
+      fetchCategories();
     }
   };
 
-  const handleCreateSubcategory = async (
-    categoryId: number,
-    input: CreateSubcategoryInput
-  ) => {
-    await createSubcategory({ ...input, categoryId });
-    // Refetch para obtener la subcategoría nueva
+  const handleCreateOrEditSubcategory = async (data: CreateSubcategoryInput | UpdateSubcategoryInput) => {
+    if (editingSubcategory) {
+      await updateSubcategory(editingSubcategory.categoryId, editingSubcategory.subcategory.id, data as UpdateSubcategoryInput);
+    } else if (creatingSubcategoryForCategoryId) {
+      await createSubcategoryApi({ ...data, categoryId: creatingSubcategoryForCategoryId } as CreateSubcategoryInput);
+    }
+    setShowSubcategoryForm(false);
+    setEditingSubcategory(null);
+    setCreatingSubcategoryForCategoryId(null);
     fetchCategories();
   };
 
-  const filteredCategories = categories.filter((cat) =>
-    cat.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const handleDeleteSubcategory = async () => {
+    if (subcategoryToDelete) {
+      await deleteSubcategory(subcategoryToDelete.categoryId, subcategoryToDelete.subcategoryId);
+      setSubcategoryToDelete(null);
+      fetchCategories();
+    }
+  };
+
 
   return (
     <div className="flex flex-col gap-8 p-9 max-w-7xl mx-auto">
@@ -92,13 +158,16 @@ export default function CategoriesPage() {
       </div>
 
       {/* Search */}
-      <div className="mb-4">
-        <Input
-          placeholder="Search categories…"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="max-w-sm"
-        />
+            <SearchFilter
+        columns={categoryColumns}
+        filters={filters}
+        filterOptions={filterOptions}
+        onFiltersChange={setFilters}
+      />
+
+      {/* Results Count */}
+      <div className="text-sm text-muted-foreground">
+        Showing {filteredCategories.length} of {categories.length} categories
       </div>
 
       {/* Category Tree */}
@@ -107,7 +176,9 @@ export default function CategoriesPage() {
           <div className="p-8 text-center text-muted-foreground">Loading...</div>
         ) : filteredCategories.length === 0 ? (
           <div className="p-8 text-center text-muted-foreground">
-            No categories available
+            {categories.length === 0
+              ? "No categories available"
+              : "No categories match your filters"}
           </div>
         ) : (
           <div className="divide-y divide-border">
@@ -120,14 +191,19 @@ export default function CategoriesPage() {
                   setShowForm(true);
                 }}
                 onDelete={(id) => setCategoryToDelete(id)}
-                onToggleActive={(id, isActive) => {
-                  // Implementar si es necesario
+                onToggleActive={(id, isActive) => {}}
+                onDeleteSubcategory={(categoryId, subcategoryId) => 
+                  setSubcategoryToDelete({ categoryId, subcategoryId })
+                }
+                onCreateSubcategory={(categoryId) => {
+                  setCreatingSubcategoryForCategoryId(categoryId);
+                  setEditingSubcategory(null);
+                  setShowSubcategoryForm(true);
                 }}
-                onDeleteSubcategory={deleteSubcategory}
-                onCreateSubcategory={handleCreateSubcategory}
                 onEditSubcategory={(categoryId, subcategory) => {
-                  console.log("Edit subcategory:", categoryId, subcategory);
-                  // Aquí puedes implementar la edición de subcategoría si lo necesitas
+                  setEditingSubcategory({ categoryId, subcategory });
+                  setCreatingSubcategoryForCategoryId(null);
+                  setShowSubcategoryForm(true);
                 }}
               />
             ))}
@@ -135,7 +211,7 @@ export default function CategoriesPage() {
         )}
       </div>
 
-      {/* Modal Overlay - Create/Edit Category */}
+      {/* Modal - Create/Edit Category */}
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-card rounded-lg p-6 w-96 shadow-lg border border-border">
@@ -156,13 +232,50 @@ export default function CategoriesPage() {
             <CategoryForm
               onSubmit={editingCategory ? handleEditCategory : handleCreateCategory}
               isLoading={loading}
-              initialData={editingCategory || undefined}  // ← Paso los datos iniciales
+              initialData={editingCategory || undefined}
             />
           </div>
         </div>
       )}
 
-      {/* Delete Confirmation Dialog */}
+      {/* Modal - Create/Edit Subcategory */}
+      {showSubcategoryForm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-card rounded-lg p-6 w-96 shadow-lg border border-border">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-semibold">
+                {editingSubcategory ? "Edit Subcategory" : "Create Subcategory"}
+              </h2>
+              <button
+                onClick={() => {
+                  setShowSubcategoryForm(false);
+                  setEditingSubcategory(null);
+                  setCreatingSubcategoryForCategoryId(null);
+                }}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <SubcategoryForm
+              categories={categories}
+              defaultCategoryId={editingSubcategory?.categoryId || creatingSubcategoryForCategoryId || undefined}
+              defaultName={editingSubcategory?.subcategory.name || ""}
+              defaultIsActive={editingSubcategory?.subcategory.isActive ?? true}
+              onSubmit={handleCreateOrEditSubcategory}
+              onCancel={() => {
+                setShowSubcategoryForm(false);
+                setEditingSubcategory(null);
+                setCreatingSubcategoryForCategoryId(null);
+              }}
+              isLoading={loading}
+              isEditing={!!editingSubcategory}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Delete Category Dialog */}
       <AlertDialog open={categoryToDelete !== null} onOpenChange={() => setCategoryToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -174,6 +287,24 @@ export default function CategoriesPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteCategory} className="bg-destructive hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Subcategory Dialog */}
+      <AlertDialog open={subcategoryToDelete !== null} onOpenChange={() => setSubcategoryToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Subcategory?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteSubcategory} className="bg-destructive hover:bg-destructive/90">
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
