@@ -1,3 +1,5 @@
+import { Category } from "./category";
+
 export type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 export type ProductType = "PHYSICAL" | "SERVICE" | "DOCUMENT";
 
@@ -20,8 +22,8 @@ export interface CreateProductInput {
   description?: string;
   status: ProductStatus;
   productType: ProductType;
-  categoryId?: number;
-  subcategoryId?: number;
+  categoryId: number;
+  subcategoryId: number;
 }
 
 export interface UpdateProductInput {
@@ -29,13 +31,15 @@ export interface UpdateProductInput {
   description?: string;
   status: ProductStatus;
   productType: ProductType;
-  categoryId?: number;
-  subcategoryId?: number;
+  categoryId: number;
+  subcategoryId: number;
 }
 
 export type FilterOptions = {
   productTypes: ProductType[];
   statuses: ProductStatus[];
+  categoryNames?: string[];
+  subcategoryNames?: string[];
 };
 
 export const PRODUCT_TYPE_REVERSE_MAP: Record<ProductType, string> = {

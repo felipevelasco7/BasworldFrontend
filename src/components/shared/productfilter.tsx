@@ -25,8 +25,8 @@ const FILTER_KEY_MAP: Record<string, string> = {
   productType: "productTypes",
   status: "statuses",
   isActive: "statuses",
-  categoryId: "categories",
-  subcategoryId: "subcategories",
+  categoryName: "categoryNames",
+  subcategoryName: "subcategoryNames",
 };
 
 export default function SearchFilter<T>({

@@ -147,6 +147,10 @@ export function CreateProductForm() {
       .then((allCategories) => {
         const filtered = allCategories.filter((cat) => cat.productType === mappedType);
         setCategories(filtered);
+        setValue("categoryId", null);
+        setValue("subcategoryId", null);
+        setDisplayCategoryName("");
+        setDisplaySubcategoryName("");
         setSubcategories([]);
         setDisplayCategoryName("");
         setDisplaySubcategoryName("");
@@ -155,7 +159,7 @@ export function CreateProductForm() {
         console.error("Failed to fetch categories:", err);
         toast.error("Failed to load categories");
       });
-  }, [selectedProductType]);
+  }, [selectedProductType, setValue]);
 
   useEffect(() => {
     if (!selectedCategoryId) {

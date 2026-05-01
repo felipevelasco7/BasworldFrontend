@@ -1,18 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Pencil, Trash2 } from "lucide-react";
 
 import type { Product, FilterOptions } from "@/lib/types/product";
 import { PRODUCT_TYPE_REVERSE_MAP } from "@/lib/types/product";
 import { Button } from "@/components/ui/button";
 import { EditProductForm } from "./edit-product-form";
+import { DeleteProductAction } from "@/components/shared/delete-product-action";
 
 interface ProductDetailsCardProps {
   product: Product;
   filterOptions: FilterOptions;
   onUpdated?: () => void;
   onEditingChange?: (isEditing: boolean) => void;
+  onDeleted?: () => void;
+  initialEditMode?: boolean; 
 }
 
 function formatDate(date: string | number) {
@@ -35,8 +38,15 @@ export function ProductDetailsCard({
   filterOptions,
   onUpdated,
   onEditingChange,
+  onDeleted,
+  initialEditMode = false, 
 }: ProductDetailsCardProps) {
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(initialEditMode);
+
+  // Sync initialEditMode prop changes with state
+  useEffect(() => {
+    setIsEditing(initialEditMode);
+  }, [initialEditMode]);
 
   function setEditing(value: boolean) {
     setIsEditing(value);
@@ -81,6 +91,12 @@ export function ProductDetailsCard({
             <Pencil size={10} />
             Edit
           </Button>
+          <DeleteProductAction
+            productName={product.name}
+            onConfirm={async () => {
+              onDeleted?.();
+            }}
+          />
         </div>
       </div>
 
@@ -92,9 +108,20 @@ export function ProductDetailsCard({
           </p>
         </div>
 
+        {/* Category */}
         <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
           <p className="text-sm font-semibold text-muted-foreground">Category</p>
-          <p className="col-span-2 text-sm text-foreground">{product.category ?? "No category"}</p>
+          <p className="col-span-2 text-sm text-foreground">
+            {product.categoryName ?? "No category"}
+          </p>
+        </div>
+
+        {/* Subcategory */}
+        <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
+          <p className="text-sm font-semibold text-muted-foreground">Subcategory</p>
+          <p className="col-span-2 text-sm text-foreground">
+            {product.subcategoryName ?? "No subcategory"}
+          </p>
         </div>
 
         <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
