@@ -47,7 +47,7 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
     formState: { errors },
     control,
   } = useForm<CreateCategoryInput>({
-    defaultValues: initialData || { 
+    defaultValues: initialData || {
       name: "",
       productType: "PHYSICAL",
       isActive: true,
@@ -93,52 +93,50 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
             </Select>
           )}
         />
-        {errors.productType && (
-          <p className="text-red-500 text-sm">{errors.productType.message}</p>
-        )}
+        {errors.productType && <p className="text-red-500 text-sm">{errors.productType.message}</p>}
       </div>
 
-        {/* Status Field */}
-        <div className="flex flex-col gap-2 px-6 py-3">
+      {/* Status Field */}
+      <div className="flex flex-col gap-2 px-6 py-3">
         <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
-            Status <span className="text-destructive">*</span>
+          Status <span className="text-destructive">*</span>
         </label>
         <Controller
-            name="isActive"
-            control={control}
-            render={({ field }) => (
+          name="isActive"
+          control={control}
+          render={({ field }) => (
             <RadioGroup
-                value={field.value ? "true" : "false"}
-                onValueChange={(value) => field.onChange(value === "true")}
-                className="flex flex-wrap gap-2"
+              value={field.value ? "true" : "false"}
+              onValueChange={(value) => field.onChange(value === "true")}
+              className="flex flex-wrap gap-2"
             >
-                {STATUS_OPTIONS.map(({ value, label }) => {
+              {STATUS_OPTIONS.map(({ value, label }) => {
                 const radioValue = value === "active" ? "true" : "false";
-                
+
                 return (
-                    <label
+                  <label
                     key={value}
                     htmlFor={`category-status-${value}`}
                     className={cn(
-                        "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
-                        field.value === (value === "active")
+                      "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
+                      field.value === (value === "active")
                         ? STATUS_SELECTED_CLASSES[value]
                         : STATUS_UNSELECTED,
                     )}
-                    >
+                  >
                     <RadioGroupItem
-                        value={radioValue}
-                        id={`category-status-${value}`}
-                        className={cn("pointer-events-none", STATUS_INDICATOR_CLASSES[value])}
+                      value={radioValue}
+                      id={`category-status-${value}`}
+                      className={cn("pointer-events-none", STATUS_INDICATOR_CLASSES[value])}
                     />
                     {label}
-                    </label>
+                  </label>
                 );
-                })}
+              })}
             </RadioGroup>
-            )}
+          )}
         />
-        </div>
+      </div>
 
       <Button type="submit" disabled={isLoading}>
         {isLoading ? "Saving..." : "Save Category"}

@@ -15,7 +15,7 @@ class ApiClientError extends Error {
   constructor(
     public status: number,
     public errors?: Record<string, string>,
-    message?: string
+    message?: string,
   ) {
     super(message || `API Error: ${status}`);
     this.name = "ApiClientError";
@@ -29,7 +29,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
       throw new ApiClientError(
         response.status,
         error.errors,
-        error.message || `HTTP ${response.status}`
+        error.message || `HTTP ${response.status}`,
       );
     } catch (e) {
       if (e instanceof ApiClientError) throw e;
@@ -38,7 +38,6 @@ async function handleResponse<T>(response: Response): Promise<T> {
   }
   return response.json();
 }
-
 
 export async function getCategories(productType?: string): Promise<Category[]> {
   const url = new URL(CATEGORIES_ENDPOINT);
@@ -73,10 +72,7 @@ export async function createCategory(input: CreateCategoryInput): Promise<Catego
   return handleResponse<Category>(response);
 }
 
-export async function updateCategory(
-  id: number,
-  input: UpdateCategoryInput
-): Promise<Category> {
+export async function updateCategory(id: number, input: UpdateCategoryInput): Promise<Category> {
   const response = await fetch(`${CATEGORIES_ENDPOINT}/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -115,29 +111,25 @@ export async function deactivateCategory(id: number): Promise<Category> {
   return handleResponse<Category>(response);
 }
 
-
 export async function getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
-  const response = await fetch(
-    `${CATEGORIES_ENDPOINT}/${categoryId}/subcategories`,
-    {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    }
-  );
+  const response = await fetch(`${CATEGORIES_ENDPOINT}/${categoryId}/subcategories`, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+  });
 
   return handleResponse<Subcategory[]>(response);
 }
 
 export async function getSubcategoryById(
   categoryId: number,
-  subcategoryId: number
+  subcategoryId: number,
 ): Promise<Subcategory> {
   const response = await fetch(
     `${CATEGORIES_ENDPOINT}/${categoryId}/subcategories/${subcategoryId}`,
     {
       method: "GET",
       headers: { "Content-Type": "application/json" },
-    }
+    },
   );
 
   return handleResponse<Subcategory>(response);
@@ -145,16 +137,13 @@ export async function getSubcategoryById(
 
 export async function createSubcategory(
   categoryId: number,
-  input: CreateSubcategoryInput
+  input: CreateSubcategoryInput,
 ): Promise<Subcategory> {
-  const response = await fetch(
-    `${CATEGORIES_ENDPOINT}/${categoryId}/subcategories`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    }
-  );
+  const response = await fetch(`${CATEGORIES_ENDPOINT}/${categoryId}/subcategories`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
 
   return handleResponse<Subcategory>(response);
 }
@@ -162,7 +151,7 @@ export async function createSubcategory(
 export async function updateSubcategory(
   categoryId: number,
   subcategoryId: number,
-  input: UpdateSubcategoryInput
+  input: UpdateSubcategoryInput,
 ): Promise<Subcategory> {
   const response = await fetch(
     `${CATEGORIES_ENDPOINT}/${categoryId}/subcategories/${subcategoryId}`,
@@ -170,22 +159,19 @@ export async function updateSubcategory(
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
-    }
+    },
   );
 
   return handleResponse<Subcategory>(response);
 }
 
-export async function deleteSubcategory(
-  categoryId: number,
-  subcategoryId: number
-): Promise<void> {
+export async function deleteSubcategory(categoryId: number, subcategoryId: number): Promise<void> {
   const response = await fetch(
     `${CATEGORIES_ENDPOINT}/${categoryId}/subcategories/${subcategoryId}`,
     {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
-    }
+    },
   );
 
   if (!response.ok) {

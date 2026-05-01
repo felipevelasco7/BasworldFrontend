@@ -95,9 +95,7 @@ export function SubcategoryForm({
             </Select>
           )}
         />
-        {errors.categoryId && (
-          <p className="text-red-500 text-sm">{errors.categoryId.message}</p>
-        )}
+        {errors.categoryId && <p className="text-red-500 text-sm">{errors.categoryId.message}</p>}
       </div>
 
       {/* Name Field */}

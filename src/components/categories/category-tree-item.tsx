@@ -13,7 +13,7 @@ interface CategoryTreeItemProps {
   onDelete: (id: number) => void;
   onToggleActive: (id: number, isActive: boolean) => void;
   onDeleteSubcategory: (categoryId: number, subcategoryId: number) => void;
-  onCreateSubcategory: (categoryId: number) => void;  
+  onCreateSubcategory: (categoryId: number) => void;
   onEditSubcategory?: (categoryId: number, subcategory: Subcategory) => void;
 }
 
@@ -73,9 +73,7 @@ export function CategoryTreeItem({
           <span
             className={cn(
               "px-2 py-1 rounded text-xs font-medium",
-              category.isActive
-                ? "bg-green-100 text-green-800"
-                : "bg-gray-100 text-gray-800"
+              category.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800",
             )}
           >
             {category.isActive ? "Active" : "Inactive"}
@@ -123,9 +121,7 @@ export function CategoryTreeItem({
 
               {/* Subcategory Name */}
               <div className="flex items-center gap-2 flex-1">
-                <div className="text-sm text-muted-foreground font-medium">
-                  {subcategory.name}
-                </div>
+                <div className="text-sm text-muted-foreground font-medium">{subcategory.name}</div>
               </div>
 
               {/* Status Badge */}
@@ -135,7 +131,7 @@ export function CategoryTreeItem({
                     "px-2 py-1 rounded text-xs font-medium",
                     subcategory.isActive
                       ? "bg-blue-100 text-blue-800"
-                      : "bg-gray-100 text-gray-800"
+                      : "bg-gray-100 text-gray-800",
                   )}
                 >
                   {subcategory.isActive ? "Active" : "Inactive"}
@@ -143,23 +139,23 @@ export function CategoryTreeItem({
               </div>
 
               {/* Actions */}
-            {/* Actions */}
-            <div className="flex items-center gap-2">
-            <button
-                onClick={() => onEditSubcategory?.(category.id, subcategory)} 
-                className="p-2 hover:bg-secondary rounded-md text-muted-foreground hover:text-foreground transition-colors"
-                title="Edit subcategory"
-            >
-                <Edit2 className="w-4 h-4" />
-            </button>
-            <button
-                onClick={() => onDeleteSubcategory(category.id, subcategory.id)}
-                className="p-2 hover:bg-destructive/10 rounded-md text-muted-foreground hover:text-destructive transition-colors"
-                title="Delete subcategory"
-            >
-                <Trash2 className="w-4 h-4" />
-            </button>
-            </div>
+              {/* Actions */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => onEditSubcategory?.(category.id, subcategory)}
+                  className="p-2 hover:bg-secondary rounded-md text-muted-foreground hover:text-foreground transition-colors"
+                  title="Edit subcategory"
+                >
+                  <Edit2 className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => onDeleteSubcategory(category.id, subcategory.id)}
+                  className="p-2 hover:bg-destructive/10 rounded-md text-muted-foreground hover:text-destructive transition-colors"
+                  title="Delete subcategory"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>

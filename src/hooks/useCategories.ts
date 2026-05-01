@@ -1,11 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import type {
-  Category,
-  CreateCategoryInput,
-  UpdateCategoryInput,
-} from "@/lib/types";
+import type { Category, CreateCategoryInput, UpdateCategoryInput } from "@/lib/types";
 import * as categoryApi from "@/lib/api/categories";
 import { toast } from "sonner";
 
@@ -79,23 +75,20 @@ export function useCategories(): UseCategoriesReturn {
     }
   }, []);
 
-  const toggleCategoryActive = useCallback(
-    async (id: number, isActive: boolean) => {
-      try {
-        const updated = isActive
-          ? await categoryApi.activateCategory(id)
-          : await categoryApi.deactivateCategory(id);
-        setCategories((prev) => prev.map((c) => (c.id === id ? updated : c)));
-        toast.success(isActive ? "Category activated" : "Category deactivated");
-        return updated;
-      } catch (err) {
-        const message = err instanceof Error ? err.message : "Error changing category status";
-        toast.error(message);
-        return null;
-      }
-    },
-    []
-  );
+  const toggleCategoryActive = useCallback(async (id: number, isActive: boolean) => {
+    try {
+      const updated = isActive
+        ? await categoryApi.activateCategory(id)
+        : await categoryApi.deactivateCategory(id);
+      setCategories((prev) => prev.map((c) => (c.id === id ? updated : c)));
+      toast.success(isActive ? "Category activated" : "Category deactivated");
+      return updated;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Error changing category status";
+      toast.error(message);
+      return null;
+    }
+  }, []);
 
   return {
     categories,

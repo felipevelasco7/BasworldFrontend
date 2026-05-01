@@ -1,11 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import type {
-  Subcategory,
-  CreateSubcategoryInput,
-  UpdateSubcategoryInput,
-} from "@/lib/types";
+import type { Subcategory, CreateSubcategoryInput, UpdateSubcategoryInput } from "@/lib/types";
 import * as subcategoryApi from "@/lib/api/categories";
 import { toast } from "sonner";
 
@@ -15,7 +11,11 @@ interface UseSubcategoriesReturn {
   error: string | null;
   fetchSubcategories: (categoryId: number) => Promise<void>;
   createSubcategory: (input: CreateSubcategoryInput) => Promise<Subcategory | null>;
-  updateSubcategory: (categoryId: number, subcategoryId: number, input: UpdateSubcategoryInput) => Promise<Subcategory | null>;
+  updateSubcategory: (
+    categoryId: number,
+    subcategoryId: number,
+    input: UpdateSubcategoryInput,
+  ) => Promise<Subcategory | null>;
   deleteSubcategory: (categoryId: number, subcategoryId: number) => Promise<boolean>;
 }
 
@@ -39,21 +39,18 @@ export function useSubcategories(): UseSubcategoriesReturn {
     }
   }, []);
 
-  const createSubcategory = useCallback(
-    async (input: CreateSubcategoryInput) => {
-      try {
-        const subcategory = await subcategoryApi.createSubcategory(input.categoryId, input);
-        setSubcategories((prev) => [...prev, subcategory]);
-        toast.success("Subcategory created successfully");
-        return subcategory;
-      } catch (err) {
-        const message = err instanceof Error ? err.message : "Error creating subcategory";
-        toast.error(message);
-        return null;
-      }
-    },
-    []
-  );
+  const createSubcategory = useCallback(async (input: CreateSubcategoryInput) => {
+    try {
+      const subcategory = await subcategoryApi.createSubcategory(input.categoryId, input);
+      setSubcategories((prev) => [...prev, subcategory]);
+      toast.success("Subcategory created successfully");
+      return subcategory;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Error creating subcategory";
+      toast.error(message);
+      return null;
+    }
+  }, []);
 
   const updateSubcategory = useCallback(
     async (categoryId: number, subcategoryId: number, input: UpdateSubcategoryInput) => {
@@ -68,7 +65,7 @@ export function useSubcategories(): UseSubcategoriesReturn {
         return null;
       }
     },
-    []
+    [],
   );
 
   const deleteSubcategory = useCallback(async (categoryId: number, subcategoryId: number) => {

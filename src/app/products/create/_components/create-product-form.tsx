@@ -66,20 +66,17 @@ const PRODUCT_TYPE_MAP: Record<string, ProductType> = {
   Services: "SERVICE",
 };
 
-const getCategoryLabel = (
-  categoryId: string | null,
-  categories: Category[]
-): string => {
+const getCategoryLabel = (categoryId: string | null, categories: Category[]): string => {
   if (!categoryId) return "";
-  return categories.find(cat => String(cat.id) === categoryId)?.name ?? categoryId;
+  return categories.find((cat) => String(cat.id) === categoryId)?.name ?? categoryId;
 };
 
 const getSubcategoryLabel = (
   subcategoryId: string | null,
-  subcategories: Subcategory[]
+  subcategories: Subcategory[],
 ): string => {
   if (!subcategoryId) return "";
-  return subcategories.find(sub => String(sub.id) === subcategoryId)?.name ?? subcategoryId;
+  return subcategories.find((sub) => String(sub.id) === subcategoryId)?.name ?? subcategoryId;
 };
 
 const STATUS_OPTIONS: { value: ProductStatus; label: string }[] = [
@@ -110,10 +107,10 @@ export function CreateProductForm() {
 
   const [showCreateCategory, setShowCreateCategory] = React.useState(false);
   const [showCreateSubcategory, setShowCreateSubcategory] = React.useState(false);
-  
+
   const [displayCategoryName, setDisplayCategoryName] = React.useState<string>("");
   const [displaySubcategoryName, setDisplaySubcategoryName] = React.useState<string>("");
-  
+
   const { createCategory } = useCategories();
   const { createSubcategory: createSubcategoryApi } = useSubcategories();
 
@@ -148,12 +145,10 @@ export function CreateProductForm() {
     const mappedType = PRODUCT_TYPE_MAP[selectedProductType];
     getCategories()
       .then((allCategories) => {
-        const filtered = allCategories.filter(
-          (cat) => cat.productType === mappedType
-        );
+        const filtered = allCategories.filter((cat) => cat.productType === mappedType);
         setCategories(filtered);
         setSubcategories([]);
-        setDisplayCategoryName(""); 
+        setDisplayCategoryName("");
         setDisplaySubcategoryName("");
       })
       .catch((err) => {
@@ -189,7 +184,7 @@ export function CreateProductForm() {
         label: cat.name,
         value: String(cat.id),
       })),
-    [categories]
+    [categories],
   );
 
   const subcategoryOptions = useMemo(
@@ -198,7 +193,7 @@ export function CreateProductForm() {
         label: sub.name,
         value: String(sub.id),
       })),
-    [subcategories]
+    [subcategories],
   );
 
   const handleCreateCategory = async (data: CreateCategoryInput) => {
@@ -209,26 +204,20 @@ export function CreateProductForm() {
 
       const mappedType = PRODUCT_TYPE_MAP[selectedProductType!];
       const allCategories = await getCategories();
-      const filtered = allCategories.filter(
-        (cat) => cat.productType === mappedType
-      );
+      const filtered = allCategories.filter((cat) => cat.productType === mappedType);
       setCategories(filtered);
     } catch (err) {
       toast.error("Failed to create category");
     }
   };
 
-  const handleCreateSubcategory = async (
-    data: CreateSubcategoryInput
-  ) => {
+  const handleCreateSubcategory = async (data: CreateSubcategoryInput) => {
     try {
       await createSubcategoryApi(data);
       toast.success("Subcategory created");
       setShowCreateSubcategory(false);
 
-      const subs = await getSubcategoriesByCategory(
-        Number(selectedCategoryId)
-      );
+      const subs = await getSubcategoriesByCategory(Number(selectedCategoryId));
       setSubcategories(subs);
 
       if (subs.length === 1) {
@@ -286,9 +275,7 @@ export function CreateProductForm() {
               aria-invalid={!!errors.name}
               {...register("name", { required: "Product name is required." })}
             />
-            {errors.name && (
-              <p className="text-[11.5px] text-destructive">{errors.name.message}</p>
-            )}
+            {errors.name && <p className="text-[11.5px] text-destructive">{errors.name.message}</p>}
           </div>
 
           {/* Description */}
@@ -343,9 +330,7 @@ export function CreateProductForm() {
                   )}
                 />
                 {errors.productType && (
-                  <p className="text-[11.5px] text-destructive">
-                    {errors.productType.message}
-                  </p>
+                  <p className="text-[11.5px] text-destructive">{errors.productType.message}</p>
                 )}
               </div>
 
@@ -367,7 +352,7 @@ export function CreateProductForm() {
                             value={field.value}
                             onValueChange={(value) => {
                               field.onChange(value);
-                              const selected = categoryOptions.find(opt => opt.value === value);
+                              const selected = categoryOptions.find((opt) => opt.value === value);
                               setDisplayCategoryName(selected?.label || "");
                             }}
                           >
@@ -413,9 +398,7 @@ export function CreateProductForm() {
                   </Button>
                 </div>
                 {errors.categoryId && (
-                  <p className="text-[11.5px] text-destructive">
-                    {errors.categoryId.message}
-                  </p>
+                  <p className="text-[11.5px] text-destructive">{errors.categoryId.message}</p>
                 )}
               </div>
             </div>
@@ -439,7 +422,9 @@ export function CreateProductForm() {
                             value={field.value}
                             onValueChange={(value) => {
                               field.onChange(value);
-                              const selected = subcategoryOptions.find(opt => opt.value === value);
+                              const selected = subcategoryOptions.find(
+                                (opt) => opt.value === value,
+                              );
                               setDisplaySubcategoryName(selected?.label || "");
                             }}
                           >
@@ -464,8 +449,8 @@ export function CreateProductForm() {
                                 {loadingSubcategories
                                   ? "Loading..."
                                   : !selectedCategoryId
-                                  ? "Select a category first"
-                                  : "No subcategories for this category"}
+                                    ? "Select a category first"
+                                    : "No subcategories for this category"}
                               </ComboboxEmpty>
                             </ComboboxContent>
                           </Combobox>
@@ -487,9 +472,7 @@ export function CreateProductForm() {
                   </Button>
                 </div>
                 {errors.subcategoryId && (
-                  <p className="text-[11.5px] text-destructive">
-                    {errors.subcategoryId.message}
-                  </p>
+                  <p className="text-[11.5px] text-destructive">{errors.subcategoryId.message}</p>
                 )}
               </div>
             </div>
@@ -513,7 +496,7 @@ export function CreateProductForm() {
                           "flex items-center gap-2 rounded-full border px-3.5 py-2 transition-colors cursor-pointer",
                           field.value === option.value
                             ? STATUS_SELECTED_CLASSES[option.value]
-                            : STATUS_UNSELECTED
+                            : STATUS_UNSELECTED,
                         )}
                       >
                         <RadioGroupItem
@@ -551,11 +534,7 @@ export function CreateProductForm() {
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          <Button
-            onClick={handleSubmit(onSubmit)}
-            disabled={isSubmitting}
-            className="gap-1.5"
-          >
+          <Button onClick={handleSubmit(onSubmit)} disabled={isSubmitting} className="gap-1.5">
             {isSubmitting ? "Creating..." : "Create Product"}
           </Button>
         </CardFooter>
@@ -577,9 +556,11 @@ export function CreateProductForm() {
             <CategoryForm
               onSubmit={handleCreateCategory}
               isLoading={false}
-              initialData={{
-                productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
-              } as any}
+              initialData={
+                {
+                  productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
+                } as any
+              }
             />
           </div>
         </div>

@@ -40,15 +40,15 @@ const productColumns: Column<Product>[] = [
     displayType: "badge",
     getBadgeClassName: (item) => STATUS_BADGE_CONFIG[item.status].className ?? "",
     getBadgeVariant: (item) => STATUS_BADGE_CONFIG[item.status].variant,
-  },  //filter by categories and subcategories when those features are implemented
+  }, //filter by categories and subcategories when those features are implemented
   // {
   //   header: "Category",
-  //   key: "categoryId", 
+  //   key: "categoryId",
   //   filterable: true,
   // },
   // {
   //   header: "Subcategory",
-  //   key: "subcategoryId", 
+  //   key: "subcategoryId",
   //   filterable: true,
   // },
 ];
@@ -139,12 +139,12 @@ export default function ProductsPage() {
   };
 
   const handleSearchChange = (searchTerm: string) => {
-  if (!searchTerm) {
-    handleFiltersChange(filters);
-    return;
-  }
-  handleFiltersChange({ ...filters, search: searchTerm });
-};
+    if (!searchTerm) {
+      handleFiltersChange(filters);
+      return;
+    }
+    handleFiltersChange({ ...filters, search: searchTerm });
+  };
 
   async function handleDeleteProduct(id: number) {
     try {

@@ -12,7 +12,7 @@ export type Column<T> = {
   header: string;
   key: keyof T;
   render?: (item: T) => React.ReactNode;
-  filterable?: boolean;                        
+  filterable?: boolean;
   displayType?: "badge" | "text";
   getBadgeClassName?: (item: T) => string;
   getBadgeVariant?: (item: T) => "default" | "secondary" | "destructive" | "outline" | undefined;
@@ -26,24 +26,20 @@ type ViewProductsProps<T> = {
 };
 
 function renderCell<T>(column: Column<T>, item: T) {
-  const value = column.render 
-    ? column.render(item) 
-    : String(item[column.key] ?? "");
-  
+  const value = column.render ? column.render(item) : String(item[column.key] ?? "");
+
   if (column.displayType === "badge") {
-    const text = typeof value === "string"
-      ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
-      : value;
+    const text =
+      typeof value === "string"
+        ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
+        : value;
     return (
-      <Badge 
-        variant={column.getBadgeVariant?.(item)} 
-        className={column.getBadgeClassName?.(item)}
-      >
+      <Badge variant={column.getBadgeVariant?.(item)} className={column.getBadgeClassName?.(item)}>
         {text}
       </Badge>
     );
   }
-  
+
   return value;
 }
 

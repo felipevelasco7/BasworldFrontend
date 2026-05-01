@@ -6,7 +6,13 @@ import { useSubcategories } from "@/hooks/useSubcategories";
 import { CategoryForm } from "@/components/categories/category-form";
 import { CategoryTreeItem } from "@/components/categories/category-tree-item";
 import { SubcategoryForm } from "@/components/categories/subcategory-form";
-import type { CreateCategoryInput, Category, CreateSubcategoryInput, Subcategory, UpdateSubcategoryInput } from "@/lib/types";
+import type {
+  CreateCategoryInput,
+  Category,
+  CreateSubcategoryInput,
+  Subcategory,
+  UpdateSubcategoryInput,
+} from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, X } from "lucide-react";
@@ -23,54 +29,62 @@ import {
 import SearchFilter from "@/components/shared/productfilter";
 import type { Column } from "@/components/shared/datatable";
 
-
 export default function CategoriesPage() {
-  const { categories, loading, fetchCategories, createCategory, deleteCategory, updateCategory } = useCategories();
-  const { createSubcategory: createSubcategoryApi, updateSubcategory, deleteSubcategory } = useSubcategories();
+  const { categories, loading, fetchCategories, createCategory, deleteCategory, updateCategory } =
+    useCategories();
+  const {
+    createSubcategory: createSubcategoryApi,
+    updateSubcategory,
+    deleteSubcategory,
+  } = useSubcategories();
   const [searchTerm, setSearchTerm] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [categoryToDelete, setCategoryToDelete] = useState<number | null>(null);
-  
+
   // Subcategory modal state
   const [showSubcategoryForm, setShowSubcategoryForm] = useState(false);
-  const [editingSubcategory, setEditingSubcategory] = useState<{ categoryId: number; subcategory: Subcategory } | null>(null);
-  const [creatingSubcategoryForCategoryId, setCreatingSubcategoryForCategoryId] = useState<number | null>(null);
-  const [subcategoryToDelete, setSubcategoryToDelete] = useState<{ categoryId: number; subcategoryId: number } | null>(null);
-  
+  const [editingSubcategory, setEditingSubcategory] = useState<{
+    categoryId: number;
+    subcategory: Subcategory;
+  } | null>(null);
+  const [creatingSubcategoryForCategoryId, setCreatingSubcategoryForCategoryId] = useState<
+    number | null
+  >(null);
+  const [subcategoryToDelete, setSubcategoryToDelete] = useState<{
+    categoryId: number;
+    subcategoryId: number;
+  } | null>(null);
+
   const [filters, setFilters] = useState<Record<string, string>>({});
-    const categoryColumns: Column<Category>[] = [
+  const categoryColumns: Column<Category>[] = [
     {
-        key: "name",
-        header: "Name",
-        filterable: false,
+      key: "name",
+      header: "Name",
+      filterable: false,
     },
     {
-        key: "productType",
-        header: "Product Type",
-        filterable: true,
+      key: "productType",
+      header: "Product Type",
+      filterable: true,
     },
     {
-        key: "isActive",
-        header: "Status",
-        filterable: true,
-        displayType: "badge",
-        getBadgeVariant: (cat) => cat.isActive ? "default" : "secondary",
+      key: "isActive",
+      header: "Status",
+      filterable: true,
+      displayType: "badge",
+      getBadgeVariant: (cat) => (cat.isActive ? "default" : "secondary"),
     },
-    ];
-    const filterOptions = {
+  ];
+  const filterOptions = {
     productTypes: ["PHYSICAL", "DOCUMENT", "SERVICE"],
     statuses: ["Active", "Inactive"],
   };
 
-
-    const filteredCategories = useMemo(() => {
+  const filteredCategories = useMemo(() => {
     return categories
       .filter((cat) => {
-        if (
-          filters.productType &&
-          filters.productType !== cat.productType
-        ) {
+        if (filters.productType && filters.productType !== cat.productType) {
           return false;
         }
 
@@ -112,11 +126,20 @@ export default function CategoriesPage() {
     }
   };
 
-  const handleCreateOrEditSubcategory = async (data: CreateSubcategoryInput | UpdateSubcategoryInput) => {
+  const handleCreateOrEditSubcategory = async (
+    data: CreateSubcategoryInput | UpdateSubcategoryInput,
+  ) => {
     if (editingSubcategory) {
-      await updateSubcategory(editingSubcategory.categoryId, editingSubcategory.subcategory.id, data as UpdateSubcategoryInput);
+      await updateSubcategory(
+        editingSubcategory.categoryId,
+        editingSubcategory.subcategory.id,
+        data as UpdateSubcategoryInput,
+      );
     } else if (creatingSubcategoryForCategoryId) {
-      await createSubcategoryApi({ ...data, categoryId: creatingSubcategoryForCategoryId } as CreateSubcategoryInput);
+      await createSubcategoryApi({
+        ...data,
+        categoryId: creatingSubcategoryForCategoryId,
+      } as CreateSubcategoryInput);
     }
     setShowSubcategoryForm(false);
     setEditingSubcategory(null);
@@ -131,7 +154,6 @@ export default function CategoriesPage() {
       fetchCategories();
     }
   };
-
 
   return (
     <div className="flex flex-col gap-8 p-9 max-w-7xl mx-auto">
@@ -158,7 +180,7 @@ export default function CategoriesPage() {
       </div>
 
       {/* Search */}
-            <SearchFilter
+      <SearchFilter
         columns={categoryColumns}
         filters={filters}
         filterOptions={filterOptions}
@@ -192,7 +214,7 @@ export default function CategoriesPage() {
                 }}
                 onDelete={(id) => setCategoryToDelete(id)}
                 onToggleActive={(id, isActive) => {}}
-                onDeleteSubcategory={(categoryId, subcategoryId) => 
+                onDeleteSubcategory={(categoryId, subcategoryId) =>
                   setSubcategoryToDelete({ categoryId, subcategoryId })
                 }
                 onCreateSubcategory={(categoryId) => {
@@ -259,7 +281,9 @@ export default function CategoriesPage() {
             </div>
             <SubcategoryForm
               categories={categories}
-              defaultCategoryId={editingSubcategory?.categoryId || creatingSubcategoryForCategoryId || undefined}
+              defaultCategoryId={
+                editingSubcategory?.categoryId || creatingSubcategoryForCategoryId || undefined
+              }
               defaultName={editingSubcategory?.subcategory.name || ""}
               defaultIsActive={editingSubcategory?.subcategory.isActive ?? true}
               onSubmit={handleCreateOrEditSubcategory}
@@ -286,7 +310,10 @@ export default function CategoriesPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteCategory} className="bg-destructive hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={handleDeleteCategory}
+              className="bg-destructive hover:bg-destructive/90"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -294,17 +321,21 @@ export default function CategoriesPage() {
       </AlertDialog>
 
       {/* Delete Subcategory Dialog */}
-      <AlertDialog open={subcategoryToDelete !== null} onOpenChange={() => setSubcategoryToDelete(null)}>
+      <AlertDialog
+        open={subcategoryToDelete !== null}
+        onOpenChange={() => setSubcategoryToDelete(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Subcategory?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteSubcategory} className="bg-destructive hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={handleDeleteSubcategory}
+              className="bg-destructive hover:bg-destructive/90"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
