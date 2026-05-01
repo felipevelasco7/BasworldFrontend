@@ -15,7 +15,7 @@ interface ProductDetailsCardProps {
   onUpdated?: () => void;
   onEditingChange?: (isEditing: boolean) => void;
   onDeleted?: () => void;
-  initialEditMode?: boolean; 
+  initialEditMode?: boolean;
 }
 
 function formatDate(date: string | number) {
@@ -39,7 +39,7 @@ export function ProductDetailsCard({
   onUpdated,
   onEditingChange,
   onDeleted,
-  initialEditMode = false, 
+  initialEditMode = false,
 }: ProductDetailsCardProps) {
   const [isEditing, setIsEditing] = useState(initialEditMode);
 
