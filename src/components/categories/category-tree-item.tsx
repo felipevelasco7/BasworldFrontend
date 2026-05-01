@@ -4,8 +4,6 @@ import { useState } from "react";
 import type { Category, Subcategory } from "@/lib/types";
 import { ChevronDown, ChevronRight, Trash2, Edit2, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SubcategoryForm } from "./subcategory-form";
-import type { CreateSubcategoryInput } from "@/lib/types";
 
 interface CategoryTreeItemProps {
   category: Category;
@@ -21,7 +19,6 @@ export function CategoryTreeItem({
   category,
   onEdit,
   onDelete,
-  onToggleActive,
   onDeleteSubcategory,
   onCreateSubcategory,
   onEditSubcategory,

@@ -14,7 +14,6 @@ import type {
   UpdateSubcategoryInput,
 } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Plus, X } from "lucide-react";
 import {
   AlertDialog,
@@ -37,7 +36,7 @@ export default function CategoriesPage() {
     updateSubcategory,
     deleteSubcategory,
   } = useSubcategories();
-  const [searchTerm, setSearchTerm] = useState("");
+  //const [searchTerm, setSearchTerm] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [categoryToDelete, setCategoryToDelete] = useState<number | null>(null);
@@ -213,7 +212,7 @@ export default function CategoriesPage() {
                   setShowForm(true);
                 }}
                 onDelete={(id) => setCategoryToDelete(id)}
-                onToggleActive={(id, isActive) => {}}
+                onToggleActive={() => {}}
                 onDeleteSubcategory={(categoryId, subcategoryId) =>
                   setSubcategoryToDelete({ categoryId, subcategoryId })
                 }

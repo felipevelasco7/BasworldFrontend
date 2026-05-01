@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useForm, Controller, set } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
 
@@ -226,7 +226,7 @@ export function EditProductForm({
       const allCategories = await getCategories();
       const filtered = allCategories.filter((cat) => cat.productType === mappedType);
       setCategories(filtered);
-    } catch (err) {
+    } catch {
       toast.error("Failed to create category");
     }
   };
@@ -239,8 +239,8 @@ export function EditProductForm({
 
       const subs = await getSubcategoriesByCategory(Number(selectedCategoryId));
       setSubcategories(subs);
-    } catch (err) {
-      toast.error("Failed to create subcategory");
+    } catch {
+      toast.error("Failed to create category");
     }
   };
 
@@ -527,7 +527,7 @@ export function EditProductForm({
               initialData={
                 {
                   productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
-                } as any
+                } as CreateCategoryInput
               }
             />
           </div>

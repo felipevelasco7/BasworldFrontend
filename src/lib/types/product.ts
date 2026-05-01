@@ -1,5 +1,3 @@
-import { Category } from "./category";
-
 export type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 export type ProductType = "PHYSICAL" | "SERVICE" | "DOCUMENT";
 

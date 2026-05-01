@@ -65,32 +65,24 @@ export default function ProductsPage() {
       statuses: [],
     },
     filters: {},
-    isLoading: false,
+    isLoading: true,
     selectedProduct: null,
     isLoadingDetails: false,
     isEditMode: false,
   });
 
   useEffect(() => {
-    loadInitialData();
+    Promise.all([getProducts(), getFilterOptions()])
+      .then(([products, filterOptions]) => {
+        setState((prev) => ({ ...prev, products, filterOptions, isLoading: false }));
+      })
+      .catch((error) => {
+        toast.error("Failed to load products");
+        console.error(error);
+        setState((prev) => ({ ...prev, isLoading: false }));
+      });
   }, []);
 
-  const loadInitialData = useCallback(async () => {
-    setState((prev) => ({ ...prev, isLoading: true }));
-    try {
-      const [products, filterOptions] = await Promise.all([getProducts(), getFilterOptions()]);
-      setState((prev) => ({
-        ...prev,
-        products,
-        filterOptions,
-        isLoading: false,
-      }));
-    } catch (error) {
-      toast.error("Failed to load products");
-      console.error(error);
-      setState((prev) => ({ ...prev, isLoading: false }));
-    }
-  }, []);
 
   const handleFiltersChange = useCallback(async (newFilters: Record<string, string>) => {
     setState((prev) => ({ ...prev, filters: newFilters }));

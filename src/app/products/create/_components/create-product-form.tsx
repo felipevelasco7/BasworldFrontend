@@ -66,19 +66,6 @@ const PRODUCT_TYPE_MAP: Record<string, ProductType> = {
   Services: "SERVICE",
 };
 
-const getCategoryLabel = (categoryId: string | null, categories: Category[]): string => {
-  if (!categoryId) return "";
-  return categories.find((cat) => String(cat.id) === categoryId)?.name ?? categoryId;
-};
-
-const getSubcategoryLabel = (
-  subcategoryId: string | null,
-  subcategories: Subcategory[],
-): string => {
-  if (!subcategoryId) return "";
-  return subcategories.find((sub) => String(sub.id) === subcategoryId)?.name ?? subcategoryId;
-};
-
 const STATUS_OPTIONS: { value: ProductStatus; label: string }[] = [
   { value: "active", label: "Active" },
   { value: "draft", label: "Draft" },
@@ -155,8 +142,8 @@ export function CreateProductForm() {
         setDisplayCategoryName("");
         setDisplaySubcategoryName("");
       })
-      .catch((err) => {
-        console.error("Failed to fetch categories:", err);
+      .catch(() => {
+        console.error("Failed to fetch categories:");
         toast.error("Failed to load categories");
       });
   }, [selectedProductType, setValue]);
@@ -211,7 +198,7 @@ export function CreateProductForm() {
       const filtered = allCategories.filter((cat) => cat.productType === mappedType);
       setCategories(filtered);
     } catch (err) {
-      toast.error("Failed to create category");
+      toast.error("Failed to create category" + err);
     }
   };
 
@@ -228,7 +215,7 @@ export function CreateProductForm() {
         setValue("subcategoryId", String(subs[0].id));
       }
     } catch (err) {
-      toast.error("Failed to create subcategory");
+      toast.error("Failed to create subcategory" + err);
     }
   };
 
@@ -527,7 +514,7 @@ export function CreateProductForm() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Discard changes?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  You'll lose any unsaved information.
+                  You will lose any unsaved information.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -562,8 +549,10 @@ export function CreateProductForm() {
               isLoading={false}
               initialData={
                 {
+                  name: "",
                   productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
-                } as any
+                  isActive: true,
+                } as CreateCategoryInput
               }
             />
           </div>

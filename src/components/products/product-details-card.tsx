@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 
 import type { Product, FilterOptions } from "@/lib/types/product";
 import { PRODUCT_TYPE_REVERSE_MAP } from "@/lib/types/product";
