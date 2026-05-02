@@ -60,7 +60,6 @@ export default function SearchFilter<T>({
       <div className="flex gap-4">
         {filterableColumns.map((column: Column<T>) => {
           const filterKey = String(column.key);
-          // Mapear el nombre de la columna al nombre correcto en filterOptions
           const filterOptionsKey = FILTER_KEY_MAP[filterKey] || filterKey;
           const options =
             (filterOptions[filterOptionsKey] ?? []).map((value) => ({
@@ -68,7 +67,6 @@ export default function SearchFilter<T>({
               value: value,
             })) || [];
 
-          // Si no hay opciones para este filtro, no renderizar
           if (options.length === 0) return null;
 
           return (

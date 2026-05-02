@@ -45,9 +45,13 @@ export async function getFilteredProducts(filters: Record<string, string>) {
     }
   });
 
-  const response = await fetch(`http://localhost:8080/products/filter?${params.toString()}`, {
+    const response = await fetch(`http://localhost:8080/products?${params.toString()}`, {
     credentials: "include",
   });
+
+  // const response = await fetch(`http://localhost:8080/products/filter?${params.toString()}`, {
+  //   credentials: "include",
+  // });
 
   if (!response.ok) {
     throw new Error("Failed to fetch filtered products");
