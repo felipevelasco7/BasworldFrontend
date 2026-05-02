@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
@@ -57,6 +57,20 @@ const STATUS_BADGE_CONFIG: Record<
   },
 };
 
+function useDebounce<T>(value: T, delay: number) {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+
 export default function ProductsPage() {
   const [state, setState] = useState<PageState>({
     products: [],
@@ -70,6 +84,9 @@ export default function ProductsPage() {
     isLoadingDetails: false,
     isEditMode: false,
   });
+  const debouncedSearchTerm = useDebounce(state.filters.search || "", 300);
+
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     Promise.all([getProducts(), getFilterOptions()])
@@ -83,28 +100,52 @@ export default function ProductsPage() {
       });
   }, []);
 
-  const handleFiltersChange = useCallback(async (newFilters: Record<string, string>) => {
-    setState((prev) => ({ ...prev, filters: newFilters }));
+  useEffect(() => {
+    const fetchFiltered = async () => {
+      try {
+        // Cancel previous request
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = new AbortController();
 
-    try {
-      const hasFilters = Object.keys(newFilters).length > 0;
-      const data = hasFilters ? await getFilteredProducts(newFilters) : await getProducts();
-      setState((prev) => ({ ...prev, products: data }));
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to filter products");
-    }
+        const hasFilters = Object.keys(state.filters).length > 0;
+        const data = hasFilters ? await getFilteredProducts(state.filters) : await getProducts();
+
+        setState((prev) => ({ ...prev, products: data }));
+      } catch (error) {
+        if (error instanceof Error && error.name !== "AbortError") {
+          console.error(error);
+          toast.error("Failed to filter products");
+        }
+      }
+    };
+
+    fetchFiltered();
+  }, [
+    debouncedSearchTerm,
+    state.filters.categoryName,
+    state.filters.subcategoryName,
+    state.filters.productType,
+    state.filters.status,
+  ]);
+
+  const handleFiltersChange = useCallback((newFilters: Record<string, string>) => {
+    setState((prev) => ({ ...prev, filters: newFilters }));
   }, []);
 
   const handleSearchChange = useCallback(
     (searchTerm: string) => {
       if (!searchTerm) {
-        handleFiltersChange(state.filters);
+        const updatedFilters = { ...state.filters };
+        delete updatedFilters.search;
+        setState((prev) => ({ ...prev, filters: updatedFilters }));
         return;
       }
-      handleFiltersChange({ ...state.filters, search: searchTerm });
+      setState((prev) => ({
+        ...prev,
+        filters: { ...prev.filters, search: searchTerm },
+      }));
     },
-    [state.filters, handleFiltersChange],
+    [state.filters],
   );
 
   const handleRowClick = useCallback(async (product: Product) => {
