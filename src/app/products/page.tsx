@@ -251,7 +251,7 @@ export default function ProductsPage() {
                 e.stopPropagation();
                 handleEditClick(item);
               }}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-foreground opacity-0 transition-opacity hover:bg-muted group-hover:opacity-100"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-60 hover:opacity-100 hover:text-foreground transition cursor-pointer"
               aria-label={`Edit ${item.name}`}
               title="Edit product"
             >

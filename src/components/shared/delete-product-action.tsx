@@ -36,7 +36,7 @@ export function DeleteProductAction({ productName, onConfirm }: DeleteProductAct
       <AlertDialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-destructive opacity-0 transition-opacity hover:bg-destructive/10 group-hover:opacity-100"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-60 hover:opacity-100 hover:text-destructive transition cursor-pointer"
           aria-label={`Delete ${productName}`}
           title="Delete product"
         >

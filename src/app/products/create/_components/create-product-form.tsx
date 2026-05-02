@@ -330,138 +330,122 @@ export function CreateProductForm() {
                 <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
                   Category <span className="text-destructive">*</span>
                 </label>
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <Controller
-                      name="categoryId"
-                      control={control}
-                      rules={{ required: "Please select a category." }}
-                      render={({ field }) => (
-                        <>
-                          <Combobox
-                            items={categoryOptions}
-                            value={field.value}
-                            onValueChange={(value) => {
-                              field.onChange(value);
-                              const selected = categoryOptions.find((opt) => opt.value === value);
-                              setDisplayCategoryName(selected?.label || "");
-                            }}
-                          >
-                            <ComboboxInput
-                              // Mostrar el nombre en lugar del ID
-                              value={displayCategoryName}
-                              placeholder="Select a category"
-                              className="h-9.5 w-full [&_input]:text-[13.5px]"
-                              aria-invalid={!!errors.categoryId}
-                              disabled={!selectedProductType}
-                              readOnly
-                            />
-                            <ComboboxContent>
-                              <ComboboxList>
-                                {(item) => (
-                                  <ComboboxItem key={item.value} value={item.value}>
-                                    {item.label}
-                                  </ComboboxItem>
-                                )}
-                              </ComboboxList>
-                              <ComboboxEmpty>
-                                {!selectedProductType
-                                  ? "Select a type first"
-                                  : "No categories for this type"}
-                              </ComboboxEmpty>
-                            </ComboboxContent>
-                          </Combobox>
-                          {/* Input oculto para mantener el ID en el form */}
-                          <input type="hidden" value={field.value || ""} />
-                        </>
-                      )}
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setShowCreateCategory(true)}
-                    disabled={!selectedProductType}
-                    className="h-9.5"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </Button>
-                </div>
+                <Controller
+                  name="categoryId"
+                  control={control}
+                  rules={{ required: "Please select a category." }}
+                  render={({ field }) => (
+                    <div className="flex gap-2">
+                      <Combobox
+                        items={categoryOptions}
+                        value={field.value}
+                        onValueChange={(value) => {
+                          field.onChange(value);
+                          const selected = categoryOptions.find((opt) => opt.value === value);
+                          setDisplayCategoryName(selected?.label || "");
+                        }}
+                      >
+                        <ComboboxInput
+                          value={displayCategoryName}
+                          placeholder="Select a category"
+                          className="h-9.5 w-full [&_input]:text-[13.5px]"
+                          aria-invalid={!!errors.categoryId}
+                          disabled={!selectedProductType}
+                          readOnly
+                        />
+                        <ComboboxContent>
+                          <ComboboxList>
+                            {(item) => (
+                              <ComboboxItem key={item.value} value={item.value}>
+                                {item.label}
+                              </ComboboxItem>
+                            )}
+                          </ComboboxList>
+                          <ComboboxEmpty>
+                            {!selectedProductType
+                              ? "Select a type first"
+                              : "No categories for this type"}
+                          </ComboboxEmpty>
+                        </ComboboxContent>
+                      </Combobox>
+                      <input type="hidden" value={field.value || ""} />
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setShowCreateCategory(true)}
+                        disabled={!selectedProductType}
+                        className="h-9.5"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                />
                 {errors.categoryId && (
                   <p className="text-[11.5px] text-destructive">{errors.categoryId.message}</p>
                 )}
               </div>
-            </div>
 
-            {/* Subcategory */}
-            <div className="flex flex-col gap-2">
+              {/* Subcategory */}
               <div className="flex flex-1 flex-col gap-2.5">
                 <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
                   Subcategory <span className="text-destructive">*</span>
                 </label>
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <Controller
-                      name="subcategoryId"
-                      control={control}
-                      rules={{ required: "Please select a subcategory." }}
-                      render={({ field }) => (
-                        <>
-                          <Combobox
-                            items={subcategoryOptions}
-                            value={field.value}
-                            onValueChange={(value) => {
-                              field.onChange(value);
-                              const selected = subcategoryOptions.find(
-                                (opt) => opt.value === value,
-                              );
-                              setDisplaySubcategoryName(selected?.label || "");
-                            }}
-                          >
-                            <ComboboxInput
-                              // Mostrar el nombre en lugar del ID
-                              value={displaySubcategoryName}
-                              placeholder="Select a subcategory"
-                              className="h-9.5 w-full [&_input]:text-[13.5px]"
-                              aria-invalid={!!errors.subcategoryId}
-                              disabled={!selectedCategoryId || loadingSubcategories}
-                              readOnly
-                            />
-                            <ComboboxContent>
-                              <ComboboxList>
-                                {(item) => (
-                                  <ComboboxItem key={item.value} value={item.value}>
-                                    {item.label}
-                                  </ComboboxItem>
-                                )}
-                              </ComboboxList>
-                              <ComboboxEmpty>
-                                {loadingSubcategories
-                                  ? "Loading..."
-                                  : !selectedCategoryId
-                                    ? "Select a category first"
-                                    : "No subcategories for this category"}
-                              </ComboboxEmpty>
-                            </ComboboxContent>
-                          </Combobox>
-                          {/* Input oculto para mantener el ID en el form */}
-                          <input type="hidden" value={field.value || ""} />
-                        </>
-                      )}
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setShowCreateSubcategory(true)}
-                    disabled={!selectedCategoryId}
-                    className="h-9.5"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </Button>
-                </div>
+                <Controller
+                  name="subcategoryId"
+                  control={control}
+                  rules={{ required: "Please select a subcategory." }}
+                  render={({ field }) => (
+                    <div className="flex gap-2">
+                      <Combobox
+                        items={subcategoryOptions}
+                        value={field.value}
+                        onValueChange={(value) => {
+                          field.onChange(value);
+                          const selected = subcategoryOptions.find((opt) => opt.value === value);
+                          setDisplaySubcategoryName(selected?.label || "");
+                        }}
+                      >
+                        <ComboboxInput
+                          value={displaySubcategoryName}
+                          placeholder="Select a subcategory"
+                          className="h-9.5 w-full [&_input]:text-[13.5px]"
+                          aria-invalid={!!errors.subcategoryId}
+                          disabled={!selectedCategoryId || loadingSubcategories}
+                          readOnly
+                        />
+                        <ComboboxContent>
+                          <ComboboxList>
+                            {(item) => (
+                              <ComboboxItem key={item.value} value={item.value}>
+                                {item.label}
+                              </ComboboxItem>
+                            )}
+                          </ComboboxList>
+                          <ComboboxEmpty>
+                            {loadingSubcategories
+                              ? "Loading..."
+                              : !selectedCategoryId
+                                ? "Select a category first"
+                                : "No subcategories for this category"}
+                          </ComboboxEmpty>
+                        </ComboboxContent>
+                      </Combobox>
+                      <input type="hidden" value={field.value || ""} />
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setShowCreateSubcategory(true)}
+                        disabled={!selectedCategoryId}
+                        className="h-9.5"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                />
                 {errors.subcategoryId && (
                   <p className="text-[11.5px] text-destructive">{errors.subcategoryId.message}</p>
                 )}
@@ -478,55 +462,69 @@ export function CreateProductForm() {
               name="status"
               control={control}
               render={({ field }) => (
-                <RadioGroup value={field.value} onValueChange={field.onChange}>
-                  <div className="flex gap-2">
-                    {STATUS_OPTIONS.map((option) => (
-                      <label
-                        key={option.value}
-                        className={cn(
-                          "flex items-center gap-2 rounded-full border px-3.5 py-2 transition-colors cursor-pointer",
-                          field.value === option.value
-                            ? STATUS_SELECTED_CLASSES[option.value]
-                            : STATUS_UNSELECTED,
-                        )}
-                      >
-                        <RadioGroupItem
-                          value={option.value}
-                          id={`status-${option.value}`}
-                          className={STATUS_INDICATOR_CLASSES[option.value]}
-                        />
-                        <span className="text-[12px] font-bold">{option.label}</span>
-                      </label>
-                    ))}
-                  </div>
+                <RadioGroup
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  className="flex flex-wrap gap-2"
+                >
+                  {STATUS_OPTIONS.map(({ value, label }) => (
+                    <div
+                      key={value}
+                      onClick={() => field.onChange(value)}
+                      className={cn(
+                        "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
+                        field.value === value ? STATUS_SELECTED_CLASSES[value] : STATUS_UNSELECTED,
+                      )}
+                    >
+                      <RadioGroupItem
+                        value={value}
+                        id={`status-${value}`}
+                        className={cn("pointer-events-none", STATUS_INDICATOR_CLASSES[value])}
+                      />
+                      {label}
+                    </div>
+                  ))}
                 </RadioGroup>
               )}
             />
+            <p className="text-[11.5px] text-muted-foreground">
+              Draft products are not visible to sales. You can activate after setup.
+            </p>
           </div>
         </CardContent>
 
-        <CardFooter className="gap-2 border-t border-border px-6 py-4">
+        <CardFooter className="justify-between bg-background px-6 py-4">
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button
+                variant="outline"
+                className="h-7.75 px-4 text-[13px] font-bold text-muted-foreground"
+              >
+                Cancel
+              </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent>
+            <AlertDialogContent size="sm">
               <AlertDialogHeader>
                 <AlertDialogTitle>Discard changes?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  You will lose any unsaved information.
+                  Are you sure you want to cancel? All entered data will be lost.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Keep editing</AlertDialogCancel>
-                <AlertDialogAction onClick={() => router.push("/products")}>
+                <AlertDialogAction variant="destructive" onClick={() => router.push("/products")}>
                   Discard
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          <Button onClick={handleSubmit(onSubmit)} disabled={isSubmitting} className="gap-1.5">
-            {isSubmitting ? "Creating..." : "Create Product"}
+
+          <Button
+            onClick={handleSubmit(onSubmit)}
+            disabled={isSubmitting}
+            className="h-7.25 px-4 text-[13px] font-bold"
+          >
+            {isSubmitting ? "Saving…" : "Save and continue →"}
           </Button>
         </CardFooter>
       </Card>

@@ -155,25 +155,23 @@ export default function CategoriesPage() {
   };
 
   return (
-    <div className="flex flex-col gap-8 p-9 max-w-7xl mx-auto">
+    <div className="flex flex-col gap-8">
       {/* Header */}
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">Categories</h1>
-        <p className="text-sm text-muted-foreground">
-          Organize products into a hierarchy of root categories and subcategories.
-        </p>
-      </div>
-
-      {/* Top Actions */}
-      <div className="flex justify-between items-center">
+      <div className="flex w-full items-start justify-between">
+        <div>
+          <h1 className="text-[22px] font-bold leading-tight text-foreground">Categories</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            Organize products into a hierarchy of root categories and subcategories.
+          </p>
+        </div>
         <Button
           onClick={() => {
             setEditingCategory(null);
             setShowForm(true);
           }}
-          className="gap-2 bg-green-600 hover:bg-green-700"
+          className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
         >
-          <Plus className="w-4 h-4" />
+          <Plus size={14} strokeWidth={2.5} />
           Create Category
         </Button>
       </div>
