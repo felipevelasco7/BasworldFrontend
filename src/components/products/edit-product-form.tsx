@@ -6,7 +6,12 @@ import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
 
 import type { Product, ProductType, ProductStatus, FilterOptions } from "@/lib/types/product";
-import type { Category, CreateSubcategoryInput, CreateCategoryInput, Subcategory } from "@/lib/types/category";
+import type {
+  Category,
+  CreateSubcategoryInput,
+  CreateCategoryInput,
+  Subcategory,
+} from "@/lib/types/category";
 import { PRODUCT_TYPE_REVERSE_MAP } from "@/lib/types/product";
 import { useCategories } from "@/hooks/useCategories";
 import { useSubcategories } from "@/hooks/useSubcategories";

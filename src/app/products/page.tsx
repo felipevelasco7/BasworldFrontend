@@ -83,7 +83,6 @@ export default function ProductsPage() {
       });
   }, []);
 
-
   const handleFiltersChange = useCallback(async (newFilters: Record<string, string>) => {
     setState((prev) => ({ ...prev, filters: newFilters }));
 
