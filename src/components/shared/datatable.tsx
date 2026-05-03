@@ -70,7 +70,6 @@ export default function DataTable<T>({
               {columns.map((column) => (
                 <TableCell key={column.header}>{renderCell(column, item)}</TableCell>
               ))}
-
             </TableRow>
           ))}
         </TableBody>

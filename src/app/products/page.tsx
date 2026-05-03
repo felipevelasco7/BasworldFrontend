@@ -213,8 +213,6 @@ export default function ProductsPage() {
         displayType: "badge",
         getBadgeClassName: (item) => TYPE_BADGE_CONFIG[item.productType].className ?? "",
         getBadgeVariant: (item) => TYPE_BADGE_CONFIG[item.productType].variant,
-
-
       },
       {
         header: "Category",

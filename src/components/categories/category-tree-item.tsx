@@ -186,12 +186,16 @@ export function CategoryTreeItem({
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete subcategory?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Are you sure you want to delete "{subcategory.name}"? This action cannot be undone.
+                        Are you sure you want to delete "{subcategory.name}"? This action cannot be
+                        undone.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction variant="destructive" onClick={() => onDeleteSubcategory(category.id, subcategory.id)}>
+                      <AlertDialogAction
+                        variant="destructive"
+                        onClick={() => onDeleteSubcategory(category.id, subcategory.id)}
+                      >
                         Delete
                       </AlertDialogAction>
                     </AlertDialogFooter>
