@@ -67,6 +67,7 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
           })}
           placeholder="e.g.: Electronics"
           disabled={isLoading}
+          aria-invalid={!!errors.name} 
         />
         {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
       </div>
@@ -80,7 +81,7 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
           rules={{ required: "Product type is required" }}
           render={({ field }) => (
             <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger disabled={isLoading}>
+              <SelectTrigger disabled={isLoading} aria-invalid={!!errors.productType} >
                 <SelectValue placeholder="Select a type" />
               </SelectTrigger>
               <SelectContent>
@@ -97,7 +98,7 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
       </div>
 
       {/* Status Field */}
-      <div className="flex flex-col gap-2 px-6 py-3">
+      <div >
         <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
           Status <span className="text-destructive">*</span>
         </label>
@@ -109,6 +110,7 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
               value={field.value ? "true" : "false"}
               onValueChange={(value) => field.onChange(value === "true")}
               className="flex flex-wrap gap-2"
+              aria-invalid={!!errors.isActive} 
             >
               {STATUS_OPTIONS.map(({ value, label }) => {
                 const radioValue = value === "active" ? "true" : "false";
@@ -137,6 +139,7 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
           )}
         />
       </div>
+      
 
       <Button type="submit" disabled={isLoading}>
         {isLoading ? "Saving..." : "Save Category"}

@@ -66,6 +66,7 @@ export default function CategoriesPage() {
       key: "productType",
       header: "Product Type",
       filterable: true,
+      displayType: "badge",
     },
     {
       key: "isActive",

@@ -210,6 +210,11 @@ export default function ProductsPage() {
         key: "productType",
         render: (item: Product) => item.productType,
         filterable: true,
+        displayType: "badge",
+        getBadgeClassName: (item) => TYPE_BADGE_CONFIG[item.productType].className ?? "",
+        getBadgeVariant: (item) => TYPE_BADGE_CONFIG[item.productType].variant,
+
+
       },
       {
         header: "Category",

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
+
 type FormStatus = "active" | "inactive";
 type FormData = CreateSubcategoryInput | UpdateSubcategoryInput;
 
@@ -82,7 +83,7 @@ export function SubcategoryForm({
               value={String(field.value)}
               onValueChange={(value) => field.onChange(Number(value))}
             >
-              <SelectTrigger disabled={isLoading}>
+              <SelectTrigger disabled={isLoading} aria-invalid={!!errors.categoryId} >
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
               <SelectContent>
@@ -109,6 +110,7 @@ export function SubcategoryForm({
           })}
           placeholder="e.g.: Summer Tyres"
           disabled={isLoading}
+          aria-invalid={!!errors.name} 
         />
         {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
       </div>
@@ -126,6 +128,7 @@ export function SubcategoryForm({
               value={field.value ? "true" : "false"}
               onValueChange={(value) => field.onChange(value === "true")}
               className="flex flex-wrap gap-2"
+              aria-invalid={!!errors.isActive}
             >
               {STATUS_OPTIONS.map(({ value, label }) => {
                 const radioValue = value === "active" ? "true" : "false";
@@ -145,6 +148,7 @@ export function SubcategoryForm({
                       value={radioValue}
                       id={`subcategory-status-${value}`}
                       className={cn("pointer-events-none", STATUS_INDICATOR_CLASSES[value])}
+                      aria-invalid={!!errors.isActive} 
                     />
                     {label}
                   </label>
@@ -156,15 +160,7 @@ export function SubcategoryForm({
       </div>
 
       <div className="flex gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={isLoading}
-          onClick={onCancel}
-          className="flex-1"
-        >
-          Cancel
-        </Button>
+  
         <Button type="submit" disabled={isLoading} className="flex-1">
           {isLoading ? "Saving..." : isEditing ? "Save Changes" : "Create Subcategory"}
         </Button>

@@ -4,6 +4,18 @@ import { useState } from "react";
 import type { Category, Subcategory } from "@/lib/types";
 import { ChevronDown, ChevronRight, Trash2, Edit2, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "../ui/button";
 
 interface CategoryTreeItemProps {
   category: Category;
@@ -93,13 +105,30 @@ export function CategoryTreeItem({
           >
             <Edit2 className="w-4 h-4" />
           </button>
-          <button
-            onClick={() => onDelete(category.id)}
-            className="p-2 hover:bg-destructive/10 rounded-md text-muted-foreground hover:text-destructive transition-colors"
-            title="Delete"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <button
+                className="p-2 hover:bg-destructive/10 rounded-md text-muted-foreground hover:text-destructive transition-colors"
+                title="Delete"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </AlertDialogTrigger>
+            <AlertDialogContent size="sm">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete category?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete "{category.name}"? This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction variant="destructive" onClick={() => onDelete(category.id)}>
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </div>
 
@@ -127,7 +156,7 @@ export function CategoryTreeItem({
                   className={cn(
                     "px-2 py-1 rounded text-xs font-medium",
                     subcategory.isActive
-                      ? "bg-blue-100 text-blue-800"
+                      ? "bg-green-100 text-green-800"
                       : "bg-gray-100 text-gray-800",
                   )}
                 >
@@ -135,7 +164,6 @@ export function CategoryTreeItem({
                 </span>
               </div>
 
-              {/* Actions */}
               {/* Actions */}
               <div className="flex items-center gap-2">
                 <button
@@ -145,13 +173,30 @@ export function CategoryTreeItem({
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
-                <button
-                  onClick={() => onDeleteSubcategory(category.id, subcategory.id)}
-                  className="p-2 hover:bg-destructive/10 rounded-md text-muted-foreground hover:text-destructive transition-colors"
-                  title="Delete subcategory"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <button
+                      className="p-2 hover:bg-destructive/10 rounded-md text-muted-foreground hover:text-destructive transition-colors"
+                      title="Delete subcategory"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent size="sm">
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete subcategory?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Are you sure you want to delete "{subcategory.name}"? This action cannot be undone.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction variant="destructive" onClick={() => onDeleteSubcategory(category.id, subcategory.id)}>
+                        Delete
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             </div>
           ))}
