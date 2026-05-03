@@ -34,15 +34,14 @@ export function CategoryTreeItem({
   onCreateSubcategory,
   onEditSubcategory,
 }: CategoryTreeItemProps) {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   const subcategories = category.subcategories ?? [];
   const hasSubcategories = subcategories.length > 0;
 
   return (
     <div>
       {/* Category Row */}
-      <div className="flex items-center h-[61px] border-b border-border bg-background hover:bg-secondary/20 transition-colors px-4">
-        {/* Expand/Collapse Icon */}
+      <div className="flex items-center h-[61px] border-b border-border bg-background hover:bg-secondary/50 transition-colors px-4">
         <div className="w-6 flex justify-center">
           {hasSubcategories ? (
             <button
@@ -60,11 +59,8 @@ export function CategoryTreeItem({
           )}
         </div>
 
-        {/* Category Icon & Name */}
+        {/* Category Name */}
         <div className="flex items-center gap-3 flex-1 ml-2">
-          <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-            <div className="w-4 h-4 bg-green-700 rounded-sm" />
-          </div>
           <div>
             <p className="font-semibold text-sm text-foreground">{category.name}</p>
             <p className="text-xs text-muted-foreground">{category.productType}</p>
@@ -133,11 +129,11 @@ export function CategoryTreeItem({
 
       {/* Subcategories */}
       {isExpanded && hasSubcategories && (
-        <div className="bg-secondary/30">
+        <div className="bg-primary/5 ">
           {subcategories.map((subcategory) => (
             <div
               key={subcategory.id}
-              className="flex items-center h-[49px] border-b border-border/50 px-4 ml-6 hover:bg-secondary/20 transition-colors"
+              className="flex items-center h-[49px] border-b border-border/50 px-4 ml-0 hover:bg-primary/10 transition-colors transition-colors"
             >
               {/* Vertical line connector */}
               <div className="w-4 flex justify-center mr-2">
@@ -145,7 +141,7 @@ export function CategoryTreeItem({
               </div>
 
               {/* Subcategory Name */}
-              <div className="flex items-center gap-2 flex-1">
+              <div className="flex items-center gap-2 flex-1 ">
                 <div className="text-sm text-muted-foreground font-medium">{subcategory.name}</div>
               </div>
 

@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import SearchFilter from "@/components/shared/productfilter";
 import type { Column } from "@/components/shared/datatable";
+import { ProductTypeTreeSection } from "@/components/categories/product-type-tree-section";
 
 export default function CategoriesPage() {
   const { categories, loading, fetchCategories, createCategory, deleteCategory, updateCategory } =
@@ -60,7 +61,7 @@ export default function CategoriesPage() {
     {
       key: "name",
       header: "Name",
-      filterable: false,
+      filterable: true,
     },
     {
       key: "productType",
@@ -84,6 +85,18 @@ export default function CategoriesPage() {
   const filteredCategories = useMemo(() => {
     return categories
       .filter((cat) => {
+        if (filters.search) {
+          const searchLower = filters.search.toLowerCase();
+          const categoryMatches = cat.name.toLowerCase().includes(searchLower);
+          const subcategoryMatches = (cat.subcategories ?? []).some((sub) =>
+            sub.name.toLowerCase().includes(searchLower),
+          );
+
+          if (!categoryMatches && !subcategoryMatches) {
+            return false;
+          }
+        }
+
         if (filters.productType && filters.productType !== cat.productType) {
           return false;
         }
@@ -104,9 +117,21 @@ export default function CategoriesPage() {
     fetchCategories();
   }, [fetchCategories]);
 
+  const [initialCategoryData, setInitialCategoryData] = useState<CreateCategoryInput | null>(null);
+
   const handleCreateCategory = async (data: CreateCategoryInput) => {
     await createCategory(data);
     setShowForm(false);
+  };
+
+  const handleCreateCategoryForProductType = (productType: string) => {
+    setEditingCategory(null);
+    setInitialCategoryData({
+      name: "",
+      productType: productType as "PHYSICAL" | "DOCUMENT" | "SERVICE",
+      isActive: true,
+    });
+    setShowForm(true);
   };
 
   const handleEditCategory = async (data: CreateCategoryInput) => {
@@ -155,6 +180,16 @@ export default function CategoriesPage() {
     }
   };
 
+  const handleSearchChange = (searchTerm: string) => {
+    if (!searchTerm) {
+      const updatedFilters = { ...filters };
+      delete updatedFilters.search;
+      setFilters(updatedFilters);
+      return;
+    }
+    setFilters({ ...filters, search: searchTerm });
+  };
+
   return (
     <div className="flex flex-col gap-8">
       {/* Header */}
@@ -183,6 +218,7 @@ export default function CategoriesPage() {
         filters={filters}
         filterOptions={filterOptions}
         onFiltersChange={setFilters}
+        onSearchChange={handleSearchChange}
       />
 
       {/* Results Count */}
@@ -202,31 +238,39 @@ export default function CategoriesPage() {
           </div>
         ) : (
           <div className="divide-y divide-border">
-            {filteredCategories.map((category) => (
-              <CategoryTreeItem
-                key={category.id}
-                category={category}
-                onEdit={(cat) => {
-                  setEditingCategory(cat);
-                  setShowForm(true);
-                }}
-                onDelete={(id) => setCategoryToDelete(id)}
-                onToggleActive={() => {}}
-                onDeleteSubcategory={(categoryId, subcategoryId) =>
-                  setSubcategoryToDelete({ categoryId, subcategoryId })
-                }
-                onCreateSubcategory={(categoryId) => {
-                  setCreatingSubcategoryForCategoryId(categoryId);
-                  setEditingSubcategory(null);
-                  setShowSubcategoryForm(true);
-                }}
-                onEditSubcategory={(categoryId, subcategory) => {
-                  setEditingSubcategory({ categoryId, subcategory });
-                  setCreatingSubcategoryForCategoryId(null);
-                  setShowSubcategoryForm(true);
-                }}
-              />
-            ))}
+            {Array.from(new Map(filteredCategories.map((cat) => [cat.productType, cat])).entries())
+              .sort(([typeA], [typeB]) => typeA.localeCompare(typeB))
+              .map(([productType, _]) => {
+                const categoriesForType = filteredCategories.filter(
+                  (cat) => cat.productType === productType,
+                );
+                return (
+                  <ProductTypeTreeSection
+                    key={productType}
+                    productType={productType}
+                    categories={categoriesForType}
+                    onEditCategory={(cat) => {
+                      setEditingCategory(cat);
+                      setShowForm(true);
+                    }}
+                    onDeleteCategory={(id) => setCategoryToDelete(id)}
+                    onDeleteSubcategory={(categoryId, subcategoryId) =>
+                      setSubcategoryToDelete({ categoryId, subcategoryId })
+                    }
+                    onCreateSubcategory={(categoryId) => {
+                      setCreatingSubcategoryForCategoryId(categoryId);
+                      setEditingSubcategory(null);
+                      setShowSubcategoryForm(true);
+                    }}
+                    onEditSubcategory={(categoryId, subcategory) => {
+                      setEditingSubcategory({ categoryId, subcategory });
+                      setCreatingSubcategoryForCategoryId(null);
+                      setShowSubcategoryForm(true);
+                    }}
+                    onCreateCategory={handleCreateCategoryForProductType}
+                  />
+                );
+              })}
           </div>
         )}
       </div>
@@ -252,7 +296,7 @@ export default function CategoriesPage() {
             <CategoryForm
               onSubmit={editingCategory ? handleEditCategory : handleCreateCategory}
               isLoading={loading}
-              initialData={editingCategory || undefined}
+              initialData={editingCategory || initialCategoryData || undefined}
             />
           </div>
         </div>
