@@ -1,6 +1,6 @@
 import { CreateProductForm } from "./_components/create-product-form";
 import { CreateProductSteps } from "./_components/create-product-steps";
-import {FormSteps } from "@/components/shared/form-steps";
+import { FormSteps } from "@/components/shared/form-steps";
 
 export default function CreateProductPage() {
   return (

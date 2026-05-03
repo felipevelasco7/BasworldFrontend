@@ -1,0 +1,113 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import ViewProducts, { Column } from "../../components/shared/datatable";
+import SearchFilter from "../../components/shared/productfilter";
+import { ProductAvailability, FilterOptions } from "@/lib/types/product";
+import { getProductAvailability, getFilterOptions } from "../../lib/api/products";
+
+const productAvailabilityColumns: Column<ProductAvailability>[] = [
+  {
+    header: "Product Name",
+    key: "productName",
+    render: (item) => item.productName,
+    filterable: false,
+  },
+  {
+    header: "Depot",
+    key: "depotName",
+    render: (item) => item.depotName,
+    filterable: true,
+    displayType: "badge",
+  },
+  {
+    header: "Available",
+    key: "available",
+    render: (item) => (item.available ? "Available" : "Unavailable"),
+    filterable: true,
+    displayType: "badge",
+    getBadgeVariant: (item) => (item.available ? "secondary" : "destructive"),
+  },
+  {
+    header: "Stock",
+    key: "stockQuantity",
+    render: (item) => item.stockQuantity,
+    filterable: false,
+  },
+
+  {
+    header: "Offering Mode",
+    key: "offeringMode",
+    render: (item) => item.offeringMode,
+    filterable: true,
+    displayType: "badge",
+    getBadgeClassName: (item) => OFFERING_MODE_BADGE_CONFIG[item.offeringMode].className ?? "",
+    getBadgeVariant: (item) => OFFERING_MODE_BADGE_CONFIG[item.offeringMode].variant,
+  },
+];
+
+const OFFERING_MODE_BADGE_CONFIG: Record<
+  ProductAvailability["offeringMode"],
+  {
+    variant?: "default" | "secondary" | "destructive" | "outline";
+    className?: string;
+  }
+> = {
+  OPT_IN: {
+    className: "bg-blue-100 text-blue-700",
+  },
+  OPT_OUT: {
+    className: "bg-purple-100 text-purple-700",
+  },
+  MANDATORY: {
+    className: "bg-red-100 text-red-700",
+  },
+};
+
+export default function AvailabilityPage() {
+  const [availability, setAvailability] = useState<ProductAvailability[]>([]);
+  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [filterOptions, setFilterOptions] = useState<FilterOptions | null>(null);
+
+  useEffect(() => {
+    async function loadData() {
+      const availabilityData = await getProductAvailability();
+      setAvailability(availabilityData);
+
+      const options = await getFilterOptions();
+      setFilterOptions(options);
+    }
+
+    loadData();
+  }, []);
+
+  function handleFiltersChange(newFilters: Record<string, string>) {
+    setFilters(newFilters);
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex w-full items-start justify-between">
+        <div>
+          <h1 className="text-[22px] font-bold leading-tight text-foreground">
+            Product Availability
+          </h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            View where products are available, their depot, stock quantity, and offering mode.
+          </p>
+        </div>
+      </div>
+
+      {filterOptions && (
+        <SearchFilter
+          columns={productAvailabilityColumns}
+          filters={filters}
+          filterOptions={filterOptions}
+          onFiltersChange={handleFiltersChange}
+        />
+      )}
+
+      <ViewProducts data={availability} columns={productAvailabilityColumns} />
+    </div>
+  );
+}

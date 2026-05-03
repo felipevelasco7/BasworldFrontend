@@ -27,17 +27,23 @@ type ViewProductsProps<T> = {
 
 function renderCell<T>(column: Column<T>, item: T) {
   const value = column.render(item);
+
   if (column.displayType === "badge") {
     const text =
       typeof value === "string"
-        ? value.charAt(0).toUpperCase() + value.slice(1).toLocaleLowerCase()
+        ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
         : value;
+
     return (
-      <Badge variant={column.getBadgeVariant?.(item)} className={column.getBadgeClassName?.(item)}>
+      <Badge
+        variant={column.getBadgeVariant?.(item) ?? "outline"}
+        className={column.getBadgeClassName?.(item) ?? ""}
+      >
         {text}
       </Badge>
     );
   }
+
   return value;
 }
 

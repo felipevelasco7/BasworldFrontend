@@ -1,4 +1,4 @@
-import type { Product, CreateProductInput, UpdateProductInput } from "@/lib/types";
+import type { Product, CreateProductInput, UpdateProductInput, ProductAvailability } from "@/lib/types";
 
 /**
  * Get all products
@@ -116,6 +116,16 @@ export async function getProductById(id: string): Promise<Product> {
 
   if (!response.ok) {
     throw new Error("Failed to fetch product");
+  }
+
+  return response.json();
+}
+
+export async function getProductAvailability(): Promise<ProductAvailability[]> {
+  const response = await fetch("http://localhost:8080/api/product-availability");
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch product availability");
   }
 
   return response.json();

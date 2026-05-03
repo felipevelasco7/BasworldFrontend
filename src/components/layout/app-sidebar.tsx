@@ -73,9 +73,7 @@ const navStructure: NavSection[] = [
   },
   {
     label: "Setup",
-    items: [
-      { label: "Depots", href: "/depots", icon: Warehouse, badgeKey: "depots" }
-    ],
+    items: [{ label: "Depots", href: "/depots", icon: Warehouse, badgeKey: "depots" }],
   },
 ];
 

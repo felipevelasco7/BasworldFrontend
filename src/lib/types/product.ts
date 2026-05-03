@@ -38,3 +38,17 @@ export const PRODUCT_TYPE_REVERSE_MAP: Record<ProductType, string> = {
   DOCUMENT: "Documents",
   SERVICE: "Services",
 };
+
+export type ProductAvailability = {
+  productId: number;
+  productName: string;
+  productStatus: string;
+
+  depotId: number;
+  depotName: string;
+  depotLocation: string;
+
+  stockQuantity: number;
+  available: boolean;
+  offeringMode: string;
+};

@@ -20,7 +20,7 @@ const SETUP_STEPS = [
     title: "Eligibility Rules",
     desc: "Define conditions for when the product applies.",
     active: false,
-  }
+  },
 ];
 
 export function CreateProductSteps() {
