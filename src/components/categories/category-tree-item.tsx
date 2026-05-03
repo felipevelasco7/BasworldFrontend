@@ -15,7 +15,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "../ui/button";
 
 interface CategoryTreeItemProps {
   category: Category;
@@ -118,7 +117,7 @@ export function CategoryTreeItem({
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete category?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Are you sure you want to delete "{category.name}"? This action cannot be undone.
+                  Are you sure you want to delete this category? This action cannot be undone.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -186,7 +185,7 @@ export function CategoryTreeItem({
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete subcategory?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Are you sure you want to delete "{subcategory.name}"? This action cannot be
+                        Are you sure you want to delete this subcategory? This action cannot be
                         undone.
                       </AlertDialogDescription>
                     </AlertDialogHeader>

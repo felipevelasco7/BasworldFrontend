@@ -51,7 +51,6 @@ export function SubcategoryForm({
   defaultName = "",
   defaultIsActive = true,
   onSubmit,
-  onCancel,
   isLoading,
   isEditing = false,
 }: SubcategoryFormProps) {
