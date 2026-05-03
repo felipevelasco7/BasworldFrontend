@@ -1,5 +1,6 @@
 import { CreateProductForm } from "./_components/create-product-form";
 import { CreateProductSteps } from "./_components/create-product-steps";
+import {FormSteps } from "@/components/shared/form-steps";
 
 export default function CreateProductPage() {
   return (
@@ -29,7 +30,7 @@ export default function CreateProductPage() {
 
         <div className="flex flex-col gap-2 lg:flex-row lg:items-start">
           <div className="lg:order-2">
-            <CreateProductSteps />
+            <FormSteps currentStep={1} />
           </div>
           <div className="min-w-0 flex-1 lg:order-1">
             <CreateProductForm />

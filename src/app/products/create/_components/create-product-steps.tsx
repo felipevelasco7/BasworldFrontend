@@ -6,7 +6,7 @@ const SETUP_STEPS = [
   {
     step: 1,
     title: "Product details",
-    desc: "You are here — define name, type and category.",
+    desc: "Define name, type and category.",
     active: true,
   },
   {
@@ -17,16 +17,10 @@ const SETUP_STEPS = [
   },
   {
     step: 3,
-    title: "Pricing",
-    desc: "Set price and cost per depot or country.",
-    active: false,
-  },
-  {
-    step: 4,
     title: "Eligibility Rules",
     desc: "Define conditions for when the product applies.",
     active: false,
-  },
+  }
 ];
 
 export function CreateProductSteps() {
