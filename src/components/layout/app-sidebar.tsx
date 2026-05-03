@@ -5,12 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
-  CircleDollarSign,
-  Globe,
   Layers,
-  LayoutDashboard,
+  //LayoutDashboard,
   Package,
-  ShieldCheck,
+  //ShieldCheck,
   Warehouse,
 } from "lucide-react";
 
@@ -43,10 +41,10 @@ type NavSection = {
 };
 
 const navStructure: NavSection[] = [
-  {
+  /*{
     label: "Overview",
     items: [{ label: "Dashboard", href: "/", icon: LayoutDashboard }],
-  },
+  },*/
   {
     label: "Catalogue",
     items: [
@@ -64,21 +62,19 @@ const navStructure: NavSection[] = [
         badgeKey: "availability",
         badgeVariant: "alert",
       },
-      { label: "Pricing", href: "/pricing", icon: CircleDollarSign },
-      {
+      /*{
         label: "Eligibility Rules",
         href: "/eligibility-rules",
         icon: ShieldCheck,
         badgeKey: "eligibilityRules",
         badgeVariant: "alert",
-      },
+      },*/
     ],
   },
   {
     label: "Setup",
     items: [
-      { label: "Depots", href: "/depots", icon: Warehouse, badgeKey: "depots" },
-      { label: "Countries", href: "/countries", icon: Globe, badgeKey: "countries" },
+      { label: "Depots", href: "/depots", icon: Warehouse, badgeKey: "depots" }
     ],
   },
 ];
