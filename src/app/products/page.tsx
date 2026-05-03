@@ -214,18 +214,18 @@ export default function ProductsPage() {
         getBadgeClassName: (item) => TYPE_BADGE_CONFIG[item.productType].className ?? "",
         getBadgeVariant: (item) => TYPE_BADGE_CONFIG[item.productType].variant,
       },
-      {
-        header: "Category",
-        key: "categoryName",
-        render: (item: Product) => item.categoryName,
-        filterable: true,
-      },
-      {
-        header: "Subcategory",
-        key: "subcategoryName",
-        render: (item: Product) => item.subcategoryName,
-        filterable: true,
-      },
+      // {
+      //   header: "Category",
+      //   key: "categoryName",
+      //   render: (item: Product) => item.categoryName,
+      //   filterable: true,
+      // },
+      // {
+      //   header: "Subcategory",
+      //   key: "subcategoryName",
+      //   render: (item: Product) => item.subcategoryName,
+      //   filterable: true,
+      // },
       {
         header: "Status",
         key: "status",
@@ -247,7 +247,7 @@ export default function ProductsPage() {
         key: "id",
         filterable: false,
         render: (item: Product) => (
-          <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+          <div className="flex gap-2 ml-auto" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               onClick={(e) => {
@@ -306,7 +306,7 @@ export default function ProductsPage() {
         getRowClassName={(item) =>
           `group ${item.status === "ARCHIVED" ? "opacity-50 bg-muted/50" : ""}`
         }
-        onRowClick={handleRowClick} // ← Add this
+        onRowClick={handleRowClick}
       />
 
       {/* Product Details Modal */}

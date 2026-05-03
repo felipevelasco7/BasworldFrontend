@@ -91,12 +91,6 @@ export function ProductDetailsCard({
             <Pencil size={10} />
             Edit
           </Button>
-          <DeleteProductAction
-            productName={product.name}
-            onConfirm={async () => {
-              onDeleted?.();
-            }}
-          />
         </div>
       </div>
 
