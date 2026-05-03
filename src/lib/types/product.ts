@@ -52,3 +52,21 @@ export type ProductAvailability = {
   available: boolean;
   offeringMode: string;
 };
+
+export type OfferingMode = "MANDATORY" | "OPT_IN" | "OPT_OUT";
+
+export interface Depot {
+  id: number;
+  name: string;
+  location: string;
+}
+
+export interface CreateProductDepotInput {
+  productId: number;
+  depotId: number;
+  stockQuantity: number;
+  cost: number;
+  price: number;
+  available: boolean;
+  offeringMode: OfferingMode;
+}

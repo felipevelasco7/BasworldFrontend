@@ -1,4 +1,10 @@
-import type { Product, CreateProductInput, UpdateProductInput, ProductAvailability } from "@/lib/types";
+import type {
+  Product,
+  CreateProductInput,
+  UpdateProductInput,
+  ProductAvailability,
+  CreateProductDepotInput,
+} from "@/lib/types";
 
 /**
  * Get all products
@@ -129,4 +135,22 @@ export async function getProductAvailability(): Promise<ProductAvailability[]> {
   }
 
   return response.json();
+}
+
+export async function createProductDepot(
+  input: CreateProductDepotInput,
+): Promise<ProductAvailability> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const res = await fetch(`${apiUrl}/product-depots`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error((error as { message?: string }).message ?? "Failed to create availability");
+  }
+
+  return res.json() as Promise<ProductAvailability>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
 import { PlusIcon } from "lucide-react";
@@ -35,84 +36,100 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-
-type Status = "active" | "draft";
-type OfferingMode = "mandatory" | "opt-in" | "opt-out";
+import { getProducts, createProductDepot } from "@/lib/api";
+import { mockDepots } from "@/lib/mock";
+import type { Product, Depot, OfferingMode } from "@/lib/types";
 
 type FormValues = {
-  product: string | null;
-  depot: string | null;
-  stock: string;
+  productId: string | null;
+  depotId: string | null;
+  stockQuantity: string;
   cost: string;
   price: string;
-  status: Status;
+  available: boolean;
   offeringMode: OfferingMode;
 };
 
-const DEPOTS: string[] = []; // populated from API
-const PRODUCTS: string[] = []; // populated from API
-
-const STATUS_OPTIONS: { value: Status; label: string }[] = [
-  { value: "active", label: "Active" },
-  { value: "draft", label: "Draft" },
+const AVAILABLE_OPTIONS: { value: boolean; label: string }[] = [
+  { value: true, label: "Available" },
+  { value: false, label: "Unavailable" },
 ];
 
-const STATUS_SELECTED_CLASSES: Record<Status, string> = {
-  active: "border-primary bg-secondary text-secondary-foreground",
-  draft: "border-status-draft bg-status-draft-subtle text-status-draft",
+const AVAILABLE_SELECTED_CLASSES: Record<string, string> = {
+  true: "border-primary bg-secondary text-secondary-foreground",
+  false: "border-status-draft bg-status-draft-subtle text-status-draft",
 };
 
-// Override RadioGroupItem's hardcoded data-checked:bg-primary / data-checked:border-primary
-// so the indicator circle matches the pill's status color instead of always being green.
-const STATUS_INDICATOR_CLASSES: Record<Status, string> = {
-  active: "",
-  draft: "data-checked:border-status-draft data-checked:bg-status-draft",
+const AVAILABLE_INDICATOR_CLASSES: Record<string, string> = {
+  true: "",
+  false: "data-checked:border-status-draft data-checked:bg-status-draft",
 };
 
 const OFFERING_MODE_OPTIONS: { value: OfferingMode; label: string }[] = [
-  { value: "mandatory", label: "Mandatory" },
-  { value: "opt-in", label: "Opt-in" },
-  { value: "opt-out", label: "Opt-out" },
+  { value: "MANDATORY", label: "Mandatory" },
+  { value: "OPT_IN", label: "Opt-in" },
+  { value: "OPT_OUT", label: "Opt-out" },
 ];
 
 const OFFERING_SELECTED_CLASSES: Record<OfferingMode, string> = {
-  mandatory: "border-destructive bg-destructive/10 text-destructive",
-  "opt-in": "border-blue-300 bg-blue-100 text-blue-700",
-  "opt-out": "border-purple-300 bg-purple-100 text-purple-700",
+  MANDATORY: "border-destructive bg-destructive/10 text-destructive",
+  OPT_IN: "border-blue-300 bg-blue-100 text-blue-700",
+  OPT_OUT: "border-purple-300 bg-purple-100 text-purple-700",
 };
 
 const OFFERING_INDICATOR_CLASSES: Record<OfferingMode, string> = {
-  mandatory: "data-checked:border-destructive data-checked:bg-destructive",
-  "opt-in": "data-checked:border-blue-500 data-checked:bg-blue-500",
-  "opt-out": "data-checked:border-purple-500 data-checked:bg-purple-500",
+  MANDATORY: "data-checked:border-destructive data-checked:bg-destructive",
+  OPT_IN: "data-checked:border-blue-500 data-checked:bg-blue-500",
+  OPT_OUT: "data-checked:border-purple-500 data-checked:bg-purple-500",
 };
 
 const UNSELECTED = "border-border bg-card text-muted-foreground";
 
 const DEFAULT_VALUES: FormValues = {
-  product: null,
-  depot: null,
-  stock: "",
+  productId: null,
+  depotId: null,
+  stockQuantity: "",
   cost: "",
   price: "",
-  status: "draft",
-  offeringMode: "mandatory",
+  available: true,
+  offeringMode: "MANDATORY",
 };
 
 export function AvailabilityForm() {
   const router = useRouter();
+  const [products, setProducts] = useState<Product[]>([]);
+  const depots: Depot[] = mockDepots;
+
+  useEffect(() => {
+    getProducts()
+      .then(setProducts)
+      .catch(() => toast.error("Failed to load products"));
+  }, []);
 
   const {
     register,
     handleSubmit,
     control,
     reset,
-    formState: { isSubmitting },
+    formState: { isSubmitting, errors },
   } = useForm<FormValues>({ defaultValues: DEFAULT_VALUES });
 
-  async function onSubmit(_data: FormValues) {
+  async function submitAvailability(data: FormValues) {
+    const depotId = mockDepots.find((d) => d.name === data.depotId)?.id ?? 0;
+    await createProductDepot({
+      productId: Number(data.productId),
+      depotId,
+      stockQuantity: Number(data.stockQuantity),
+      cost: Number(data.cost),
+      price: Number(data.price),
+      available: data.available,
+      offeringMode: data.offeringMode,
+    });
+  }
+
+  async function onSubmit(data: FormValues) {
     try {
-      // TODO: call createAvailability API
+      await submitAvailability(data);
       toast.success("Availability saved");
       router.push("/availability");
     } catch (err) {
@@ -122,9 +139,9 @@ export function AvailabilityForm() {
     }
   }
 
-  async function onSaveAndAddAnother(_data: FormValues) {
+  async function onSaveAndAddAnother(data: FormValues) {
     try {
-      // TODO: call createAvailability API
+      await submitAvailability(data);
       toast.success("Availability saved");
       reset(DEFAULT_VALUES);
     } catch (err) {
@@ -147,19 +164,21 @@ export function AvailabilityForm() {
             Product <span className="text-destructive">*</span>
           </label>
           <Controller
-            name="product"
+            name="productId"
             control={control}
-            render={({ field }) => (
-              <Combobox items={PRODUCTS} value={field.value} onValueChange={field.onChange}>
+            rules={{ required: "Please select a product." }}
+            render={({ field, fieldState }) => (
+              <Combobox items={products} value={field.value} onValueChange={field.onChange}>
                 <ComboboxInput
                   placeholder="Select a product"
                   className="h-9.5 w-full [&_input]:text-[13.5px]"
+                  aria-invalid={fieldState.invalid}
                 />
                 <ComboboxContent>
                   <ComboboxList>
-                    {(label: string) => (
-                      <ComboboxItem key={label} value={label}>
-                        {label}
+                    {(product: Product) => (
+                      <ComboboxItem key={product.id} value={String(product.id)}>
+                        {product.name}
                       </ComboboxItem>
                     )}
                   </ComboboxList>
@@ -168,28 +187,33 @@ export function AvailabilityForm() {
               </Combobox>
             )}
           />
+          {errors.productId && (
+            <p className="text-[11.5px] text-destructive">{errors.productId.message}</p>
+          )}
         </div>
 
         {/* Depot + Stock */}
         <div className="flex gap-2 px-6 py-3">
           <div className="flex flex-1 flex-col gap-2">
             <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
-              Depot
+              Depot <span className="text-destructive">*</span>
             </label>
             <Controller
-              name="depot"
+              name="depotId"
               control={control}
-              render={({ field }) => (
-                <Combobox items={DEPOTS} value={field.value} onValueChange={field.onChange}>
+              rules={{ required: "Please select a depot." }}
+              render={({ field, fieldState }) => (
+                <Combobox items={depots} value={field.value} onValueChange={field.onChange}>
                   <ComboboxInput
                     placeholder="Select a depot"
                     className="h-9.5 w-full [&_input]:text-[13.5px]"
+                    aria-invalid={fieldState.invalid}
                   />
                   <ComboboxContent>
                     <ComboboxList>
-                      {(label: string) => (
-                        <ComboboxItem key={label} value={label}>
-                          {label}
+                      {(depot: Depot) => (
+                        <ComboboxItem key={depot.id} value={depot.name}>
+                          {depot.name}
                         </ComboboxItem>
                       )}
                     </ComboboxList>
@@ -198,17 +222,24 @@ export function AvailabilityForm() {
                 </Combobox>
               )}
             />
+            {errors.depotId && (
+              <p className="text-[11.5px] text-destructive">{errors.depotId.message}</p>
+            )}
           </div>
           <div className="flex flex-1 flex-col gap-2">
             <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
-              Stock
+              Stock <span className="text-destructive">*</span>
             </label>
             <Input
               type="number"
               placeholder="Enter stock amount"
               className="h-9.5 text-[13.5px]"
-              {...register("stock")}
+              aria-invalid={!!errors.stockQuantity}
+              {...register("stockQuantity", { required: "Stock quantity is required." })}
             />
+            {errors.stockQuantity && (
+              <p className="text-[11.5px] text-destructive">{errors.stockQuantity.message}</p>
+            )}
           </div>
         </div>
 
@@ -216,55 +247,68 @@ export function AvailabilityForm() {
         <div className="flex gap-2 px-6 py-3">
           <div className="flex flex-1 flex-col gap-2">
             <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
-              Cost
+              Cost <span className="text-destructive">*</span>
             </label>
             <Input
               type="number"
               placeholder="Enter cost amount"
               className="h-9.5 text-[13.5px]"
-              {...register("cost")}
+              aria-invalid={!!errors.cost}
+              {...register("cost", { required: "Cost is required." })}
             />
+            {errors.cost && (
+              <p className="text-[11.5px] text-destructive">{errors.cost.message}</p>
+            )}
           </div>
           <div className="flex flex-1 flex-col gap-2">
             <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
-              Price
+              Price <span className="text-destructive">*</span>
             </label>
             <Input
               type="number"
               placeholder="Enter actual price"
               className="h-9.5 text-[13.5px]"
-              {...register("price")}
+              aria-invalid={!!errors.price}
+              {...register("price", { required: "Price is required." })}
             />
+            {errors.price && (
+              <p className="text-[11.5px] text-destructive">{errors.price.message}</p>
+            )}
           </div>
         </div>
 
-        {/* Status */}
+        {/* Available */}
         <div className="flex flex-col gap-2 px-6 py-3">
           <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
-            Status <span className="text-destructive">*</span>
+            Available <span className="text-destructive">*</span>
           </label>
           <Controller
-            name="status"
+            name="available"
             control={control}
             render={({ field }) => (
               <RadioGroup
-                value={field.value}
-                onValueChange={field.onChange}
+                value={String(field.value)}
+                onValueChange={(v) => field.onChange(v === "true")}
                 className="flex flex-wrap gap-2"
               >
-                {STATUS_OPTIONS.map(({ value, label }) => (
+                {AVAILABLE_OPTIONS.map(({ value, label }) => (
                   <div
-                    key={value}
+                    key={String(value)}
                     onClick={() => field.onChange(value)}
                     className={cn(
                       "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
-                      field.value === value ? STATUS_SELECTED_CLASSES[value] : UNSELECTED,
+                      field.value === value
+                        ? AVAILABLE_SELECTED_CLASSES[String(value)]
+                        : UNSELECTED,
                     )}
                   >
                     <RadioGroupItem
-                      value={value}
-                      id={`status-${value}`}
-                      className={cn("pointer-events-none", STATUS_INDICATOR_CLASSES[value])}
+                      value={String(value)}
+                      id={`available-${value}`}
+                      className={cn(
+                        "pointer-events-none",
+                        AVAILABLE_INDICATOR_CLASSES[String(value)],
+                      )}
                     />
                     {label}
                   </div>
