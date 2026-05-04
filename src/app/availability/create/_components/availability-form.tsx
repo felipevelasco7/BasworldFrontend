@@ -36,8 +36,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { getProducts, createProductDepot } from "@/lib/api";
-import { mockDepots } from "@/lib/mock";
+import { getProducts, getDepots, createProductDepot } from "@/lib/api";
 import type { Product, Depot, OfferingMode } from "@/lib/types";
 
 type FormValues = {
@@ -98,12 +97,15 @@ const DEFAULT_VALUES: FormValues = {
 export function AvailabilityForm() {
   const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
-  const depots: Depot[] = mockDepots;
+  const [depots, setDepots] = useState<Depot[]>([]);
 
   useEffect(() => {
     getProducts()
       .then(setProducts)
       .catch(() => toast.error("Failed to load products"));
+    getDepots()
+      .then(setDepots)
+      .catch(() => toast.error("Failed to load depots"));
   }, []);
 
   const {
@@ -115,9 +117,10 @@ export function AvailabilityForm() {
   } = useForm<FormValues>({ defaultValues: DEFAULT_VALUES });
 
   async function submitAvailability(data: FormValues) {
-    const depotId = mockDepots.find((d) => d.name === data.depotId)?.id ?? 0;
+    const productId = products.find((p) => p.name === data.productId)?.id ?? 0;
+    const depotId = depots.find((d) => d.name === data.depotId)?.id ?? 0;
     await createProductDepot({
-      productId: Number(data.productId),
+      productId,
       depotId,
       stockQuantity: Number(data.stockQuantity),
       cost: Number(data.cost),
@@ -177,7 +180,7 @@ export function AvailabilityForm() {
                 <ComboboxContent>
                   <ComboboxList>
                     {(product: Product) => (
-                      <ComboboxItem key={product.id} value={String(product.id)}>
+                      <ComboboxItem key={product.id} value={product.name}>
                         {product.name}
                       </ComboboxItem>
                     )}

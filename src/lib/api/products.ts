@@ -4,6 +4,7 @@ import type {
   UpdateProductInput,
   ProductAvailability,
   CreateProductDepotInput,
+  Depot,
 } from "@/lib/types";
 
 /**
@@ -132,6 +133,17 @@ export async function getProductAvailability(): Promise<ProductAvailability[]> {
 
   if (!response.ok) {
     throw new Error("Failed to fetch product availability");
+  }
+
+  return response.json();
+}
+
+export async function getDepots(): Promise<Depot[]> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/depots`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch depots");
   }
 
   return response.json();
