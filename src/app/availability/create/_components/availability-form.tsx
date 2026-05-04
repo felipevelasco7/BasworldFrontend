@@ -8,13 +8,7 @@ import { PlusIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   AlertDialog,
@@ -259,9 +253,7 @@ export function AvailabilityForm() {
               aria-invalid={!!errors.cost}
               {...register("cost", { required: "Cost is required." })}
             />
-            {errors.cost && (
-              <p className="text-[11.5px] text-destructive">{errors.cost.message}</p>
-            )}
+            {errors.cost && <p className="text-[11.5px] text-destructive">{errors.cost.message}</p>}
           </div>
           <div className="flex flex-1 flex-col gap-2">
             <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
