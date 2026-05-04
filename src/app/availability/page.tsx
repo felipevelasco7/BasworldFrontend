@@ -67,7 +67,11 @@ const OFFERING_MODE_BADGE_CONFIG: Record<
 export default function AvailabilityPage() {
   const [availability, setAvailability] = useState<ProductAvailability[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
-  const [filterOptions, setFilterOptions] = useState<FilterOptions | null>(null);
+  const [filterOptions, setFilterOptions] = useState<FilterOptions>({
+    depots: [],
+    availability: [],
+    offeringModes: [],
+  });
 
   useEffect(() => {
     async function loadData() {
