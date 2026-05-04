@@ -1,5 +1,6 @@
 "use client";
-
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import ViewProducts, { Column } from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
@@ -95,13 +96,14 @@ export default function AvailabilityPage() {
     <div className="flex flex-col gap-8">
       <div className="flex w-full items-start justify-between">
         <div>
-          <h1 className="text-[22px] font-bold leading-tight text-foreground">
-            Product Availability
-          </h1>
+          <h1 className="text-[22px] font-bold leading-tight text-foreground">Availability</h1>
           <p className="mt-1 text-[13px] text-muted-foreground">
             View where products are available, their depot, stock quantity, and offering mode.
           </p>
         </div>
+        <Button asChild>
+          <Link href="/availability/create">Assign to Depot</Link>
+        </Button>
       </div>
 
       {filterOptions && (
