@@ -1,5 +1,6 @@
 export type ProductStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 export type ProductType = "PHYSICAL" | "SERVICE" | "DOCUMENT";
+export type OfferingMode = "MANDATORY" | "OPT_IN" | "OPT_OUT";
 
 export interface Product {
   id: number;
@@ -46,7 +47,7 @@ export const PRODUCT_TYPE_REVERSE_MAP: Record<ProductType, string> = {
 export type ProductAvailability = {
   productId: number;
   productName: string;
-  productStatus: string;
+  productStatus: ProductStatus;
 
   depotId: number;
   depotName: string;
@@ -54,10 +55,8 @@ export type ProductAvailability = {
 
   stockQuantity: number;
   available: boolean;
-  offeringMode: string;
+  offeringMode: OfferingMode;
 };
-
-export type OfferingMode = "MANDATORY" | "OPT_IN" | "OPT_OUT";
 
 export interface Depot {
   id: number;

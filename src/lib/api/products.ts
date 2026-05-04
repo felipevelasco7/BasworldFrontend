@@ -23,16 +23,6 @@ export async function getProducts() {
   return response.json();
 }
 
-export async function getProductsbyFilter() {
-  const response = await fetch("http://localhost:8080/products/filter");
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch products");
-  }
-
-  return response.json();
-}
-
 export async function getFilterOptions() {
   const response = await fetch("http://localhost:8080/products/filteroptions");
 
@@ -61,6 +51,36 @@ export async function getFilteredProducts(filters: Record<string, string>) {
   }
 
   return await response.json();
+}
+
+export async function getFilteredProductAvailability(
+  filters: Record<string, string>,
+): Promise<ProductAvailability[]> {
+  const requestBody = {
+    name: filters.productName || null,
+    depotName: filters.depotName || null,
+    available:
+      filters.available === "true"
+        ? true
+        : filters.available === "false"
+          ? false
+          : null,
+    offeringMode: filters.offeringMode || null,
+  };
+
+  const response = await fetch("http://localhost:8080/api/product-availability/filter", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(requestBody),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch filtered product availability");
+  }
+
+  return response.json();
 }
 /**
  * Get a single product by ID
