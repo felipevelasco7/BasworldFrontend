@@ -5,11 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import ViewProducts, { Column } from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
-import {
-  ProductAvailability,
-  FilterOptions,
-  OfferingMode,
-} from "@/lib/types/product";
+import { ProductAvailability, FilterOptions, OfferingMode } from "@/lib/types/product";
 import {
   getProductAvailability,
   getFilterOptions,
@@ -68,10 +64,8 @@ const productAvailabilityColumns: Column<ProductAvailability>[] = [
     render: (item) => item.offeringMode,
     filterable: true,
     displayType: "badge",
-    getBadgeClassName: (item) =>
-      OFFERING_MODE_BADGE_CONFIG[item.offeringMode].className ?? "",
-    getBadgeVariant: (item) =>
-      OFFERING_MODE_BADGE_CONFIG[item.offeringMode].variant,
+    getBadgeClassName: (item) => OFFERING_MODE_BADGE_CONFIG[item.offeringMode].className ?? "",
+    getBadgeVariant: (item) => OFFERING_MODE_BADGE_CONFIG[item.offeringMode].variant,
   },
 ];
 
@@ -116,12 +110,9 @@ export default function AvailabilityPage() {
     <div className="flex flex-col gap-8">
       <div className="flex w-full items-start justify-between">
         <div>
-          <h1 className="text-[22px] font-bold leading-tight text-foreground">
-            Availability
-          </h1>
+          <h1 className="text-[22px] font-bold leading-tight text-foreground">Availability</h1>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            View where products are available, their depot, stock quantity, and
-            offering mode.
+            View where products are available, their depot, stock quantity, and offering mode.
           </p>
         </div>
 

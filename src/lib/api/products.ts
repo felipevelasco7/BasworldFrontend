@@ -59,12 +59,7 @@ export async function getFilteredProductAvailability(
   const requestBody = {
     name: filters.productName || null,
     depotName: filters.depotName || null,
-    available:
-      filters.available === "true"
-        ? true
-        : filters.available === "false"
-          ? false
-          : null,
+    available: filters.available === "true" ? true : filters.available === "false" ? false : null,
     offeringMode: filters.offeringMode || null,
   };
 
