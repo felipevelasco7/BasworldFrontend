@@ -78,8 +78,11 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
-    productTypes: [],
     statuses: [],
+    productTypes: [],
+    depots: [],
+    availability: [],
+    offeringModes: [],
   });
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);

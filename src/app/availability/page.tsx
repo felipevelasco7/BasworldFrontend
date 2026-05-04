@@ -68,6 +68,8 @@ export default function AvailabilityPage() {
   const [availability, setAvailability] = useState<ProductAvailability[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
+    statuses: [],
+    productTypes: [],
     depots: [],
     availability: [],
     offeringModes: [],

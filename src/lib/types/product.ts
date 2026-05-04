@@ -29,12 +29,12 @@ export interface UpdateProductInput {
 }
 
 export type FilterOptions = {
-  productTypes?: ProductType[];
-  statuses?: ProductStatus[];
+  productTypes: ProductType[];
+  statuses: ProductStatus[];
 
-  depots?: string[];
-  availability?: string[];
-  offeringModes?: OfferingMode[];
+  depots: string[];
+  availability: string[];
+  offeringModes: OfferingMode[];
 };
 
 export const PRODUCT_TYPE_REVERSE_MAP: Record<ProductType, string> = {
