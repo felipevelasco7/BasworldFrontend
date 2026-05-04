@@ -63,11 +63,9 @@ export async function getFilteredProductAvailability(
     offeringMode: filters.offeringMode || null,
   };
 
-  const response = await fetch("http://localhost:8080/api/product-availability/filter", {
+  const response = await fetch("http://localhost:8080/productdepot/filter", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(requestBody),
   });
 
@@ -144,7 +142,11 @@ export async function getProductById(id: string): Promise<Product> {
 }
 
 export async function getProductAvailability(): Promise<ProductAvailability[]> {
-  const response = await fetch("http://localhost:8080/api/product-availability");
+  const response = await fetch("http://localhost:8080/productdepot/filter", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({}),
+  });
 
   if (!response.ok) {
     throw new Error("Failed to fetch product availability");
@@ -168,7 +170,7 @@ export async function createProductDepot(
   input: CreateProductDepotInput,
 ): Promise<ProductAvailability> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const res = await fetch(`${apiUrl}/product-depots`, {
+  const res = await fetch(`${apiUrl}/productdepot`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
