@@ -75,7 +75,7 @@ export default function SearchFilter<T>({
               value: mode,
             }));
           }
-
+          
           return (
             <div key={filterKey}>
               <Combobox

@@ -202,7 +202,10 @@ export default function AvailabilityPage() {
         </div>
 
         <Button asChild>
-          <Link href="/availability/create"> <Plus/> Assign to Depot</Link>
+          <Link href="/availability/create">
+            {" "}
+            <Plus /> Assign to Depot
+          </Link>
         </Button>
       </div>
 
