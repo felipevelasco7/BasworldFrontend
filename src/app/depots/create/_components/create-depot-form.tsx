@@ -10,7 +10,6 @@ import { createCountry, getCountries } from "@/lib/api/countries";
 import type { DepotStatus } from "@/lib/types/depot";
 import type { Country } from "@/lib/types/country";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,11 +63,16 @@ const STATUS_OPTIONS: { value: DepotStatus; label: string }[] = [
   { value: "INACTIVE", label: "Inactive" },
 ];
 
-type BadgeVariant = "default" | "secondary" | "destructive" | "outline" | "ghost" | "link";
+const STATUS_SELECTED_CLASSES: Record<DepotStatus, string> = {
+  ACTIVE: "border-primary bg-secondary text-secondary-foreground",
+  INACTIVE: "border-muted-foreground bg-muted text-foreground",
+};
 
-const STATUS_BADGE_VARIANT: Record<DepotStatus, BadgeVariant> = {
-  ACTIVE: "secondary",
-  INACTIVE: "outline",
+const STATUS_UNSELECTED = "border-border bg-card text-muted-foreground";
+
+const STATUS_INDICATOR_CLASSES: Record<DepotStatus, string> = {
+  ACTIVE: "",
+  INACTIVE: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
 };
 
 function buildCountryCode(name: string) {
@@ -515,35 +519,25 @@ export function CreateDepotForm() {
                   className="flex gap-2"
                 >
                   {STATUS_OPTIONS.map((option) => (
-                    <div key={option.value} className="flex items-center gap-2">
-                      <label
-                        htmlFor={`create-depot-status-${option.value}`}
-                        className="cursor-pointer"
-                      >
-                        <RadioGroupItem
-                          value={option.value}
-                          id={`create-depot-status-${option.value}`}
-                          className="sr-only"
-                        />
-                        <Badge
-                          role="radio"
-                          aria-checked={field.value === option.value}
-                          variant={
-                            field.value === option.value
-                              ? STATUS_BADGE_VARIANT[option.value]
-                              : "ghost"
-                          }
-                          className={cn(
-                            "text-sm",
-                            field.value === option.value
-                              ? "font-semibold"
-                              : "text-muted-foreground",
-                          )}
-                          onClick={() => field.onChange(option.value)}
-                        >
-                          {option.label}
-                        </Badge>
-                      </label>
+                    <div
+                      key={option.value}
+                      onClick={() => field.onChange(option.value)}
+                      className={cn(
+                        "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
+                        field.value === option.value
+                          ? STATUS_SELECTED_CLASSES[option.value]
+                          : STATUS_UNSELECTED,
+                      )}
+                    >
+                      <RadioGroupItem
+                        value={option.value}
+                        id={`create-depot-status-${option.value}`}
+                        className={cn(
+                          "pointer-events-none",
+                          STATUS_INDICATOR_CLASSES[option.value],
+                        )}
+                      />
+                      {option.label}
                     </div>
                   ))}
                 </RadioGroup>
