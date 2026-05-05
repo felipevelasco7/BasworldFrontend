@@ -1,19 +1,36 @@
-import type { Depot, CreateDepotInput, UpdateDepotInput, Country } from "@/lib/types/depot";
+import type {
+  Depot,
+  CreateDepotInput,
+  UpdateDepotInput,
+} from "@/lib/types/depot";
+
+function normalizeDepotStatus(status: unknown): Depot["status"] {
+  return String(status).toUpperCase() === "INACTIVE" ? "INACTIVE" : "ACTIVE";
+}
+
+function normalizeDepot(depot: Depot & { address?: string; location?: string }): Depot {
+  return {
+    ...depot,
+    location: depot.location ?? depot.address,
+    status: normalizeDepotStatus(depot.status),
+  };
+}
 
 /**
- * Get all countries with their depots grouped
+ * Get all depots
  * Matches backend GET /depots
  */
-export async function getAllDepots(): Promise<Country[]> {
+export async function getAllDepots(): Promise<Depot[]> {
   const response = await fetch("http://localhost:8080/depots", {
     credentials: "include",
   });
 
   if (!response.ok) {
-    throw new Error("Failed to fetch depots");
+    throw new Error("We couldn't load depots right now.");
   }
 
-  return response.json();
+  const data = (await response.json()) as Array<Depot & { address?: string; location?: string }>;
+  return data.map(normalizeDepot);
 }
 
 /**
@@ -26,10 +43,11 @@ export async function getDepotById(id: string): Promise<Depot> {
   });
 
   if (!response.ok) {
-    throw new Error("Failed to fetch depot");
+    throw new Error("We couldn't load this depot right now.");
   }
 
-  return response.json();
+  const depot = (await response.json()) as Depot & { address?: string; location?: string };
+  return normalizeDepot(depot);
 }
 
 /**
@@ -47,7 +65,7 @@ export async function createDepot(input: CreateDepotInput): Promise<Depot> {
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));
-    throw new Error((error as { message?: string }).message ?? "Failed to create depot");
+    throw new Error((error as { message?: string }).message ?? "We couldn't create the depot right now.");
   }
 
   return res.json() as Promise<Depot>;
@@ -68,7 +86,7 @@ export async function updateDepot(id: string, input: UpdateDepotInput): Promise<
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));
-    throw new Error((error as { message?: string }).message ?? "Failed to update depot");
+    throw new Error((error as { message?: string }).message ?? "We couldn't save your changes right now.");
   }
 
   return res.json() as Promise<Depot>;
@@ -89,6 +107,6 @@ export async function deleteDepot(id: string): Promise<void> {
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));
-    throw new Error((error as { message?: string }).message ?? "Failed to delete depot");
+    throw new Error((error as { message?: string }).message ?? "We couldn't delete the depot right now.");
   }
 }

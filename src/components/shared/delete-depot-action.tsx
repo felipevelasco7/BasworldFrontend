@@ -36,6 +36,8 @@ export function DeleteDepotAction({ depotName, onConfirm }: DeleteDepotActionPro
       <AlertDialogTrigger asChild>
         <button
           type="button"
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
           className="inline-flex h-7 w-7 items-center justify-center rounded-md text-destructive opacity-0 transition-opacity hover:bg-destructive/10 group-hover:opacity-100"
           aria-label={`Delete ${depotName}`}
           title="Delete depot"

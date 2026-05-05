@@ -1,5 +1,4 @@
 import { CreateDepotForm } from "./_components/create-depot-form";
-import { CreateDepotSteps } from "./_components/create-depot-steps";
 
 export default function CreateDepotPage() {
   return (
@@ -18,13 +17,8 @@ export default function CreateDepotPage() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-start">
-          <div className="lg:order-2">
-            <CreateDepotSteps />
-          </div>
-          <div className="min-w-0 flex-1 lg:order-1">
-            <CreateDepotForm />
-          </div>
+        <div className="min-w-0">
+          <CreateDepotForm />
         </div>
       </div>
     </>

@@ -5,15 +5,18 @@ export interface Depot {
   name: string;
   countryId: number;
   description?: string;
-  address?: string;
+  location?: string;
   status: DepotStatus;
-  createdAt: string;
-  updatedAt: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
 }
 
-export interface Country {
+// Country with depots for API response grouping
+export interface CountryWithDepots {
   id: number;
   name: string;
+  code: string;
+  currency: string;
   depots: Depot[];
 }
 
@@ -21,7 +24,7 @@ export interface CreateDepotInput {
   name: string;
   countryId: number;
   description?: string;
-  address?: string;
+  location?: string;
   status: DepotStatus;
 }
 
@@ -29,7 +32,7 @@ export interface UpdateDepotInput {
   name: string;
   countryId: number;
   description?: string;
-  address?: string;
+  location?: string;
   status: DepotStatus;
 }
 

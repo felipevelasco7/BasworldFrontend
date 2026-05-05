@@ -1,22 +1,54 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { Loader2 } from "lucide-react";
+import { useForm, Controller } from "react-hook-form";
+import { useEffect, useMemo, useState } from "react";
+import { Loader2, Check, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { createDepot } from "@/lib/api/depots";
+import { createCountry, getCountries } from "@/lib/api/countries";
 import type { DepotStatus } from "@/lib/types/depot";
+import type { Country } from "@/lib/types/country";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Combobox,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import { cn } from "@/lib/utils";
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+} from "@/components/ui/sheet";
+import {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
 
 type FormValues = {
   name: string;
   countryId: number | null;
   description: string;
-  address: string;
+  location: string;
   status: DepotStatus;
 };
 
@@ -37,22 +69,67 @@ const STATUS_INDICATOR_CLASSES: Record<DepotStatus, string> = {
 
 const STATUS_UNSELECTED = "border-border bg-card text-muted-foreground";
 
+function buildCountryCode(name: string) {
+  return name.replaceAll(/[^a-zA-Z0-9]/g, "").toUpperCase();
+}
+
 export function CreateDepotForm() {
   const router = useRouter();
+  const countryLabelId = "create-depot-country-label";
+  const statusLabelId = "create-depot-status-label";
+  const [countries, setCountries] = useState<Country[]>([]);
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
+  const countryNames = useMemo(() => countries.map((country) => country.name), [countries]);
+  const [isLoadingCountries, setIsLoadingCountries] = useState(true);
+  const [countriesError, setCountriesError] = useState<string | null>(null);
+  
+  const [newCountryName, setNewCountryName] = useState("");
+  const [newCountryCode, setNewCountryCode] = useState("");
+  const [newCountryCurrency, setNewCountryCurrency] = useState("");
+  const [isCountryCodeDirty, setIsCountryCodeDirty] = useState(false);
+  const [isCreatingCountry, setIsCreatingCountry] = useState(false);
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
+    setValue,
   } = useForm<FormValues>({
     defaultValues: {
       name: "",
       countryId: null,
       description: "",
-      address: "",
+      location: "",
       status: "ACTIVE",
     },
   });
+
+  useEffect(() => {
+    loadCountries();
+  }, []);
+
+  async function loadCountries() {
+    try {
+      setIsLoadingCountries(true);
+      const data = await getCountries();
+      setCountries(data);
+      setCountriesError(null);
+      // Debug log so we can see whether countries were returned
+      console.debug("loadCountries: fetched", data);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "Please try again in a moment.";
+      setCountriesError(msg);
+      toast.error("We couldn't load the country list.", { description: msg });
+    } finally {
+      setIsLoadingCountries(false);
+    }
+  }
+
+  function handleSelectCountry(country: Country) {
+    setSelectedCountry(country);
+    setValue("countryId", country.id, { shouldDirty: true, shouldValidate: true });
+  }
 
   async function onSubmit(data: FormValues) {
     if (!data.countryId) {
@@ -65,14 +142,14 @@ export function CreateDepotForm() {
         name: data.name,
         countryId: data.countryId,
         description: data.description,
-        address: data.address,
+        location: data.location,
         status: data.status,
       });
       toast.success("Depot created");
       router.push("/depots");
     } catch (err) {
-      toast.error("Failed to create depot", {
-        description: err instanceof Error ? err.message : "Something went wrong.",
+      toast.error("We couldn't create the depot.", {
+        description: err instanceof Error ? err.message : "Please try again in a moment.",
       });
     }
   }
@@ -90,10 +167,15 @@ export function CreateDepotForm() {
         <form onSubmit={handleSubmit(onSubmit)} className="w-full">
           {/* Depot name */}
           <div className="flex flex-col gap-2 px-6 py-3">
-            <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
+            <label
+              htmlFor="depot-name"
+              className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground"
+            >
               Depot name <span className="text-destructive">*</span>
             </label>
             <Input
+              id="depot-name"
+              autoComplete="organization"
               placeholder="e.g. London Central Hub"
               className="h-9.5 text-[13.5px]"
               aria-invalid={!!errors.name}
@@ -104,41 +186,254 @@ export function CreateDepotForm() {
 
           {/* Country */}
           <div className="flex flex-col gap-2 px-6 py-3">
-            <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
+            <p
+              id={countryLabelId}
+              className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground"
+            >
               Country <span className="text-destructive">*</span>
-            </label>
-            <Input
-              placeholder="e.g. United Kingdom"
-              className="h-9.5 text-[13.5px]"
-              aria-invalid={!!errors.countryId}
-              {...register("countryId", {
-                required: "Country is required.",
-                valueAsNumber: true,
-              })}
-            />
+            </p>
+            <p className="text-[11.5px] text-muted-foreground">
+              Pick an existing country or add one inline.
+            </p>
+            {isLoadingCountries ? (
+              <div className="text-[13.5px] text-muted-foreground">Loading countries...</div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <Controller
+                    name="countryId"
+                    control={control}
+                    rules={{ required: "Please select a country" }}
+                    render={({ field }) => (
+                      <div className="flex-1">
+                        <Combobox
+                          items={countryNames}
+                          value={selectedCountry?.name ?? ""}
+                          onValueChange={(value) => {
+                            const country = countries.find((item) => item.name === value);
+
+                            if (!country) {
+                              setSelectedCountry(null);
+                              field.onChange(null);
+                              return;
+                            }
+
+                            setSelectedCountry(country);
+                            field.onChange(country.id);
+                          }}
+                        >
+                          <ComboboxInput
+                            id="depot-country"
+                            aria-labelledby={countryLabelId}
+                            aria-invalid={!!errors.countryId}
+                            autoComplete="country-name"
+                            className="h-9.5 w-full [&_input]:text-[13.5px]"
+                            placeholder="Select a country..."
+                          />
+                          <ComboboxContent>
+                            <ComboboxList>
+                              {(name: string) => {
+                                const country = countries.find((item) => item.name === name);
+
+                                return (
+                                  <ComboboxItem key={name} value={name}>
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        field.value === country?.id ? "opacity-100" : "opacity-0",
+                                      )}
+                                    />
+                                    <span className="flex-1">{name}</span>
+                                    {country && (
+                                      <span className="ml-2 text-xs text-muted-foreground">
+                                        {country.code}
+                                      </span>
+                                    )}
+                                  </ComboboxItem>
+                                );
+                              }}
+                            </ComboboxList>
+                            <ComboboxEmpty>No countries found</ComboboxEmpty>
+                          </ComboboxContent>
+                        </Combobox>
+                      </div>
+                    )}
+                  />
+
+                  <Sheet>
+                    <SheetTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="h-9.5 shrink-0 gap-2 px-3 text-[13px] font-semibold shadow-sm"
+                        aria-label="Add a new country"
+                      >
+                        <Plus className="h-4 w-4" />
+                        <span>Add country</span>
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent side="right">
+                      <SheetHeader>
+                        <SheetTitle>Add country</SheetTitle>
+                        <SheetDescription>
+                          Create a country so it can be selected for this depot.
+                        </SheetDescription>
+                      </SheetHeader>
+                      <div className="px-4 py-2">
+                        <label
+                          htmlFor="new-country-name"
+                          className="text-sm font-semibold text-muted-foreground"
+                        >
+                          Name
+                        </label>
+                        <Input
+                          id="new-country-name"
+                          autoComplete="country-name"
+                          value={newCountryName}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setNewCountryName(value);
+                            if (!isCountryCodeDirty) {
+                              setNewCountryCode(buildCountryCode(value));
+                            }
+                          }}
+                          className="mt-1 w-full rounded border px-2 py-1"
+                        />
+                        <label
+                          htmlFor="new-country-code"
+                          className="mt-3 text-sm font-semibold text-muted-foreground"
+                        >
+                          Code
+                        </label>
+                        <Input
+                          id="new-country-code"
+                          autoComplete="off"
+                          value={newCountryCode}
+                          onChange={(e) => {
+                            setNewCountryCode(buildCountryCode(e.target.value));
+                            setIsCountryCodeDirty(true);
+                          }}
+                          placeholder="AUTO-GENERATED"
+                          className="mt-1 w-full rounded border px-2 py-1 uppercase"
+                        />
+                        <p className="mt-1 text-[11px] text-muted-foreground">
+                          Required by the backend. Auto-generated from the name, but you can edit it.
+                        </p>
+                        <label
+                          htmlFor="new-country-currency"
+                          className="mt-3 text-sm font-semibold text-muted-foreground"
+                        >
+                          Currency
+                        </label>
+                        <Input
+                          id="new-country-currency"
+                          autoComplete="off"
+                          value={newCountryCurrency}
+                          onChange={(e) => setNewCountryCurrency(e.target.value)}
+                          className="mt-1 w-full rounded border px-2 py-1"
+                        />
+                      </div>
+                      <SheetFooter>
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                              setNewCountryName("");
+                              setNewCountryCode("");
+                              setNewCountryCurrency("");
+                              setIsCountryCodeDirty(false);
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            type="button"
+                            onClick={async () => {
+                              if (!newCountryName || !newCountryCode || !newCountryCurrency) return;
+                              try {
+                                setIsCreatingCountry(true);
+                                const created = await createCountry({
+                                  name: newCountryName,
+                                  code: newCountryCode,
+                                  currency: newCountryCurrency,
+                                });
+                                setCountries((prev) => [...prev, created]);
+                                handleSelectCountry(created);
+                                setNewCountryName("");
+                                setNewCountryCode("");
+                                setNewCountryCurrency("");
+                                setIsCountryCodeDirty(false);
+                              } catch (err) {
+                                toast.error("We couldn't add this country.", {
+                                  description:
+                                    err instanceof Error ? err.message : "Please try again in a moment.",
+                                });
+                              } finally {
+                                setIsCreatingCountry(false);
+                              }
+                            }}
+                          >
+                            {isCreatingCountry ? "Creating..." : "Create country"}
+                          </Button>
+                        </div>
+                      </SheetFooter>
+                    </SheetContent>
+                  </Sheet>
+                </div>
+
+                {/* Currency display */}
+                {selectedCountry && (
+                  <div className="text-[12px] text-muted-foreground bg-muted/30 rounded px-2 py-1.5">
+                    Currency:{" "}
+                    <span className="font-semibold text-foreground">
+                      {selectedCountry.currency}
+                    </span>
+                  </div>
+                )}
+                {countriesError && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <p className="text-[12px] text-destructive">{countriesError}</p>
+                    <Button size="sm" variant="outline" onClick={() => loadCountries()}>
+                      Retry
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
             {errors.countryId && (
               <p className="text-[11.5px] text-destructive">{errors.countryId.message}</p>
             )}
           </div>
 
-          {/* Address */}
+          {/* Location */}
           <div className="flex flex-col gap-2 px-6 py-3">
-            <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
-              Address
+            <label
+              htmlFor="depot-location"
+              className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground"
+            >
+              Location
             </label>
             <Input
-              placeholder="e.g. 123 Main Street, London"
+              autoComplete="off"
+              id="depot-location"
+              placeholder="e.g. London Central Yard"
               className="h-9.5 text-[13.5px]"
-              {...register("address")}
+              {...register("location")}
             />
           </div>
 
           {/* Description */}
           <div className="flex flex-col gap-2 px-6 py-3">
-            <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
+            <label
+              htmlFor="depot-description"
+              className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground"
+            >
               Description
             </label>
             <Textarea
+              autoComplete="off"
+              id="depot-description"
               placeholder="e.g. Main distribution center for UK operations"
               className="min-h-15 text-[13.5px]"
               {...register("description")}
@@ -147,44 +442,71 @@ export function CreateDepotForm() {
 
           {/* Status */}
           <div className="flex flex-col gap-2 px-6 py-3">
-            <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
+            <p
+              id={statusLabelId}
+              className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground"
+            >
               Status <span className="text-destructive">*</span>
-            </label>
-            <RadioGroup defaultValue="ACTIVE">
-              <div className="flex gap-2">
-                {STATUS_OPTIONS.map((option) => (
-                  <div key={option.value} className="flex items-center gap-2">
-                    <label
-                      className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
-                        option.value === "ACTIVE"
-                          ? STATUS_SELECTED_CLASSES[option.value]
-                          : STATUS_UNSELECTED
-                      }`}
-                    >
-                      <RadioGroupItem
-                        value={option.value}
-                        id={`status-${option.value}`}
-                        className={STATUS_INDICATOR_CLASSES[option.value]}
-                        {...register("status")}
-                      />
-                      {option.label}
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </RadioGroup>
+            </p>
+            <Controller
+              name="status"
+              control={control}
+              render={({ field }) => (
+                <RadioGroup
+                  aria-labelledby={statusLabelId}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  className="flex gap-2"
+                >
+                  {STATUS_OPTIONS.map((option) => (
+                    <div key={option.value} className="flex items-center gap-2">
+                      <label
+                        htmlFor={`create-depot-status-${option.value}`}
+                        className={cn(
+                          "flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors",
+                          field.value === option.value
+                            ? STATUS_SELECTED_CLASSES[option.value]
+                            : STATUS_UNSELECTED,
+                        )}
+                      >
+                        <RadioGroupItem
+                          value={option.value}
+                          id={`create-depot-status-${option.value}`}
+                          className={cn(STATUS_INDICATOR_CLASSES[option.value])}
+                        />
+                        {option.label}
+                      </label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              )}
+            />
           </div>
 
           {/* Action buttons */}
-          <div className="flex justify-end gap-2 border-t border-border px-6 py-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push("/depots")}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </Button>
+          <div className="flex items-center justify-between border-t border-border px-6 py-3">
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button type="button" variant="outline" disabled={isSubmitting}>
+                  Cancel
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent size="sm">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Discard changes?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Are you sure you want to cancel? All entered data will be lost.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep editing</AlertDialogCancel>
+                  <AlertDialogAction variant="destructive" onClick={() => router.push("/depots")}>
+                    Discard
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+
             <Button type="submit" disabled={isSubmitting} className="gap-2">
               {isSubmitting && <Loader2 size={14} className="animate-spin" />}
               Create Depot
