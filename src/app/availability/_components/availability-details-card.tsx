@@ -5,12 +5,11 @@ import type { ReactNode } from "react";
 import { PenLine, X } from "lucide-react";
 
 import type { ProductAvailability } from "@/lib/types/product";
+import { PRODUCT_STATUS_LABELS, OFFERING_MODE_LABELS } from "@/lib/types/product";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EditAvailabilityForm } from "./edit-availability-form";
-import { PRODUCT_STATUS_LABELS } from "@/lib/types/product";
-import { OFFERING_MODE_LABELS } from "@/lib/types/product";
 
 interface AvailabilityDetailsCardProps {
   availability: ProductAvailability;

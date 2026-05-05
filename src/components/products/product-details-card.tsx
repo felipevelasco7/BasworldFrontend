@@ -94,9 +94,20 @@ export function ProductDetailsCard({
           </p>
         </div>
 
+        {/* Category */}
         <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
           <p className="text-sm font-semibold text-muted-foreground">Category</p>
-          <p className="col-span-2 text-sm text-foreground">{product.category ?? "No category"}</p>
+          <p className="col-span-2 text-sm text-foreground">
+            {product.categoryName ?? "No category"}
+          </p>
+        </div>
+
+        {/* Subcategory */}
+        <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
+          <p className="text-sm font-semibold text-muted-foreground">Subcategory</p>
+          <p className="col-span-2 text-sm text-foreground">
+            {product.subcategoryName ?? "No subcategory"}
+          </p>
         </div>
 
         <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">

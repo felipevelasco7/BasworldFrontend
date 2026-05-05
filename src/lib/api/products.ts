@@ -7,13 +7,11 @@ import type {
   UpdateProductAvailabilityInput,
   Depot,
 } from "@/lib/types";
-import { OFFERING_MODE_REVERSE_MAP } from "@/lib/types/product";
-
-/**
- * Get all products
- * TODO: Replace with real API call to backend
- * Example: return await fetch('/api/products').then(r => r.json())
- */
+import {
+  OFFERING_MODE_REVERSE_MAP,
+  PRODUCT_STATUS_REVERSE_MAP,
+  PRODUCT_TYPE_LABEL_TO_ENUM,
+} from "@/lib/types/product";
 
 export async function getProducts() {
   const response = await fetch("http://localhost:8080/products");
@@ -40,11 +38,15 @@ export async function getFilteredProducts(filters: Record<string, string>) {
 
   Object.entries(filters).forEach(([key, value]) => {
     if (value) {
-      params.append(key, value);
+      const paramKey = key === "search" ? "name" : key;
+      let paramValue = value;
+      if (key === "status") paramValue = PRODUCT_STATUS_REVERSE_MAP[value] ?? value;
+      if (key === "productType") paramValue = PRODUCT_TYPE_LABEL_TO_ENUM[value] ?? value;
+      params.append(paramKey, paramValue);
     }
   });
 
-  const response = await fetch(`http://localhost:8080/products/filter?${params.toString()}`, {
+  const response = await fetch(`http://localhost:8080/products?${params.toString()}`, {
     credentials: "include",
   });
 

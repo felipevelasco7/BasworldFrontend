@@ -201,7 +201,7 @@ export default function AvailabilityPage() {
           </p>
         </div>
 
-        <Button asChild>
+        <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold">
           <Link href="/availability/create">
             {" "}
             <Plus /> Assign to Depot
@@ -214,6 +214,12 @@ export default function AvailabilityPage() {
         filters={filters}
         filterOptions={filterOptions}
         onFiltersChange={handleFiltersChange}
+        onSearchChange={(term) => {
+          const updated = { ...filters };
+          if (term) updated.productName = term;
+          else delete updated.productName;
+          handleFiltersChange(updated);
+        }}
       />
 
       <ViewProducts data={availability} columns={columnsWithActions} />
