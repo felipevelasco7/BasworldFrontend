@@ -167,10 +167,7 @@ export async function getDepots(): Promise<Depot[]> {
   return response.json();
 }
 
-export async function deleteProductAvailability(
-  productId: string,
-  depotId: string,
-): Promise<void> {
+export async function deleteProductAvailability(productId: string, depotId: string): Promise<void> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
   const res = await fetch(`${apiUrl}/productdepot/${productId}/${depotId}`, {
     method: "DELETE",

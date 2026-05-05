@@ -55,9 +55,9 @@ const productAvailabilityColumns: Column<ProductAvailability>[] = [
     filterable: true,
     displayType: "badge",
     getBadgeClassName: (item) =>
-  item.available
-    ? "border-primary bg-secondary text-secondary-foreground"
-    : "border-status-draft bg-status-draft-subtle text-status-draft",
+      item.available
+        ? "border-primary bg-secondary text-secondary-foreground"
+        : "border-status-draft bg-status-draft-subtle text-status-draft",
   },
   {
     header: "Stock",
@@ -86,7 +86,9 @@ export default function AvailabilityPage() {
     availability: [],
     offeringModes: [],
   });
-  const [selectedAvailability, setSelectedAvailability] = useState<ProductAvailability | null>(null);
+  const [selectedAvailability, setSelectedAvailability] = useState<ProductAvailability | null>(
+    null,
+  );
   const [isAvailabilityEditing, setIsAvailabilityEditing] = useState(false);
   const [openInEditMode, setOpenInEditMode] = useState(false);
 
@@ -191,25 +193,25 @@ export default function AvailabilityPage() {
         >
           <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="max-h-[90vh] overflow-y-auto">
-                <AvailabilityDetailsCard
-                  availability={selectedAvailability}
-                  initialEditing={openInEditMode}
-                  onEditingChange={setIsAvailabilityEditing}
-                  onClose={() => setSelectedAvailability(null)}
-                  onUpdated={() => {
-                    getProductAvailability().then(setAvailability).catch(console.error);
-                    getProductAvailability()
-                      .then((all) => {
-                        const updated = all.find(
-                          (a) =>
-                            a.productId === selectedAvailability.productId &&
-                            a.depotId === selectedAvailability.depotId,
-                        );
-                        if (updated) setSelectedAvailability(updated);
-                      })
-                      .catch(console.error);
-                  }}
-                />
+              <AvailabilityDetailsCard
+                availability={selectedAvailability}
+                initialEditing={openInEditMode}
+                onEditingChange={setIsAvailabilityEditing}
+                onClose={() => setSelectedAvailability(null)}
+                onUpdated={() => {
+                  getProductAvailability().then(setAvailability).catch(console.error);
+                  getProductAvailability()
+                    .then((all) => {
+                      const updated = all.find(
+                        (a) =>
+                          a.productId === selectedAvailability.productId &&
+                          a.depotId === selectedAvailability.depotId,
+                      );
+                      if (updated) setSelectedAvailability(updated);
+                    })
+                    .catch(console.error);
+                }}
+              />
             </div>
           </div>
         </div>

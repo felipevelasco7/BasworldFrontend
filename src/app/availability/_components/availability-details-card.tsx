@@ -61,7 +61,7 @@ export function AvailabilityDetailsCard({
     { label: "Depot", value: availability.depotName },
     { label: "Stock quantity", value: availability.stockQuantity },
     { label: "Cost", value: availability.cost },
-    { label: "Price", value: availability.price},
+    { label: "Price", value: availability.price },
   ];
 
   if (isEditing) {
@@ -86,9 +86,7 @@ export function AvailabilityDetailsCard({
           <Badge
             variant={availability.available ? "secondary" : "outline"}
             className={
-              availability.available
-                ? ""
-                : "border-none bg-status-draft-subtle text-status-draft"
+              availability.available ? "" : "border-none bg-status-draft-subtle text-status-draft"
             }
           >
             {availability.available ? "Available" : "Unavailable"}
