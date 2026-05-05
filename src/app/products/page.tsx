@@ -6,7 +6,7 @@ import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import ViewProducts, { Column } from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
-import { DeleteProductAction } from "../../components/shared/delete-product-action";
+import { DatatableActions } from "../../components/shared/datatable-actions";
 import { ProductDetailsCard } from "@/components/products/product-details-card";
 import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
 import {
@@ -78,12 +78,16 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
-    productTypes: [],
     statuses: [],
+    productTypes: [],
+    depots: [],
+    availability: [],
+    offeringModes: [],
   });
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [isProductEditing, setIsProductEditing] = useState(false);
+  const [openInEditMode, setOpenInEditMode] = useState(false);
 
   useEffect(() => {
     getProducts()
@@ -102,9 +106,26 @@ export default function ProductsPage() {
       });
   }, []);
 
-  const handleRowClick = async (product: Product) => {
+  const handleViewProduct = async (product: Product) => {
     try {
       setIsLoadingDetails(true);
+      setOpenInEditMode(false);
+      setIsProductEditing(false);
+      const fullProduct = await getProductById(String(product.id));
+      setSelectedProduct(fullProduct);
+    } catch (error) {
+      toast.error("Failed to load product details");
+      console.error(error);
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  };
+
+  const handleEditProduct = async (product: Product) => {
+    try {
+      setIsLoadingDetails(true);
+      setOpenInEditMode(true);
+      setIsProductEditing(true);
       const fullProduct = await getProductById(String(product.id));
       setSelectedProduct(fullProduct);
     } catch (error) {
@@ -149,9 +170,11 @@ export default function ProductsPage() {
       key: "id",
       filterable: false,
       render: (item: Product) => (
-        <DeleteProductAction
+        <DatatableActions
           productName={item.name}
           onConfirm={() => handleDeleteProduct(item.id)}
+          onView={() => handleViewProduct(item)}
+          onEdit={() => handleEditProduct(item)}
         />
       ),
     },
@@ -187,7 +210,6 @@ export default function ProductsPage() {
         getRowClassName={(item) =>
           `group ${item.status === "ARCHIVED" ? "opacity-50 bg-muted/50" : ""}`
         }
-        onRowClick={handleRowClick}
       />
 
       {selectedProduct && (
@@ -214,6 +236,7 @@ export default function ProductsPage() {
                     product={selectedProduct}
                     filterOptions={filterOptions}
                     onEditingChange={setIsProductEditing}
+                    initialEditing={openInEditMode}
                     onUpdated={() => {
                       getProducts().then(setProducts).catch(console.error);
                       getProductById(String(selectedProduct.id))

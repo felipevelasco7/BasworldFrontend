@@ -13,6 +13,7 @@ interface ProductDetailsCardProps {
   filterOptions: FilterOptions;
   onUpdated?: () => void;
   onEditingChange?: (isEditing: boolean) => void;
+  initialEditing?: boolean;
 }
 
 function formatDate(date: string | number) {
@@ -35,8 +36,9 @@ export function ProductDetailsCard({
   filterOptions,
   onUpdated,
   onEditingChange,
+  initialEditing = false,
 }: ProductDetailsCardProps) {
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(initialEditing);
 
   function setEditing(value: boolean) {
     setIsEditing(value);
