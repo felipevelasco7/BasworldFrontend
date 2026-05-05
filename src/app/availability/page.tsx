@@ -1,5 +1,6 @@
 "use client";
 
+import { OFFERING_MODE_LABELS } from "@/lib/types/product";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Plus, X } from "lucide-react";
@@ -25,13 +26,13 @@ const OFFERING_MODE_BADGE_CONFIG: Record<
   }
 > = {
   MANDATORY: {
-    className: "bg-red-100 text-red-700",
+    className: "bg-red-100 text-red-700 border-none",
   },
   OPT_IN: {
-    className: "bg-blue-100 text-blue-700",
+    className: "bg-blue-100 text-blue-700 border-none",
   },
   OPT_OUT: {
-    className: "bg-purple-100 text-purple-700",
+    className: "bg-purple-100 text-purple-700 border-none",
   },
 };
 
@@ -57,8 +58,8 @@ const productAvailabilityColumns: Column<ProductAvailability>[] = [
     displayType: "badge",
     getBadgeClassName: (item) =>
       item.available
-        ? "border-primary bg-secondary text-secondary-foreground"
-        : "border-status-draft bg-status-draft-subtle text-status-draft",
+        ? "border-none bg-secondary text-secondary-foreground"
+        : "border-none bg-status-draft-subtle text-status-draft",
   },
   {
     header: "Price",
@@ -75,7 +76,7 @@ const productAvailabilityColumns: Column<ProductAvailability>[] = [
   {
     header: "Offering Mode",
     key: "offeringMode",
-    render: (item) => item.offeringMode,
+    render: (item) => OFFERING_MODE_LABELS[item.offeringMode],
     filterable: true,
     displayType: "badge",
     getBadgeClassName: (item) => OFFERING_MODE_BADGE_CONFIG[item.offeringMode].className ?? "",
