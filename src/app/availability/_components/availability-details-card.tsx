@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { PenLine, X } from "lucide-react";
 
-import type { ProductAvailability, OfferingMode, ProductStatus } from "@/lib/types/product";
+import type { ProductAvailability } from "@/lib/types/product";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";

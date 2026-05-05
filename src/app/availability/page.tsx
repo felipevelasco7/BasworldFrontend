@@ -137,25 +137,25 @@ export default function AvailabilityPage() {
   }
 
   async function refreshAvailabilityAfterUpdate() {
-  try {
-    const allAvailability = await getProductAvailability();
+    try {
+      const allAvailability = await getProductAvailability();
 
-    setAvailability(allAvailability);
+      setAvailability(allAvailability);
 
-    const updatedAvailability = allAvailability.find(
-      (item) =>
-        item.productId === selectedAvailability?.productId &&
-        item.depotId === selectedAvailability?.depotId,
-    );
+      const updatedAvailability = allAvailability.find(
+        (item) =>
+          item.productId === selectedAvailability?.productId &&
+          item.depotId === selectedAvailability?.depotId,
+      );
 
-    if (updatedAvailability) {
-      setSelectedAvailability(updatedAvailability);
+      if (updatedAvailability) {
+        setSelectedAvailability(updatedAvailability);
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to refresh availability");
     }
-  } catch (error) {
-    console.error(error);
-    toast.error("Failed to refresh availability");
   }
-}
 
   async function handleDeleteAvailability(productId: number, depotId: number) {
     try {

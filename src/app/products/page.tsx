@@ -106,20 +106,6 @@ export default function ProductsPage() {
       });
   }, []);
 
-  const handleRowClick = async (product: Product) => {
-    try {
-      setIsLoadingDetails(true);
-      setOpenInEditMode(false);
-      const fullProduct = await getProductById(String(product.id));
-      setSelectedProduct(fullProduct);
-    } catch (error) {
-      toast.error("Failed to load product details");
-      console.error(error);
-    } finally {
-      setIsLoadingDetails(false);
-    }
-  };
-
   const handleViewProduct = async (product: Product) => {
     try {
       setIsLoadingDetails(true);
