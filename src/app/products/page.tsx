@@ -6,7 +6,7 @@ import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import ViewProducts, { Column } from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
-import { DeleteProductAction } from "../../components/shared/delete-product-action";
+import { DatatableActions } from "../../components/shared/datatable-actions";
 import { ProductDetailsCard } from "@/components/products/product-details-card";
 import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
 import {
@@ -67,7 +67,7 @@ const STATUS_BADGE_CONFIG: Record<
     variant: "secondary",
   },
   DRAFT: {
-    className: "bg-status-draft-subtle text-status-draft",
+    className: "border-none bg-status-draft-subtle text-status-draft",
   },
   ARCHIVED: {
     variant: "outline",
@@ -78,12 +78,16 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
-    productTypes: [],
     statuses: [],
+    productTypes: [],
+    depots: [],
+    availability: [],
+    offeringModes: [],
   });
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [isProductEditing, setIsProductEditing] = useState(false);
+  const [openInEditMode, setOpenInEditMode] = useState(false);
 
   useEffect(() => {
     getProducts()
@@ -102,9 +106,26 @@ export default function ProductsPage() {
       });
   }, []);
 
-  const handleRowClick = async (product: Product) => {
+  const handleViewProduct = async (product: Product) => {
     try {
       setIsLoadingDetails(true);
+      setOpenInEditMode(false);
+      setIsProductEditing(false);
+      const fullProduct = await getProductById(String(product.id));
+      setSelectedProduct(fullProduct);
+    } catch (error) {
+      toast.error("Failed to load product details");
+      console.error(error);
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  };
+
+  const handleEditProduct = async (product: Product) => {
+    try {
+      setIsLoadingDetails(true);
+      setOpenInEditMode(true);
+      setIsProductEditing(true);
       const fullProduct = await getProductById(String(product.id));
       setSelectedProduct(fullProduct);
     } catch (error) {
@@ -119,11 +140,15 @@ export default function ProductsPage() {
     setFilters(newFilters);
 
     try {
-      const hasFilters = Object.keys(newFilters).length > 0;
+      const { search, ...apiFilters } = newFilters;
+      const hasApiFilters = Object.keys(apiFilters).length > 0;
+      const data = hasApiFilters ? await getFilteredProducts(apiFilters) : await getProducts();
 
-      const data = hasFilters ? await getFilteredProducts(newFilters) : await getProducts();
+      const filtered = search
+        ? data.filter((p: Product) => p.name.toLowerCase().includes(search.toLowerCase()))
+        : data;
 
-      setProducts(data);
+      setProducts(filtered);
     } catch (error) {
       console.error(error);
     }
@@ -136,8 +161,16 @@ export default function ProductsPage() {
       toast.success("Product deleted");
       setSelectedProduct(null);
     } catch (error) {
-      toast.error("Failed to delete product", {
-        description: error instanceof Error ? error.message : "Something went wrong.",
+      const message = error instanceof Error ? error.message : "";
+      const isConstraintViolation =
+        message.includes("constraint") ||
+        message.includes("Referential integrity") ||
+        message.includes("FOREIGN KEY");
+
+      toast.error("Cannot delete product", {
+        description: isConstraintViolation
+          ? "This product has linked availability records. Remove them first before deleting the product."
+          : "Something went wrong. Please try again.",
       });
     }
   }
@@ -149,9 +182,11 @@ export default function ProductsPage() {
       key: "id",
       filterable: false,
       render: (item: Product) => (
-        <DeleteProductAction
+        <DatatableActions
           productName={item.name}
           onConfirm={() => handleDeleteProduct(item.id)}
+          onView={() => handleViewProduct(item)}
+          onEdit={() => handleEditProduct(item)}
         />
       ),
     },
@@ -179,6 +214,12 @@ export default function ProductsPage() {
         filters={filters}
         filterOptions={filterOptions}
         onFiltersChange={handleFiltersChange}
+        onSearchChange={(term) => {
+          const updated = { ...filters };
+          if (term) updated.search = term;
+          else delete updated.search;
+          handleFiltersChange(updated);
+        }}
       />
 
       <ViewProducts
@@ -187,7 +228,6 @@ export default function ProductsPage() {
         getRowClassName={(item) =>
           `group ${item.status === "ARCHIVED" ? "opacity-50 bg-muted/50" : ""}`
         }
-        onRowClick={handleRowClick}
       />
 
       {selectedProduct && (
@@ -214,6 +254,7 @@ export default function ProductsPage() {
                     product={selectedProduct}
                     filterOptions={filterOptions}
                     onEditingChange={setIsProductEditing}
+                    initialEditing={openInEditMode}
                     onUpdated={() => {
                       getProducts().then(setProducts).catch(console.error);
                       getProductById(String(selectedProduct.id))

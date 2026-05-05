@@ -13,6 +13,7 @@ interface ProductDetailsCardProps {
   filterOptions: FilterOptions;
   onUpdated?: () => void;
   onEditingChange?: (isEditing: boolean) => void;
+  initialEditing?: boolean;
 }
 
 function formatDate(date: string | number) {
@@ -35,8 +36,9 @@ export function ProductDetailsCard({
   filterOptions,
   onUpdated,
   onEditingChange,
+  initialEditing = false,
 }: ProductDetailsCardProps) {
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(initialEditing);
 
   function setEditing(value: boolean) {
     setIsEditing(value);
@@ -92,9 +94,20 @@ export function ProductDetailsCard({
           </p>
         </div>
 
+        {/* Category */}
         <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
           <p className="text-sm font-semibold text-muted-foreground">Category</p>
-          <p className="col-span-2 text-sm text-foreground">{product.category ?? "No category"}</p>
+          <p className="col-span-2 text-sm text-foreground">
+            {product.categoryName ?? "No category"}
+          </p>
+        </div>
+
+        {/* Subcategory */}
+        <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
+          <p className="text-sm font-semibold text-muted-foreground">Subcategory</p>
+          <p className="col-span-2 text-sm text-foreground">
+            {product.subcategoryName ?? "No subcategory"}
+          </p>
         </div>
 
         <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
