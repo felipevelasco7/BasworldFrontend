@@ -61,8 +61,11 @@ export async function getFilteredProductAvailability(
   const requestBody = {
     name: filters.productName || null,
     depotName: filters.depotName || null,
-    available: filters.available === "Available" ? true : filters.available === "Unavailable" ? false : null,
-    offeringMode: filters.offeringMode ? (OFFERING_MODE_REVERSE_MAP[filters.offeringMode] ?? filters.offeringMode) : null,
+    available:
+      filters.available === "Available" ? true : filters.available === "Unavailable" ? false : null,
+    offeringMode: filters.offeringMode
+      ? (OFFERING_MODE_REVERSE_MAP[filters.offeringMode] ?? filters.offeringMode)
+      : null,
   };
 
   const response = await fetch("http://localhost:8080/product-depots/filter", {

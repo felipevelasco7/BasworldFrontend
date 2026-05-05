@@ -3,7 +3,7 @@
 import { OFFERING_MODE_LABELS } from "@/lib/types/product";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Plus, X } from "lucide-react";
+import { Plus} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import ViewProducts, { Column } from "../../components/shared/datatable";
