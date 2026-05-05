@@ -50,7 +50,10 @@ const productAvailabilityColumns: Column<ProductAvailability>[] = [
     render: (item) => (item.available ? "Available" : "Unavailable"),
     filterable: true,
     displayType: "badge",
-    getBadgeVariant: (item) => (item.available ? "secondary" : "destructive"),
+    getBadgeClassName: (item) =>
+  item.available
+    ? "border-primary bg-secondary text-secondary-foreground"
+    : "border-status-draft bg-status-draft-subtle text-status-draft",
   },
   {
     header: "Stock",
