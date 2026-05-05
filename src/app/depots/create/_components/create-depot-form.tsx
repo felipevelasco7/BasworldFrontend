@@ -52,6 +52,12 @@ type FormValues = {
   status: DepotStatus;
 };
 
+type NewCountryErrors = {
+  name?: string;
+  code?: string;
+  currency?: string;
+};
+
 const STATUS_OPTIONS: { value: DepotStatus; label: string }[] = [
   { value: "ACTIVE", label: "Active" },
   { value: "INACTIVE", label: "Inactive" },
@@ -82,12 +88,14 @@ export function CreateDepotForm() {
   const countryNames = useMemo(() => countries.map((country) => country.name), [countries]);
   const [isLoadingCountries, setIsLoadingCountries] = useState(true);
   const [countriesError, setCountriesError] = useState<string | null>(null);
+  const [isCountrySheetOpen, setIsCountrySheetOpen] = useState(false);
 
   const [newCountryName, setNewCountryName] = useState("");
   const [newCountryCode, setNewCountryCode] = useState("");
   const [newCountryCurrency, setNewCountryCurrency] = useState("");
   const [isCountryCodeDirty, setIsCountryCodeDirty] = useState(false);
   const [isCreatingCountry, setIsCreatingCountry] = useState(false);
+  const [newCountryErrors, setNewCountryErrors] = useState<NewCountryErrors>({});
 
   const {
     register,
@@ -129,6 +137,33 @@ export function CreateDepotForm() {
   function handleSelectCountry(country: Country) {
     setSelectedCountry(country);
     setValue("countryId", country.id, { shouldDirty: true, shouldValidate: true });
+  }
+
+  function resetNewCountryForm() {
+    setNewCountryName("");
+    setNewCountryCode("");
+    setNewCountryCurrency("");
+    setIsCountryCodeDirty(false);
+    setNewCountryErrors({});
+  }
+
+  function validateNewCountry() {
+    const errors: NewCountryErrors = {};
+
+    if (!newCountryName.trim()) {
+      errors.name = "Country name is required.";
+    }
+
+    if (!newCountryCode.trim()) {
+      errors.code = "Country code is required.";
+    }
+
+    if (!newCountryCurrency.trim()) {
+      errors.currency = "Currency is required.";
+    }
+
+    setNewCountryErrors(errors);
+    return Object.keys(errors).length === 0;
   }
 
   async function onSubmit(data: FormValues) {
@@ -260,7 +295,7 @@ export function CreateDepotForm() {
                     )}
                   />
 
-                  <Sheet>
+                  <Sheet open={isCountrySheetOpen} onOpenChange={setIsCountrySheetOpen}>
                     <SheetTrigger asChild>
                       <Button
                         type="button"
@@ -289,16 +324,25 @@ export function CreateDepotForm() {
                         <Input
                           id="new-country-name"
                           autoComplete="country-name"
+                          aria-invalid={!!newCountryErrors.name}
                           value={newCountryName}
                           onChange={(e) => {
                             const value = e.target.value;
                             setNewCountryName(value);
+                            if (newCountryErrors.name) {
+                              setNewCountryErrors((prev) => ({ ...prev, name: undefined }));
+                            }
                             if (!isCountryCodeDirty) {
                               setNewCountryCode(buildCountryCode(value));
                             }
                           }}
                           className="mt-1 w-full rounded border px-2 py-1"
                         />
+                        {newCountryErrors.name && (
+                          <p className="mt-1 text-[11px] text-destructive">
+                            {newCountryErrors.name}
+                          </p>
+                        )}
                         <label
                           htmlFor="new-country-code"
                           className="mt-3 text-sm font-semibold text-muted-foreground"
@@ -308,14 +352,23 @@ export function CreateDepotForm() {
                         <Input
                           id="new-country-code"
                           autoComplete="off"
+                          aria-invalid={!!newCountryErrors.code}
                           value={newCountryCode}
                           onChange={(e) => {
                             setNewCountryCode(buildCountryCode(e.target.value));
                             setIsCountryCodeDirty(true);
+                            if (newCountryErrors.code) {
+                              setNewCountryErrors((prev) => ({ ...prev, code: undefined }));
+                            }
                           }}
                           placeholder="AUTO-GENERATED"
                           className="mt-1 w-full rounded border px-2 py-1 uppercase"
                         />
+                        {newCountryErrors.code && (
+                          <p className="mt-1 text-[11px] text-destructive">
+                            {newCountryErrors.code}
+                          </p>
+                        )}
                         <p className="mt-1 text-[11px] text-muted-foreground">
                           Required by the backend. Auto-generated from the name, but you can edit
                           it.
@@ -329,10 +382,21 @@ export function CreateDepotForm() {
                         <Input
                           id="new-country-currency"
                           autoComplete="off"
+                          aria-invalid={!!newCountryErrors.currency}
                           value={newCountryCurrency}
-                          onChange={(e) => setNewCountryCurrency(e.target.value)}
+                          onChange={(e) => {
+                            setNewCountryCurrency(e.target.value);
+                            if (newCountryErrors.currency) {
+                              setNewCountryErrors((prev) => ({ ...prev, currency: undefined }));
+                            }
+                          }}
                           className="mt-1 w-full rounded border px-2 py-1"
                         />
+                        {newCountryErrors.currency && (
+                          <p className="mt-1 text-[11px] text-destructive">
+                            {newCountryErrors.currency}
+                          </p>
+                        )}
                       </div>
                       <SheetFooter>
                         <div className="flex justify-end gap-2">
@@ -340,10 +404,8 @@ export function CreateDepotForm() {
                             type="button"
                             variant="outline"
                             onClick={() => {
-                              setNewCountryName("");
-                              setNewCountryCode("");
-                              setNewCountryCurrency("");
-                              setIsCountryCodeDirty(false);
+                              resetNewCountryForm();
+                              setIsCountrySheetOpen(false);
                             }}
                           >
                             Cancel
@@ -351,20 +413,20 @@ export function CreateDepotForm() {
                           <Button
                             type="button"
                             onClick={async () => {
-                              if (!newCountryName || !newCountryCode || !newCountryCurrency) return;
+                              if (!validateNewCountry()) {
+                                return;
+                              }
                               try {
                                 setIsCreatingCountry(true);
                                 const created = await createCountry({
-                                  name: newCountryName,
-                                  code: newCountryCode,
-                                  currency: newCountryCurrency,
+                                  name: newCountryName.trim(),
+                                  code: newCountryCode.trim(),
+                                  currency: newCountryCurrency.trim(),
                                 });
                                 setCountries((prev) => [...prev, created]);
                                 handleSelectCountry(created);
-                                setNewCountryName("");
-                                setNewCountryCode("");
-                                setNewCountryCurrency("");
-                                setIsCountryCodeDirty(false);
+                                resetNewCountryForm();
+                                setIsCountrySheetOpen(false);
                               } catch (err) {
                                 toast.error("We couldn't add this country.", {
                                   description:
