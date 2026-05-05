@@ -77,8 +77,22 @@ export const PRODUCT_TYPE_REVERSE_MAP: Record<ProductType, string> = {
   SERVICE: "Services",
 };
 
+export const OFFERING_MODE_LABELS: Record<OfferingMode, string> = {
+  MANDATORY: "Mandatory",
+  OPT_IN: "Opt-in",
+  OPT_OUT: "Opt-out",
+};
+
+export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
+  ACTIVE: "Active",
+  DRAFT: "Draft",
+  ARCHIVED: "Archived",
+};
+
 export interface UpdateProductAvailabilityInput {
   stockQuantity: number;
+  cost: number;
+  price: number;
   available: boolean;
   offeringMode: OfferingMode;
 }

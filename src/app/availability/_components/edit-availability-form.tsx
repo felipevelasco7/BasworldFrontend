@@ -6,8 +6,11 @@ import { toast } from "sonner";
 import type { ProductAvailability, OfferingMode } from "@/lib/types/product";
 import { updateProductAvailability } from "@/lib/api/products";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,6 +26,8 @@ import { cn } from "@/lib/utils";
 
 type FormValues = {
   stockQuantity: string;
+  cost: string;
+  price: string;
   available: boolean;
   offeringMode: OfferingMode;
 };
@@ -81,6 +86,8 @@ export function EditAvailabilityForm({
   } = useForm<FormValues>({
     defaultValues: {
       stockQuantity: String(availability.stockQuantity),
+      cost: availability.cost !== undefined ? String(availability.cost) : "",
+      price: availability.price !== undefined ? String(availability.price) : "",
       available: availability.available,
       offeringMode: availability.offeringMode,
     },
@@ -93,6 +100,8 @@ export function EditAvailabilityForm({
         String(availability.depotId),
         {
           stockQuantity: Number(data.stockQuantity),
+          cost: Number(data.cost),
+          price: Number(data.price),
           available: data.available,
           offeringMode: data.offeringMode,
         },
@@ -107,33 +116,106 @@ export function EditAvailabilityForm({
   }
 
   return (
-    <>
-      <div className="mb-6">
-        <p className="text-lg font-bold text-foreground">{availability.productName}</p>
-        <p className="text-sm text-muted-foreground">{availability.depotName}</p>
-      </div>
+    <Card>
+      <CardHeader className="flex flex-row items-start justify-between gap-4 border-b border-border px-6 py-4">
+        <div className="flex flex-col items-start gap-1">
+          <div className="flex flex-row items-center gap-3">
+            <h2 className="text-[18px] font-semibold text-foreground">
+              {availability.productName}
+            </h2>
+            <Badge
+              variant={availability.available ? "secondary" : "outline"}
+              className={
+                availability.available ? "" : "border-none bg-status-draft-subtle text-status-draft"
+              }
+            >
+              {availability.available ? "Available" : "Unavailable"}
+            </Badge>
+          </div>
+          <p className="text-sm text-muted-foreground">{availability.depotName}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost" size="sm" className="text-[13px]">
+                Cancel
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent size="sm">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Discard changes?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to cancel? All unsaved changes will be lost.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep editing</AlertDialogCancel>
+                <AlertDialogAction variant="destructive" onClick={onCancel}>
+                  Discard
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+          <Button
+            size="sm"
+            onClick={handleSubmit(onSubmit)}
+            disabled={isSubmitting}
+            className="text-[13px]"
+          >
+            {isSubmitting ? "Saving…" : "Save changes"}
+          </Button>
+        </div>
+      </CardHeader>
 
-      <div className="space-y-4 border-t border-border pt-4">
-        {/* Stock Quantity */}
-        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
-          <p className="text-sm font-semibold text-muted-foreground">Stock quantity</p>
-          <div className="flex flex-col gap-1 sm:col-span-2">
+      <CardContent className="px-6 py-2">
+        {/* Stock quantity */}
+        <div className="flex items-center justify-between border-b border-border py-3">
+          <p className="text-[13px] font-bold text-foreground">Stock quantity</p>
+          <div className="flex flex-col items-end gap-1">
             <Input
               type="number"
-              className="h-9.5 text-[13.5px]"
+              className="h-8 w-32 text-[13px]"
               aria-invalid={!!errors.stockQuantity}
-              {...register("stockQuantity", { required: "Stock quantity is required." })}
+              {...register("stockQuantity", { required: "Required." })}
             />
             {errors.stockQuantity && (
-              <p className="text-[11.5px] text-destructive">{errors.stockQuantity.message}</p>
+              <p className="text-[11px] text-destructive">{errors.stockQuantity.message}</p>
             )}
           </div>
         </div>
 
+        {/* Cost */}
+        <div className="flex items-center justify-between border-b border-border py-3">
+          <p className="text-[13px] font-bold text-foreground">Cost</p>
+          <div className="flex flex-col items-end gap-1">
+            <Input
+              type="number"
+              className="h-8 w-32 text-[13px]"
+              aria-invalid={!!errors.cost}
+              {...register("cost", { required: "Required." })}
+            />
+            {errors.cost && <p className="text-[11px] text-destructive">{errors.cost.message}</p>}
+          </div>
+        </div>
+
+        {/* Price */}
+        <div className="flex items-center justify-between border-b border-border py-3">
+          <p className="text-[13px] font-bold text-foreground">Price</p>
+          <div className="flex flex-col items-end gap-1">
+            <Input
+              type="number"
+              className="h-8 w-32 text-[13px]"
+              aria-invalid={!!errors.price}
+              {...register("price", { required: "Required." })}
+            />
+            {errors.price && <p className="text-[11px] text-destructive">{errors.price.message}</p>}
+          </div>
+        </div>
+
         {/* Available */}
-        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
-          <p className="text-sm font-semibold text-muted-foreground">Available</p>
-          <div className="sm:col-span-2">
+        <div className="flex items-center justify-between border-b border-border py-3">
+          <p className="text-[13px] font-bold text-foreground">Available</p>
+          <div>
             <Controller
               name="available"
               control={control}
@@ -141,14 +223,14 @@ export function EditAvailabilityForm({
                 <RadioGroup
                   value={String(field.value)}
                   onValueChange={(v) => field.onChange(v === "true")}
-                  className="flex flex-wrap gap-2"
+                  className="flex gap-2"
                 >
                   {AVAILABLE_OPTIONS.map(({ value, label }) => (
                     <div
                       key={String(value)}
                       onClick={() => field.onChange(value)}
                       className={cn(
-                        "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
+                        "flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition-colors",
                         field.value === value
                           ? AVAILABLE_SELECTED_CLASSES[String(value)]
                           : UNSELECTED,
@@ -158,7 +240,7 @@ export function EditAvailabilityForm({
                         value={String(value)}
                         id={`edit-available-${value}`}
                         className={cn(
-                          "pointer-events-none",
+                          "pointer-events-none size-3",
                           AVAILABLE_INDICATOR_CLASSES[String(value)],
                         )}
                       />
@@ -171,10 +253,10 @@ export function EditAvailabilityForm({
           </div>
         </div>
 
-        {/* Offering Mode */}
-        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
-          <p className="text-sm font-semibold text-muted-foreground">Offering mode</p>
-          <div className="sm:col-span-2">
+        {/* Offering mode */}
+        <div className="flex items-center justify-between py-3">
+          <p className="text-[13px] font-bold text-foreground">Offering mode</p>
+          <div>
             <Controller
               name="offeringMode"
               control={control}
@@ -182,21 +264,24 @@ export function EditAvailabilityForm({
                 <RadioGroup
                   value={field.value}
                   onValueChange={field.onChange}
-                  className="flex flex-wrap gap-2"
+                  className="flex gap-2"
                 >
                   {OFFERING_MODE_OPTIONS.map(({ value, label }) => (
                     <div
                       key={value}
                       onClick={() => field.onChange(value)}
                       className={cn(
-                        "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
+                        "flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition-colors",
                         field.value === value ? OFFERING_SELECTED_CLASSES[value] : UNSELECTED,
                       )}
                     >
                       <RadioGroupItem
                         value={value}
                         id={`edit-offeringMode-${value}`}
-                        className={cn("pointer-events-none", OFFERING_INDICATOR_CLASSES[value])}
+                        className={cn(
+                          "pointer-events-none size-3",
+                          OFFERING_INDICATOR_CLASSES[value],
+                        )}
                       />
                       {label}
                     </div>
@@ -206,42 +291,7 @@ export function EditAvailabilityForm({
             />
           </div>
         </div>
-      </div>
-
-      <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button
-              variant="outline"
-              className="h-7.75 px-4 text-[13px] font-bold text-muted-foreground"
-            >
-              Cancel
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent size="sm">
-            <AlertDialogHeader>
-              <AlertDialogTitle>Discard changes?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Are you sure you want to cancel? All unsaved changes will be lost.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Keep editing</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" onClick={onCancel}>
-                Discard
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-
-        <Button
-          onClick={handleSubmit(onSubmit)}
-          disabled={isSubmitting}
-          className="h-7.75 px-4 text-[13px] font-bold"
-        >
-          {isSubmitting ? "Saving…" : "Save changes"}
-        </Button>
-      </div>
-    </>
+      </CardContent>
+    </Card>
   );
 }

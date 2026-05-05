@@ -124,6 +124,7 @@ export default function ProductsPage() {
     try {
       setIsLoadingDetails(true);
       setOpenInEditMode(false);
+      setIsProductEditing(false);
       const fullProduct = await getProductById(String(product.id));
       setSelectedProduct(fullProduct);
     } catch (error) {
@@ -138,6 +139,7 @@ export default function ProductsPage() {
     try {
       setIsLoadingDetails(true);
       setOpenInEditMode(true);
+      setIsProductEditing(true);
       const fullProduct = await getProductById(String(product.id));
       setSelectedProduct(fullProduct);
     } catch (error) {
@@ -222,7 +224,6 @@ export default function ProductsPage() {
         getRowClassName={(item) =>
           `group ${item.status === "ARCHIVED" ? "opacity-50 bg-muted/50" : ""}`
         }
-        onRowClick={handleRowClick}
       />
 
       {selectedProduct && (

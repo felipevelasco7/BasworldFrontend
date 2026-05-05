@@ -60,6 +60,12 @@ const productAvailabilityColumns: Column<ProductAvailability>[] = [
         : "border-status-draft bg-status-draft-subtle text-status-draft",
   },
   {
+    header: "Price",
+    key: "price",
+    render: (item) => item.price,
+    filterable: false,
+  },
+  {
     header: "Stock",
     key: "stockQuantity",
     render: (item) => item.stockQuantity,
@@ -120,11 +126,13 @@ export default function AvailabilityPage() {
 
   function handleViewAvailability(item: ProductAvailability) {
     setOpenInEditMode(false);
+    setIsAvailabilityEditing(false);
     setSelectedAvailability(item);
   }
 
   function handleEditAvailability(item: ProductAvailability) {
     setOpenInEditMode(true);
+    setIsAvailabilityEditing(true);
     setSelectedAvailability(item);
   }
 

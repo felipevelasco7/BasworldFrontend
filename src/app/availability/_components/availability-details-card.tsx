@@ -9,18 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EditAvailabilityForm } from "./edit-availability-form";
-
-const OFFERING_MODE_LABELS: Record<OfferingMode, string> = {
-  MANDATORY: "Mandatory",
-  OPT_IN: "Opt-in",
-  OPT_OUT: "Opt-out",
-};
-
-const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
-  ACTIVE: "Active",
-  DRAFT: "Draft",
-  ARCHIVED: "Archived",
-};
+import { PRODUCT_STATUS_LABELS } from "@/lib/types/product";
+import { OFFERING_MODE_LABELS } from "@/lib/types/product";
 
 interface AvailabilityDetailsCardProps {
   availability: ProductAvailability;
@@ -66,15 +56,11 @@ export function AvailabilityDetailsCard({
 
   if (isEditing) {
     return (
-      <Card>
-        <CardContent className="p-6">
-          <EditAvailabilityForm
-            availability={availability}
-            onSaved={handleSaved}
-            onCancel={() => setEditing(false)}
-          />
-        </CardContent>
-      </Card>
+      <EditAvailabilityForm
+        availability={availability}
+        onSaved={handleSaved}
+        onCancel={() => setEditing(false)}
+      />
     );
   }
 
@@ -82,7 +68,7 @@ export function AvailabilityDetailsCard({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-4 border-b border-border px-6 py-4">
         <div className="flex items-center gap-3">
-          <h2 className="text-[15px] font-semibold text-foreground">{availability.productName}</h2>
+          <h2 className="text-[18px] font-semibold text-foreground">{availability.productName}</h2>
           <Badge
             variant={availability.available ? "secondary" : "outline"}
             className={
