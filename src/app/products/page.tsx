@@ -87,6 +87,7 @@ export default function ProductsPage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [isProductEditing, setIsProductEditing] = useState(false);
+  const [openInEditMode, setOpenInEditMode] = useState(false);
 
   useEffect(() => {
     getProducts()
@@ -108,6 +109,35 @@ export default function ProductsPage() {
   const handleRowClick = async (product: Product) => {
     try {
       setIsLoadingDetails(true);
+      setOpenInEditMode(false);
+      const fullProduct = await getProductById(String(product.id));
+      setSelectedProduct(fullProduct);
+    } catch (error) {
+      toast.error("Failed to load product details");
+      console.error(error);
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  };
+
+  const handleViewProduct = async (product: Product) => {
+    try {
+      setIsLoadingDetails(true);
+      setOpenInEditMode(false);
+      const fullProduct = await getProductById(String(product.id));
+      setSelectedProduct(fullProduct);
+    } catch (error) {
+      toast.error("Failed to load product details");
+      console.error(error);
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  };
+
+  const handleEditProduct = async (product: Product) => {
+    try {
+      setIsLoadingDetails(true);
+      setOpenInEditMode(true);
       const fullProduct = await getProductById(String(product.id));
       setSelectedProduct(fullProduct);
     } catch (error) {
@@ -155,6 +185,8 @@ export default function ProductsPage() {
         <DatatableActions
           productName={item.name}
           onConfirm={() => handleDeleteProduct(item.id)}
+          onView={() => handleViewProduct(item)}
+          onEdit={() => handleEditProduct(item)}
         />
       ),
     },
@@ -217,6 +249,7 @@ export default function ProductsPage() {
                     product={selectedProduct}
                     filterOptions={filterOptions}
                     onEditingChange={setIsProductEditing}
+                    initialEditing={openInEditMode}
                     onUpdated={() => {
                       getProducts().then(setProducts).catch(console.error);
                       getProductById(String(selectedProduct.id))

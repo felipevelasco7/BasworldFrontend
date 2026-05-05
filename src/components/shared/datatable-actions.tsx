@@ -19,12 +19,14 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-type DeleteProductActionProps = Readonly<{
+type DatatableActionsProps = Readonly<{
   productName: string;
   onConfirm: () => Promise<void>;
+  onEdit?: () => void;
+  onView?: () => void;
 }>;
 
-export function DatatableActions({ productName, onConfirm }: DeleteProductActionProps) {
+export function DatatableActions({ productName, onConfirm, onEdit, onView }: DatatableActionsProps) {
 
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -37,14 +39,45 @@ export function DatatableActions({ productName, onConfirm }: DeleteProductAction
     }
   }
 
+  function handleEdit() {
+    onEdit?.();
+  }
+
+  function handleView() {
+    onView?.();
+  }
+
   return (
+    <div className="flex items-center justify-center gap-1">
+      {onView && (
+        <button
+          type="button"
+          onClick={handleView}
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 hover:text-info transition cursor-pointer"
+          aria-label={`View ${productName}`}
+          title="View details"
+        >
+          <Eye size={14} />
+        </button>
+      )}
+      {onEdit && (
+        <button
+          type="button"
+          onClick={handleEdit}
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 transition cursor-pointer"
+          aria-label={`Edit ${productName}`}
+          title="Edit details"
+        >
+          <PenLine size={14} />
+        </button>
+      )}
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-60 hover:opacity-100 hover:text-destructive transition cursor-pointer"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 hover:text-destructive transition cursor-pointer"
           aria-label={`Delete ${productName}`}
-          title="Delete product"
+          title="Delete"
         >
           <Trash2 size={14} />
         </button>
@@ -64,5 +97,6 @@ export function DatatableActions({ productName, onConfirm }: DeleteProductAction
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
+    </div>
   );
 }
