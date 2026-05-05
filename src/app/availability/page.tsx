@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import ViewProducts, { Column } from "../../components/shared/datatable";
@@ -200,7 +201,7 @@ export default function AvailabilityPage() {
         </div>
 
         <Button asChild>
-          <Link href="/availability/create">Assign to Depot</Link>
+          <Link href="/availability/create"> <Plus/> Assign to Depot</Link>
         </Button>
       </div>
 
