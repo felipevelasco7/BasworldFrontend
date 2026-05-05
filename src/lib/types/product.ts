@@ -83,6 +83,12 @@ export const OFFERING_MODE_LABELS: Record<OfferingMode, string> = {
   OPT_OUT: "Opt-out",
 };
 
+export const OFFERING_MODE_REVERSE_MAP: Record<string, OfferingMode> = {
+  Mandatory: "MANDATORY",
+  "Opt-in": "OPT_IN",
+  "Opt-out": "OPT_OUT",
+};
+
 export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
   ACTIVE: "Active",
   DRAFT: "Draft",

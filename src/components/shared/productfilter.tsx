@@ -9,7 +9,7 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { SearchIcon } from "lucide-react";
 import { Column } from "./datatable";
-import { FilterOptions } from "@/lib/types";
+import { FilterOptions, OFFERING_MODE_LABELS } from "@/lib/types";
 
 //I really wanted for these pieces to be reusable, so this is the code that makes something "Generic". I used help
 type FilterBarProps<T> = {
@@ -65,14 +65,14 @@ export default function SearchFilter<T>({
           if (filterKey === "available") {
             options = filterOptions.availability.map((available) => ({
               label: available === "true" ? "Available" : "Unavailable",
-              value: available,
+              value: available === "true" ? "Available" : "Unavailable",
             }));
           }
 
           if (filterKey === "offeringMode") {
             options = filterOptions.offeringModes.map((mode) => ({
-              label: mode,
-              value: mode,
+              label: OFFERING_MODE_LABELS[mode] ?? mode,
+              value: OFFERING_MODE_LABELS[mode] ?? mode,
             }));
           }
 
