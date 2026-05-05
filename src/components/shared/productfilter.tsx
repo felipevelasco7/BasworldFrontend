@@ -55,6 +55,27 @@ export default function SearchFilter<T>({
             }));
           }
 
+          if (filterKey === "depotName") {
+            options = filterOptions.depots.map((depot) => ({
+              label: depot,
+              value: depot,
+            }));
+          }
+
+          if (filterKey === "available") {
+            options = filterOptions.availability.map((available) => ({
+              label: available === "true" ? "Available" : "Unavailable",
+              value: available,
+            }));
+          }
+
+          if (filterKey === "offeringMode") {
+            options = filterOptions.offeringModes.map((mode) => ({
+              label: mode,
+              value: mode,
+            }));
+          }
+
           return (
             <div key={filterKey}>
               <Combobox

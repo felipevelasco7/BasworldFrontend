@@ -5,8 +5,6 @@ import { Trash2 } from "lucide-react";
 import { PenLine } from "lucide-react";
 import { Eye } from "lucide-react";
 
-
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,8 +24,12 @@ type DatatableActionsProps = Readonly<{
   onView?: () => void;
 }>;
 
-export function DatatableActions({ productName, onConfirm, onEdit, onView }: DatatableActionsProps) {
-
+export function DatatableActions({
+  productName,
+  onConfirm,
+  onEdit,
+  onView,
+}: DatatableActionsProps) {
   const [isDeleting, setIsDeleting] = useState(false);
 
   async function handleConfirm() {
@@ -71,32 +73,32 @@ export function DatatableActions({ productName, onConfirm, onEdit, onView }: Dat
           <PenLine size={14} />
         </button>
       )}
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <button
-          type="button"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 hover:text-destructive transition cursor-pointer"
-          aria-label={`Delete ${productName}`}
-          title="Delete"
-        >
-          <Trash2 size={14} />
-        </button>
-      </AlertDialogTrigger>
-      <AlertDialogContent size="sm">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete product?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Are you sure you want to delete {productName}? This action cannot be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={isDeleting} onClick={handleConfirm}>
-            {isDeleting ? "Deleting..." : "Delete"}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <button
+            type="button"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 hover:text-destructive transition cursor-pointer"
+            aria-label={`Delete ${productName}`}
+            title="Delete"
+          >
+            <Trash2 size={14} />
+          </button>
+        </AlertDialogTrigger>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete product?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete {productName}? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" disabled={isDeleting} onClick={handleConfirm}>
+              {isDeleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -38,12 +38,6 @@ export type FilterOptions = {
   offeringModes: OfferingMode[];
 };
 
-export const PRODUCT_TYPE_REVERSE_MAP: Record<ProductType, string> = {
-  PHYSICAL: "Physical",
-  DOCUMENT: "Documents",
-  SERVICE: "Services",
-};
-
 export type ProductAvailability = {
   productId: number;
   productName: string;
@@ -73,3 +67,9 @@ export interface CreateProductDepotInput {
   available: boolean;
   offeringMode: OfferingMode;
 }
+
+export const PRODUCT_TYPE_REVERSE_MAP: Record<ProductType, string> = {
+  PHYSICAL: "Physical",
+  DOCUMENT: "Documents",
+  SERVICE: "Services",
+};
