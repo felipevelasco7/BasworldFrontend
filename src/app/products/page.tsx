@@ -6,7 +6,7 @@ import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import ViewProducts, { Column } from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
-import { DeleteProductAction } from "../../components/shared/delete-product-action";
+import { DatatableActions } from "../../components/shared/datatable-actions";
 import { ProductDetailsCard } from "@/components/products/product-details-card";
 import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
 import {
@@ -152,7 +152,7 @@ export default function ProductsPage() {
       key: "id",
       filterable: false,
       render: (item: Product) => (
-        <DeleteProductAction
+        <DatatableActions
           productName={item.name}
           onConfirm={() => handleDeleteProduct(item.id)}
         />

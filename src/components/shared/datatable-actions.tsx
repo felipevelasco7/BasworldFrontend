@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import { PenLine } from "lucide-react";
+import { Eye } from "lucide-react";
+
+
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,7 +24,8 @@ type DeleteProductActionProps = Readonly<{
   onConfirm: () => Promise<void>;
 }>;
 
-export function DeleteProductAction({ productName, onConfirm }: DeleteProductActionProps) {
+export function DatatableActions({ productName, onConfirm }: DeleteProductActionProps) {
+
   const [isDeleting, setIsDeleting] = useState(false);
 
   async function handleConfirm() {
@@ -36,7 +42,7 @@ export function DeleteProductAction({ productName, onConfirm }: DeleteProductAct
       <AlertDialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-destructive opacity-0 transition-opacity hover:bg-destructive/10 group-hover:opacity-100"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-60 hover:opacity-100 hover:text-destructive transition cursor-pointer"
           aria-label={`Delete ${productName}`}
           title="Delete product"
         >
