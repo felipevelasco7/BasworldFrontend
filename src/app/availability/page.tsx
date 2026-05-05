@@ -136,6 +136,27 @@ export default function AvailabilityPage() {
     setSelectedAvailability(item);
   }
 
+  async function refreshAvailabilityAfterUpdate() {
+  try {
+    const allAvailability = await getProductAvailability();
+
+    setAvailability(allAvailability);
+
+    const updatedAvailability = allAvailability.find(
+      (item) =>
+        item.productId === selectedAvailability?.productId &&
+        item.depotId === selectedAvailability?.depotId,
+    );
+
+    if (updatedAvailability) {
+      setSelectedAvailability(updatedAvailability);
+    }
+  } catch (error) {
+    console.error(error);
+    toast.error("Failed to refresh availability");
+  }
+}
+
   async function handleDeleteAvailability(productId: number, depotId: number) {
     try {
       await deleteProductAvailability(String(productId), String(depotId));
@@ -206,19 +227,7 @@ export default function AvailabilityPage() {
                 initialEditing={openInEditMode}
                 onEditingChange={setIsAvailabilityEditing}
                 onClose={() => setSelectedAvailability(null)}
-                onUpdated={() => {
-                  getProductAvailability().then(setAvailability).catch(console.error);
-                  getProductAvailability()
-                    .then((all) => {
-                      const updated = all.find(
-                        (a) =>
-                          a.productId === selectedAvailability.productId &&
-                          a.depotId === selectedAvailability.depotId,
-                      );
-                      if (updated) setSelectedAvailability(updated);
-                    })
-                    .catch(console.error);
-                }}
+                onUpdated={refreshAvailabilityAfterUpdate}
               />
             </div>
           </div>

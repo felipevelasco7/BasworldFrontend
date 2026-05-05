@@ -64,7 +64,7 @@ export async function getFilteredProductAvailability(
     offeringMode: filters.offeringMode || null,
   };
 
-  const response = await fetch("http://localhost:8080/productdepot/filter", {
+  const response = await fetch("http://localhost:8080/product-depots/filter", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(requestBody),
@@ -143,7 +143,7 @@ export async function getProductById(id: string): Promise<Product> {
 }
 
 export async function getProductAvailability(): Promise<ProductAvailability[]> {
-  const response = await fetch("http://localhost:8080/productdepot/filter", {
+  const response = await fetch("http://localhost:8080/product-depots/filter", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({}),
@@ -169,7 +169,7 @@ export async function getDepots(): Promise<Depot[]> {
 
 export async function deleteProductAvailability(productId: string, depotId: string): Promise<void> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const res = await fetch(`${apiUrl}/productdepot/${productId}/${depotId}`, {
+  const res = await fetch(`${apiUrl}/product-depots/${productId}/${depotId}`, {
     method: "DELETE",
   });
 
@@ -185,7 +185,7 @@ export async function updateProductAvailability(
   input: UpdateProductAvailabilityInput,
 ): Promise<ProductAvailability> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const res = await fetch(`${apiUrl}/productdepot/${productId}/${depotId}`, {
+  const res = await fetch(`${apiUrl}/product-depots/${productId}/${depotId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -203,7 +203,7 @@ export async function createProductDepot(
   input: CreateProductDepotInput,
 ): Promise<ProductAvailability> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const res = await fetch(`${apiUrl}/productdepot`, {
+  const res = await fetch(`${apiUrl}/product-depots`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
