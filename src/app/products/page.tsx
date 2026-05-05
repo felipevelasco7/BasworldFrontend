@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, Pencil, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import ViewProducts, { Column } from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
-import { DeleteProductAction } from "../../components/shared/delete-product-action";
+import { DatatableActions } from "../../components/shared/datatable-actions";
 import { ProductDetailsCard } from "@/components/products/product-details-card";
 import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
 import {
@@ -17,15 +17,32 @@ import {
   getProductById,
 } from "../../lib/api/products";
 
-type PageState = {
-  products: Product[];
-  filterOptions: FilterOptions;
-  filters: Record<string, string>;
-  isLoading: boolean;
-  selectedProduct: Product | null;
-  isLoadingDetails: boolean;
-  isEditMode: boolean;
-};
+const productColumns: Column<Product>[] = [
+  {
+    header: "Product Name",
+    render: (item: Product) => item.name,
+    key: "name",
+    filterable: false,
+  },
+  {
+    header: "Type",
+    key: "productType",
+    render: (item: Product) => item.productType,
+    filterable: true,
+    displayType: "badge",
+    getBadgeClassName: (item) => TYPE_BADGE_CONFIG[item.productType].className ?? "",
+    getBadgeVariant: (item) => TYPE_BADGE_CONFIG[item.productType].variant,
+  },
+  {
+    header: "Status",
+    key: "status",
+    render: (item: Product) => item.status,
+    filterable: true,
+    displayType: "badge",
+    getBadgeClassName: (item) => STATUS_BADGE_CONFIG[item.status].className ?? "",
+    getBadgeVariant: (item) => STATUS_BADGE_CONFIG[item.status].variant,
+  },
+];
 
 const TYPE_BADGE_CONFIG: Record<
   ProductType,
@@ -57,223 +74,122 @@ const STATUS_BADGE_CONFIG: Record<
   },
 };
 
-function useDebounce<T>(value: T, delay: number) {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
-
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-
-  return debouncedValue;
-}
-
 export default function ProductsPage() {
-  const [state, setState] = useState<PageState>({
-    products: [],
-    filterOptions: {
-      productTypes: [],
-      statuses: [],
-    },
-    filters: {},
-    isLoading: true,
-    selectedProduct: null,
-    isLoadingDetails: false,
-    isEditMode: false,
+  const [products, setProducts] = useState<Product[]>([]);
+  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [filterOptions, setFilterOptions] = useState<FilterOptions>({
+    statuses: [],
+    productTypes: [],
+    depots: [],
+    availability: [],
+    offeringModes: [],
   });
-  const debouncedSearchTerm = useDebounce(state.filters.search || "", 300);
-
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+  const [isProductEditing, setIsProductEditing] = useState(false);
+  const [openInEditMode, setOpenInEditMode] = useState(false);
 
   useEffect(() => {
-    Promise.all([getProducts(), getFilterOptions()])
-      .then(([products, filterOptions]) => {
-        setState((prev) => ({ ...prev, products, filterOptions, isLoading: false }));
+    getProducts()
+      .then((data) => {
+        setProducts(data);
       })
       .catch((error) => {
-        toast.error("Failed to load products");
         console.error(error);
-        setState((prev) => ({ ...prev, isLoading: false }));
+      });
+    getFilterOptions()
+      .then((data) => {
+        setFilterOptions(data);
+      })
+      .catch((error) => {
+        console.error(error);
       });
   }, []);
 
-  useEffect(() => {
-    const fetchFiltered = async () => {
-      try {
-        // Cancel previous request
-        abortControllerRef.current?.abort();
-        abortControllerRef.current = new AbortController();
-
-        const hasFilters = Object.keys(state.filters).length > 0;
-        const data = hasFilters ? await getFilteredProducts(state.filters) : await getProducts();
-
-        setState((prev) => ({ ...prev, products: data }));
-      } catch (error) {
-        if (error instanceof Error && error.name !== "AbortError") {
-          console.error(error);
-          toast.error("Failed to filter products");
-        }
-      }
-    };
-
-    fetchFiltered();
-  }, [
-    debouncedSearchTerm,
-    state.filters.categoryName,
-    state.filters.subcategoryName,
-    state.filters.productType,
-    state.filters.status,
-  ]);
-
-  const handleFiltersChange = useCallback((newFilters: Record<string, string>) => {
-    setState((prev) => ({ ...prev, filters: newFilters }));
-  }, []);
-
-  const handleSearchChange = useCallback(
-    (searchTerm: string) => {
-      if (!searchTerm) {
-        const updatedFilters = { ...state.filters };
-        delete updatedFilters.search;
-        setState((prev) => ({ ...prev, filters: updatedFilters }));
-        return;
-      }
-      setState((prev) => ({
-        ...prev,
-        filters: { ...prev.filters, search: searchTerm },
-      }));
-    },
-    [state.filters],
-  );
-
-  const handleRowClick = useCallback(async (product: Product) => {
+  const handleViewProduct = async (product: Product) => {
     try {
-      setState((prev) => ({ ...prev, isLoadingDetails: true }));
+      setIsLoadingDetails(true);
+      setOpenInEditMode(false);
+      setIsProductEditing(false);
       const fullProduct = await getProductById(String(product.id));
-      setState((prev) => ({
-        ...prev,
-        selectedProduct: fullProduct,
-        isLoadingDetails: false,
-        isEditMode: false,
-      }));
+      setSelectedProduct(fullProduct);
     } catch (error) {
       toast.error("Failed to load product details");
       console.error(error);
-      setState((prev) => ({ ...prev, isLoadingDetails: false }));
+    } finally {
+      setIsLoadingDetails(false);
     }
-  }, []);
+  };
 
-  const handleDeleteProduct = useCallback(async (id: number) => {
+  const handleEditProduct = async (product: Product) => {
+    try {
+      setIsLoadingDetails(true);
+      setOpenInEditMode(true);
+      setIsProductEditing(true);
+      const fullProduct = await getProductById(String(product.id));
+      setSelectedProduct(fullProduct);
+    } catch (error) {
+      toast.error("Failed to load product details");
+      console.error(error);
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  };
+
+  const handleFiltersChange = async (newFilters: Record<string, string>) => {
+    setFilters(newFilters);
+
+    try {
+      const hasFilters = Object.keys(newFilters).length > 0;
+
+      const data = hasFilters ? await getFilteredProducts(newFilters) : await getProducts();
+
+      setProducts(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  async function handleDeleteProduct(id: number) {
     try {
       await deleteProduct(String(id));
-      setState((prev) => ({
-        ...prev,
-        products: prev.products.filter((product) => product.id !== id),
-        selectedProduct: null,
-      }));
+      setProducts((prev) => prev.filter((product) => product.id !== id));
       toast.success("Product deleted");
+      setSelectedProduct(null);
     } catch (error) {
-      toast.error("Failed to delete product", {
-        description: error instanceof Error ? error.message : "Something went wrong.",
+      const message = error instanceof Error ? error.message : "";
+      const isConstraintViolation =
+        message.includes("constraint") ||
+        message.includes("Referential integrity") ||
+        message.includes("FOREIGN KEY");
+
+      toast.error("Cannot delete product", {
+        description: isConstraintViolation
+          ? "This product has linked availability records. Remove them first before deleting the product."
+          : "Something went wrong. Please try again.",
       });
     }
-  }, []);
+  }
 
-  const handleEditClick = useCallback(async (product: Product) => {
-    try {
-      setState((prev) => ({ ...prev, isLoadingDetails: true }));
-      const fullProduct = await getProductById(String(product.id));
-      setState((prev) => ({
-        ...prev,
-        selectedProduct: fullProduct,
-        isLoadingDetails: false,
-        isEditMode: true, // ← Edit mode directly
-      }));
-    } catch (error) {
-      toast.error("Failed to load product details");
-      console.error(error);
-      setState((prev) => ({ ...prev, isLoadingDetails: false }));
-    }
-  }, []);
-
-  const productColumns: Column<Product>[] = useMemo(
-    () => [
-      {
-        header: "Product Name",
-        key: "name",
-        filterable: false,
-      },
-      {
-        header: "Type",
-        key: "productType",
-        render: (item: Product) => item.productType,
-        filterable: true,
-        displayType: "badge",
-        getBadgeClassName: (item) => TYPE_BADGE_CONFIG[item.productType].className ?? "",
-        getBadgeVariant: (item) => TYPE_BADGE_CONFIG[item.productType].variant,
-      },
-      // {
-      //   header: "Category",
-      //   key: "categoryName",
-      //   render: (item: Product) => item.categoryName,
-      //   filterable: true,
-      // },
-      // {
-      //   header: "Subcategory",
-      //   key: "subcategoryName",
-      //   render: (item: Product) => item.subcategoryName,
-      //   filterable: true,
-      // },
-      {
-        header: "Status",
-        key: "status",
-        render: (item: Product) => item.status,
-        filterable: true,
-        displayType: "badge",
-        getBadgeClassName: (item) => STATUS_BADGE_CONFIG[item.status].className ?? "",
-        getBadgeVariant: (item) => STATUS_BADGE_CONFIG[item.status].variant,
-      },
-    ],
-    [],
-  );
-
-  const columnsWithActions: Column<Product>[] = useMemo(
-    () => [
-      ...productColumns,
-      {
-        header: "",
-        key: "id",
-        filterable: false,
-        render: (item: Product) => (
-          <div className="flex gap-2 ml-auto" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleEditClick(item);
-              }}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-60 hover:opacity-100 hover:text-foreground transition cursor-pointer"
-              aria-label={`Edit ${item.name}`}
-              title="Edit product"
-            >
-              <Pencil size={14} />
-            </button>
-            <DeleteProductAction
-              productName={item.name}
-              onConfirm={() => handleDeleteProduct(item.id)}
-            />
-          </div>
-        ),
-      },
-    ],
-    [productColumns, handleEditClick, handleDeleteProduct],
-  );
+  const columnsWithActions: Column<Product>[] = [
+    ...productColumns,
+    {
+      header: "",
+      key: "id",
+      filterable: false,
+      render: (item: Product) => (
+        <DatatableActions
+          productName={item.name}
+          onConfirm={() => handleDeleteProduct(item.id)}
+          onView={() => handleViewProduct(item)}
+          onEdit={() => handleEditProduct(item)}
+        />
+      ),
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Header */}
       <div className="flex w-full items-start justify-between">
         <div>
           <h1 className="text-[22px] font-bold leading-tight text-foreground">Products</h1>
@@ -289,66 +205,51 @@ export default function ProductsPage() {
           </Link>
         </Button>
       </div>
-
-      {/* Filters */}
       <SearchFilter
         columns={columnsWithActions}
-        filters={state.filters}
-        filterOptions={state.filterOptions}
+        filters={filters}
+        filterOptions={filterOptions}
         onFiltersChange={handleFiltersChange}
-        onSearchChange={handleSearchChange}
       />
 
-      {/* Table */}
       <ViewProducts
-        data={state.products}
+        data={products}
         columns={columnsWithActions}
         getRowClassName={(item) =>
           `group ${item.status === "ARCHIVED" ? "opacity-50 bg-muted/50" : ""}`
         }
-        onRowClick={handleRowClick}
       />
 
-      {/* Product Details Modal */}
-      {state.selectedProduct && (
+      {selectedProduct && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={() => setState((prev) => ({ ...prev, selectedProduct: null }))}
+          onClick={() => {
+            if (!isProductEditing) setSelectedProduct(null);
+          }}
         >
           <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="max-h-[90vh] overflow-y-auto">
-              {state.isLoadingDetails ? (
+              {isLoadingDetails ? (
                 <div className="text-center text-muted-foreground">Loading...</div>
               ) : (
                 <div className="relative">
                   <button
-                    onClick={() => setState((prev) => ({ ...prev, selectedProduct: null }))}
-                    className="absolute top-2 right-2 rounded-full bg-muted p-1 text-muted-foreground hover:bg-muted/80"
+                    onClick={() => setSelectedProduct(null)}
+                    className={`absolute top-2 right-2 rounded-full bg-muted p-1 text-muted-foreground hover:bg-muted/80 ${isProductEditing ? "hidden" : ""}`}
                     aria-label="Close details"
                   >
                     <X size={20} />
                   </button>
                   <ProductDetailsCard
-                    product={state.selectedProduct}
-                    filterOptions={state.filterOptions}
-                    initialEditMode={state.isEditMode}
+                    product={selectedProduct}
+                    filterOptions={filterOptions}
+                    onEditingChange={setIsProductEditing}
+                    initialEditing={openInEditMode}
                     onUpdated={() => {
-                      getProducts()
-                        .then((products) => setState((prev) => ({ ...prev, products })))
+                      getProducts().then(setProducts).catch(console.error);
+                      getProductById(String(selectedProduct.id))
+                        .then(setSelectedProduct)
                         .catch(console.error);
-                      getProductById(String(state.selectedProduct!.id))
-                        .then((product) =>
-                          setState((prev) => ({ ...prev, selectedProduct: product })),
-                        )
-                        .catch(console.error);
-                    }}
-                    onDeleted={() => {
-                      setState((prev) => ({
-                        ...prev,
-                        selectedProduct: null,
-                        products: prev.products.filter((p) => p.id !== state.selectedProduct?.id),
-                      }));
-                      toast.success("Product deleted");
                     }}
                   />
                 </div>

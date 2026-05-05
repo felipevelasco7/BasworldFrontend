@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
@@ -95,8 +95,30 @@ export function EditProductForm({
   onSaved,
   onCancel,
 }: EditProductFormProps) {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
+  const [categories, setCategories] = useState<Category[]>(
+    product.categoryId && product.categoryName
+      ? [
+          {
+            id: product.categoryId,
+            name: product.categoryName,
+            productType: product.productType,
+            isActive: true,
+          },
+        ]
+      : [],
+  );
+  const [subcategories, setSubcategories] = useState<Subcategory[]>(
+    product.subcategoryId && product.subcategoryName
+      ? [
+          {
+            id: product.subcategoryId,
+            name: product.subcategoryName,
+            categoryId: product.categoryId ?? 0,
+            isActive: true,
+          },
+        ]
+      : [],
+  );
   const [loadingSubcategories, setLoadingSubcategories] = useState(false);
 
   const [displayCategoryName, setDisplayCategoryName] = useState<string>(
@@ -108,6 +130,10 @@ export function EditProductForm({
 
   const [showCreateCategory, setShowCreateCategory] = useState(false);
   const [showCreateSubcategory, setShowCreateSubcategory] = useState(false);
+
+  const prevProductTypeRef = useRef<string | null>(
+    PRODUCT_TYPE_REVERSE_MAP[product.productType] ?? null,
+  );
 
   const { createCategory } = useCategories();
   const { createSubcategory: createSubcategoryApi } = useSubcategories();
@@ -130,25 +156,33 @@ export function EditProductForm({
     },
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const selectedProductType = watch("productType");
+
   const selectedCategoryId = watch("categoryId");
 
   useEffect(() => {
     if (!selectedProductType) {
       setCategories([]);
       setSubcategories([]);
+      prevProductTypeRef.current = null;
       return;
     }
 
     const mappedType = PRODUCT_TYPE_MAP[selectedProductType];
+    const typeChanged = prevProductTypeRef.current !== selectedProductType;
+    prevProductTypeRef.current = selectedProductType;
+
     getCategories()
       .then((allCategories) => {
         const filtered = allCategories.filter((cat) => cat.productType === mappedType);
         setCategories(filtered);
-        setValue("categoryId", null);
-        setValue("subcategoryId", null);
-        setDisplayCategoryName("");
-        setDisplaySubcategoryName("");
+        if (typeChanged) {
+          setValue("categoryId", null);
+          setValue("subcategoryId", null);
+          setDisplayCategoryName("");
+          setDisplaySubcategoryName("");
+        }
       })
       .catch((err) => {
         console.error("Failed to fetch categories:", err);

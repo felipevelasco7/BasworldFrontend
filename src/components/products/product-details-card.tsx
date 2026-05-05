@@ -1,21 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Pencil } from "lucide-react";
 
 import type { Product, FilterOptions } from "@/lib/types/product";
 import { PRODUCT_TYPE_REVERSE_MAP } from "@/lib/types/product";
 import { Button } from "@/components/ui/button";
 import { EditProductForm } from "./edit-product-form";
-import { DeleteProductAction } from "@/components/shared/delete-product-action";
 
 interface ProductDetailsCardProps {
   product: Product;
   filterOptions: FilterOptions;
   onUpdated?: () => void;
   onEditingChange?: (isEditing: boolean) => void;
-  onDeleted?: () => void;
-  initialEditMode?: boolean;
+  initialEditing?: boolean;
 }
 
 function formatDate(date: string | number) {
@@ -38,15 +36,9 @@ export function ProductDetailsCard({
   filterOptions,
   onUpdated,
   onEditingChange,
-  onDeleted,
-  initialEditMode = false,
+  initialEditing = false,
 }: ProductDetailsCardProps) {
-  const [isEditing, setIsEditing] = useState(initialEditMode);
-
-  // Sync initialEditMode prop changes with state
-  useEffect(() => {
-    setIsEditing(initialEditMode);
-  }, [initialEditMode]);
+  const [isEditing, setIsEditing] = useState(initialEditing);
 
   function setEditing(value: boolean) {
     setIsEditing(value);

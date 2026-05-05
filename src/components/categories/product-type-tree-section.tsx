@@ -33,8 +33,6 @@ export function ProductTypeTreeSection({
   onCreateCategory,
 }: ProductTypeTreeSectionProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const config = PRODUCT_TYPE_ICONS[productType] || { bg: "bg-gray-100", icon: "📁" };
-
   return (
     <div>
       {/* Product Type Header */}

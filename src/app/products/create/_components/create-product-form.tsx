@@ -119,7 +119,9 @@ export function CreateProductForm() {
     },
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const selectedProductType = watch("productType");
+
   const selectedCategoryId = watch("categoryId");
 
   useEffect(() => {

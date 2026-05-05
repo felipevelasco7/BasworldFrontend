@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { useSubcategories } from "@/hooks/useSubcategories";
 import { CategoryForm } from "@/components/categories/category-form";
-import { CategoryTreeItem } from "@/components/categories/category-tree-item";
 import { SubcategoryForm } from "@/components/categories/subcategory-form";
 import type {
   CreateCategoryInput,
@@ -13,6 +12,8 @@ import type {
   Subcategory,
   UpdateSubcategoryInput,
 } from "@/lib/types";
+import { PRODUCT_TYPE_LABEL_TO_ENUM } from "@/lib/types/product";
+import type { FilterOptions } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Plus, X } from "lucide-react";
 import {
@@ -80,7 +81,10 @@ export default function CategoriesPage() {
   const filterOptions = {
     productTypes: ["PHYSICAL", "DOCUMENT", "SERVICE"],
     statuses: ["Active", "Inactive"],
-  };
+    depots: [],
+    availability: [],
+    offeringModes: [],
+  } as unknown as FilterOptions;
 
   const filteredCategories = useMemo(() => {
     return categories
@@ -97,8 +101,9 @@ export default function CategoriesPage() {
           }
         }
 
-        if (filters.productType && filters.productType !== cat.productType) {
-          return false;
+        if (filters.productType) {
+          const enumValue = PRODUCT_TYPE_LABEL_TO_ENUM[filters.productType] ?? filters.productType;
+          if (enumValue !== cat.productType) return false;
         }
 
         if (filters.isActive) {
@@ -114,7 +119,7 @@ export default function CategoriesPage() {
   }, [categories, filters]);
 
   useEffect(() => {
-    fetchCategories();
+    void fetchCategories();
   }, [fetchCategories]);
 
   const [initialCategoryData, setInitialCategoryData] = useState<CreateCategoryInput | null>(null);
@@ -139,7 +144,7 @@ export default function CategoriesPage() {
       await updateCategory(editingCategory.id, data);
       setEditingCategory(null);
       setShowForm(false);
-      fetchCategories();
+      await fetchCategories();
     }
   };
 
@@ -147,7 +152,7 @@ export default function CategoriesPage() {
     if (categoryToDelete) {
       await deleteCategory(categoryToDelete);
       setCategoryToDelete(null);
-      fetchCategories();
+      await fetchCategories();
     }
   };
 
@@ -169,14 +174,14 @@ export default function CategoriesPage() {
     setShowSubcategoryForm(false);
     setEditingSubcategory(null);
     setCreatingSubcategoryForCategoryId(null);
-    fetchCategories();
+    await fetchCategories();
   };
 
   const handleDeleteSubcategory = async () => {
     if (subcategoryToDelete) {
       await deleteSubcategory(subcategoryToDelete.categoryId, subcategoryToDelete.subcategoryId);
       setSubcategoryToDelete(null);
-      fetchCategories();
+      await fetchCategories();
     }
   };
 
@@ -240,7 +245,7 @@ export default function CategoriesPage() {
           <div className="divide-y divide-border">
             {Array.from(new Map(filteredCategories.map((cat) => [cat.productType, cat])).entries())
               .sort(([typeA], [typeB]) => typeA.localeCompare(typeB))
-              .map(([productType, _]) => {
+              .map(([productType]) => {
                 const categoriesForType = filteredCategories.filter(
                   (cat) => cat.productType === productType,
                 );
