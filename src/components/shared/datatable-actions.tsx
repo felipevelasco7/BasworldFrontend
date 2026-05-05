@@ -84,7 +84,7 @@ export function DatatableActions({ productName, onConfirm, onEdit, onView }: Dat
       </AlertDialogTrigger>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete product?</AlertDialogTitle>
+          <AlertDialogTitle>Delete?</AlertDialogTitle>
           <AlertDialogDescription>
             Are you sure you want to delete {productName}? This action cannot be undone.
           </AlertDialogDescription>

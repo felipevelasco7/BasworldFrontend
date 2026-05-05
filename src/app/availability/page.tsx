@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import ViewProducts, { Column } from "../../components/shared/datatable";
 import SearchFilter from "../../components/shared/productfilter";
+import { DatatableActions } from "../../components/shared/datatable-actions";
+import { AvailabilityDetailsCard } from "./_components/availability-details-card";
 import { ProductAvailability, FilterOptions, OfferingMode } from "@/lib/types/product";
 import {
   getProductAvailability,
   getFilterOptions,
   getFilteredProductAvailability,
+  deleteProductAvailability,
 } from "../../lib/api/products";
 
 const OFFERING_MODE_BADGE_CONFIG: Record<
@@ -82,6 +86,9 @@ export default function AvailabilityPage() {
     availability: [],
     offeringModes: [],
   });
+  const [selectedAvailability, setSelectedAvailability] = useState<ProductAvailability | null>(null);
+  const [isAvailabilityEditing, setIsAvailabilityEditing] = useState(false);
+  const [openInEditMode, setOpenInEditMode] = useState(false);
 
   useEffect(() => {
     async function loadData() {
@@ -109,6 +116,48 @@ export default function AvailabilityPage() {
     }
   }
 
+  function handleViewAvailability(item: ProductAvailability) {
+    setOpenInEditMode(false);
+    setSelectedAvailability(item);
+  }
+
+  function handleEditAvailability(item: ProductAvailability) {
+    setOpenInEditMode(true);
+    setSelectedAvailability(item);
+  }
+
+  async function handleDeleteAvailability(productId: number, depotId: number) {
+    try {
+      await deleteProductAvailability(String(productId), String(depotId));
+      setAvailability((prev) =>
+        prev.filter((a) => !(a.productId === productId && a.depotId === depotId)),
+      );
+      toast.success("Availability deleted");
+      setSelectedAvailability(null);
+    } catch (error) {
+      toast.error("Failed to delete availability", {
+        description: error instanceof Error ? error.message : "Something went wrong.",
+      });
+    }
+  }
+
+  const columnsWithActions: Column<ProductAvailability>[] = [
+    ...productAvailabilityColumns,
+    {
+      header: "",
+      key: "productId",
+      filterable: false,
+      render: (item: ProductAvailability) => (
+        <DatatableActions
+          productName={item.productName}
+          onConfirm={() => handleDeleteAvailability(item.productId, item.depotId)}
+          onView={() => handleViewAvailability(item)}
+          onEdit={() => handleEditAvailability(item)}
+        />
+      ),
+    },
+  ];
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex w-full items-start justify-between">
@@ -125,13 +174,46 @@ export default function AvailabilityPage() {
       </div>
 
       <SearchFilter
-        columns={productAvailabilityColumns}
+        columns={columnsWithActions}
         filters={filters}
         filterOptions={filterOptions}
         onFiltersChange={handleFiltersChange}
       />
 
-      <ViewProducts data={availability} columns={productAvailabilityColumns} />
+      <ViewProducts data={availability} columns={columnsWithActions} />
+
+      {selectedAvailability && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => {
+            if (!isAvailabilityEditing) setSelectedAvailability(null);
+          }}
+        >
+          <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="max-h-[90vh] overflow-y-auto">
+                <AvailabilityDetailsCard
+                  availability={selectedAvailability}
+                  initialEditing={openInEditMode}
+                  onEditingChange={setIsAvailabilityEditing}
+                  onClose={() => setSelectedAvailability(null)}
+                  onUpdated={() => {
+                    getProductAvailability().then(setAvailability).catch(console.error);
+                    getProductAvailability()
+                      .then((all) => {
+                        const updated = all.find(
+                          (a) =>
+                            a.productId === selectedAvailability.productId &&
+                            a.depotId === selectedAvailability.depotId,
+                        );
+                        if (updated) setSelectedAvailability(updated);
+                      })
+                      .catch(console.error);
+                  }}
+                />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

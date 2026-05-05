@@ -56,6 +56,9 @@ export type ProductAvailability = {
   stockQuantity: number;
   available: boolean;
   offeringMode: OfferingMode;
+
+  cost?: number;
+  price?: number;
 };
 
 export interface Depot {
@@ -70,6 +73,12 @@ export interface CreateProductDepotInput {
   stockQuantity: number;
   cost: number;
   price: number;
+  available: boolean;
+  offeringMode: OfferingMode;
+}
+
+export interface UpdateProductAvailabilityInput {
+  stockQuantity: number;
   available: boolean;
   offeringMode: OfferingMode;
 }
