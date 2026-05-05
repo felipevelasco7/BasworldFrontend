@@ -50,6 +50,9 @@ export type ProductAvailability = {
   stockQuantity: number;
   available: boolean;
   offeringMode: OfferingMode;
+
+  cost?: number;
+  price?: number;
 };
 
 export interface Depot {
@@ -73,3 +76,9 @@ export const PRODUCT_TYPE_REVERSE_MAP: Record<ProductType, string> = {
   DOCUMENT: "Documents",
   SERVICE: "Services",
 };
+
+export interface UpdateProductAvailabilityInput {
+  stockQuantity: number;
+  available: boolean;
+  offeringMode: OfferingMode;
+}

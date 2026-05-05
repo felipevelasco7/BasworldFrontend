@@ -4,6 +4,7 @@ import type {
   UpdateProductInput,
   ProductAvailability,
   CreateProductDepotInput,
+  UpdateProductAvailabilityInput,
   Depot,
 } from "@/lib/types";
 
@@ -164,6 +165,41 @@ export async function getDepots(): Promise<Depot[]> {
   }
 
   return response.json();
+}
+
+export async function deleteProductAvailability(
+  productId: string,
+  depotId: string,
+): Promise<void> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const res = await fetch(`${apiUrl}/productdepot/${productId}/${depotId}`, {
+    method: "DELETE",
+  });
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error((error as { message?: string }).message ?? "Failed to delete availability");
+  }
+}
+
+export async function updateProductAvailability(
+  productId: string,
+  depotId: string,
+  input: UpdateProductAvailabilityInput,
+): Promise<ProductAvailability> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const res = await fetch(`${apiUrl}/productdepot/${productId}/${depotId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error((error as { message?: string }).message ?? "Failed to update availability");
+  }
+
+  return res.json() as Promise<ProductAvailability>;
 }
 
 export async function createProductDepot(
