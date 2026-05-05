@@ -10,6 +10,7 @@ import { createCountry, getCountries } from "@/lib/api/countries";
 import type { DepotStatus } from "@/lib/types/depot";
 import type { Country } from "@/lib/types/country";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,17 +64,12 @@ const STATUS_OPTIONS: { value: DepotStatus; label: string }[] = [
   { value: "INACTIVE", label: "Inactive" },
 ];
 
-const STATUS_SELECTED_CLASSES: Record<DepotStatus, string> = {
-  ACTIVE: "border-primary bg-secondary text-secondary-foreground",
-  INACTIVE: "border-muted-foreground bg-muted text-foreground",
-};
+type BadgeVariant = "default" | "secondary" | "destructive" | "outline" | "ghost" | "link";
 
-const STATUS_INDICATOR_CLASSES: Record<DepotStatus, string> = {
-  ACTIVE: "",
-  INACTIVE: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
+const STATUS_BADGE_VARIANT: Record<DepotStatus, BadgeVariant> = {
+  ACTIVE: "secondary",
+  INACTIVE: "outline",
 };
-
-const STATUS_UNSELECTED = "border-border bg-card text-muted-foreground";
 
 function buildCountryCode(name: string) {
   return name.replaceAll(/[^a-zA-Z0-9]/g, "").toUpperCase();
@@ -297,12 +293,7 @@ export function CreateDepotForm() {
 
                   <Sheet open={isCountrySheetOpen} onOpenChange={setIsCountrySheetOpen}>
                     <SheetTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        className="h-9.5 shrink-0 gap-2 px-3 text-[13px] font-semibold shadow-sm"
-                        aria-label="Add a new country"
-                      >
+                      <Button type="button" aria-label="Add a new country">
                         <Plus className="h-4 w-4" />
                         <span>Add country</span>
                       </Button>
@@ -527,19 +518,31 @@ export function CreateDepotForm() {
                     <div key={option.value} className="flex items-center gap-2">
                       <label
                         htmlFor={`create-depot-status-${option.value}`}
-                        className={cn(
-                          "flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors",
-                          field.value === option.value
-                            ? STATUS_SELECTED_CLASSES[option.value]
-                            : STATUS_UNSELECTED,
-                        )}
+                        className="cursor-pointer"
                       >
                         <RadioGroupItem
                           value={option.value}
                           id={`create-depot-status-${option.value}`}
-                          className={cn(STATUS_INDICATOR_CLASSES[option.value])}
+                          className="sr-only"
                         />
-                        {option.label}
+                        <Badge
+                          role="radio"
+                          aria-checked={field.value === option.value}
+                          variant={
+                            field.value === option.value
+                              ? STATUS_BADGE_VARIANT[option.value]
+                              : "ghost"
+                          }
+                          className={cn(
+                            "text-sm",
+                            field.value === option.value
+                              ? "font-semibold"
+                              : "text-muted-foreground",
+                          )}
+                          onClick={() => field.onChange(option.value)}
+                        >
+                          {option.label}
+                        </Badge>
                       </label>
                     </div>
                   ))}
