@@ -214,6 +214,12 @@ export default function AvailabilityPage() {
         filters={filters}
         filterOptions={filterOptions}
         onFiltersChange={handleFiltersChange}
+        onSearchChange={(term) => {
+          const updated = { ...filters };
+          if (term) updated.productName = term;
+          else delete updated.productName;
+          handleFiltersChange(updated);
+        }}
       />
 
       <ViewProducts data={availability} columns={columnsWithActions} />

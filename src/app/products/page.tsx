@@ -67,7 +67,7 @@ const STATUS_BADGE_CONFIG: Record<
     variant: "secondary",
   },
   DRAFT: {
-    className: "bg-status-draft-subtle text-status-draft",
+    className: "border-none bg-status-draft-subtle text-status-draft",
   },
   ARCHIVED: {
     variant: "outline",
@@ -140,11 +140,15 @@ export default function ProductsPage() {
     setFilters(newFilters);
 
     try {
-      const hasFilters = Object.keys(newFilters).length > 0;
+      const { search, ...apiFilters } = newFilters;
+      const hasApiFilters = Object.keys(apiFilters).length > 0;
+      const data = hasApiFilters ? await getFilteredProducts(apiFilters) : await getProducts();
 
-      const data = hasFilters ? await getFilteredProducts(newFilters) : await getProducts();
+      const filtered = search
+        ? data.filter((p: Product) => p.name.toLowerCase().includes(search.toLowerCase()))
+        : data;
 
-      setProducts(data);
+      setProducts(filtered);
     } catch (error) {
       console.error(error);
     }
@@ -210,6 +214,12 @@ export default function ProductsPage() {
         filters={filters}
         filterOptions={filterOptions}
         onFiltersChange={handleFiltersChange}
+        onSearchChange={(term) => {
+          const updated = { ...filters };
+          if (term) updated.search = term;
+          else delete updated.search;
+          handleFiltersChange(updated);
+        }}
       />
 
       <ViewProducts

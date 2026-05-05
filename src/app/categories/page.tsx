@@ -62,7 +62,7 @@ export default function CategoriesPage() {
     {
       key: "name",
       header: "Name",
-      filterable: true,
+      filterable: false,
     },
     {
       key: "productType",
