@@ -20,7 +20,11 @@ type DeleteCountryActionProps = Readonly<{
   onConfirm: () => Promise<void>;
 }>;
 
-export function DeleteCountryAction({ countryName, depotCount, onConfirm }: DeleteCountryActionProps) {
+export function DeleteCountryAction({
+  countryName,
+  depotCount,
+  onConfirm,
+}: DeleteCountryActionProps) {
   const [isDeleting, setIsDeleting] = useState(false);
 
   async function handleConfirm() {

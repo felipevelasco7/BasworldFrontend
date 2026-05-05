@@ -1,8 +1,4 @@
-import type {
-  Depot,
-  CreateDepotInput,
-  UpdateDepotInput,
-} from "@/lib/types/depot";
+import type { Depot, CreateDepotInput, UpdateDepotInput } from "@/lib/types/depot";
 
 function normalizeDepotStatus(status: unknown): Depot["status"] {
   return String(status).toUpperCase() === "INACTIVE" ? "INACTIVE" : "ACTIVE";
@@ -65,7 +61,9 @@ export async function createDepot(input: CreateDepotInput): Promise<Depot> {
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));
-    throw new Error((error as { message?: string }).message ?? "We couldn't create the depot right now.");
+    throw new Error(
+      (error as { message?: string }).message ?? "We couldn't create the depot right now.",
+    );
   }
 
   return res.json() as Promise<Depot>;
@@ -86,7 +84,9 @@ export async function updateDepot(id: string, input: UpdateDepotInput): Promise<
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));
-    throw new Error((error as { message?: string }).message ?? "We couldn't save your changes right now.");
+    throw new Error(
+      (error as { message?: string }).message ?? "We couldn't save your changes right now.",
+    );
   }
 
   return res.json() as Promise<Depot>;
@@ -107,6 +107,8 @@ export async function deleteDepot(id: string): Promise<void> {
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));
-    throw new Error((error as { message?: string }).message ?? "We couldn't delete the depot right now.");
+    throw new Error(
+      (error as { message?: string }).message ?? "We couldn't delete the depot right now.",
+    );
   }
 }

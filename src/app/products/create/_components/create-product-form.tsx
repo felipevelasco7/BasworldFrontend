@@ -131,7 +131,10 @@ export function CreateProductForm() {
       <CardContent className="flex flex-col px-0 py-0">
         {/* Product name */}
         <div className="flex flex-col gap-2 px-6 py-3">
-          <label htmlFor="product-name" className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
+          <label
+            htmlFor="product-name"
+            className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground"
+          >
             Product name <span className="text-destructive">*</span>
           </label>
           <Input
@@ -146,7 +149,10 @@ export function CreateProductForm() {
 
         {/* Description */}
         <div className="flex flex-col gap-2 px-6 py-3">
-          <label htmlFor="product-description" className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
+          <label
+            htmlFor="product-description"
+            className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground"
+          >
             Description
           </label>
           <Textarea
@@ -165,7 +171,10 @@ export function CreateProductForm() {
           <div className="flex flex-col gap-2 sm:flex-row">
             {/* Type */}
             <div className="flex flex-1 flex-col gap-2.5">
-              <label htmlFor="product-type" className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
+              <label
+                htmlFor="product-type"
+                className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground"
+              >
                 Type <span className="text-destructive">*</span>
               </label>
               <Controller
@@ -204,7 +213,10 @@ export function CreateProductForm() {
 
             {/* Category */}
             <div className="flex flex-1 flex-col gap-2.5">
-              <label htmlFor="product-category" className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
+              <label
+                htmlFor="product-category"
+                className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground"
+              >
                 Category
               </label>
               <Controller
@@ -228,7 +240,10 @@ export function CreateProductForm() {
 
             {/* Subcategory */}
             <div className="flex flex-1 flex-col gap-2.5">
-              <label htmlFor="product-subcategory" className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
+              <label
+                htmlFor="product-subcategory"
+                className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground"
+              >
                 Subcategory
               </label>
               <Combobox>
@@ -248,7 +263,10 @@ export function CreateProductForm() {
 
         {/* Status — selectable choice pills */}
         <div className="flex flex-col gap-2 px-6 py-3">
-          <label htmlFor="product-status" className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
+          <label
+            htmlFor="product-status"
+            className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground"
+          >
             Status <span className="text-destructive">*</span>
           </label>
           <Controller

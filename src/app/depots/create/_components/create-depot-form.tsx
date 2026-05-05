@@ -82,7 +82,7 @@ export function CreateDepotForm() {
   const countryNames = useMemo(() => countries.map((country) => country.name), [countries]);
   const [isLoadingCountries, setIsLoadingCountries] = useState(true);
   const [countriesError, setCountriesError] = useState<string | null>(null);
-  
+
   const [newCountryName, setNewCountryName] = useState("");
   const [newCountryCode, setNewCountryCode] = useState("");
   const [newCountryCurrency, setNewCountryCurrency] = useState("");
@@ -317,7 +317,8 @@ export function CreateDepotForm() {
                           className="mt-1 w-full rounded border px-2 py-1 uppercase"
                         />
                         <p className="mt-1 text-[11px] text-muted-foreground">
-                          Required by the backend. Auto-generated from the name, but you can edit it.
+                          Required by the backend. Auto-generated from the name, but you can edit
+                          it.
                         </p>
                         <label
                           htmlFor="new-country-currency"
@@ -367,7 +368,9 @@ export function CreateDepotForm() {
                               } catch (err) {
                                 toast.error("We couldn't add this country.", {
                                   description:
-                                    err instanceof Error ? err.message : "Please try again in a moment.",
+                                    err instanceof Error
+                                      ? err.message
+                                      : "Please try again in a moment.",
                                 });
                               } finally {
                                 setIsCreatingCountry(false);

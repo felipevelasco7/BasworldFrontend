@@ -114,7 +114,11 @@ export function EditDepotForm({ depot, country, onSaved, onCancel }: EditDepotFo
         <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
           <p className="text-sm font-semibold text-muted-foreground">Description</p>
           <div className="sm:col-span-2">
-            <Textarea className="min-h-15 text-[13.5px]" autoComplete="off" {...register("description")} />
+            <Textarea
+              className="min-h-15 text-[13.5px]"
+              autoComplete="off"
+              {...register("description")}
+            />
           </div>
         </div>
 

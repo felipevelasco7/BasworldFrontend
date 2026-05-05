@@ -110,7 +110,9 @@ export function DepotDetailsCard({
 
         <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
           <p className="text-sm font-semibold text-muted-foreground">Location</p>
-          <p className="col-span-2 text-sm text-foreground">{currentDepot.location || "No location"}</p>
+          <p className="col-span-2 text-sm text-foreground">
+            {currentDepot.location || "No location"}
+          </p>
         </div>
 
         <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">

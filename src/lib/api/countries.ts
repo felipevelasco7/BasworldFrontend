@@ -33,7 +33,9 @@ export async function getCountries(): Promise<Country[]> {
 
     return response.json();
   } catch (error) {
-    throw new Error(getCountryApiErrorMessage(error, "We couldn't load the country list right now."));
+    throw new Error(
+      getCountryApiErrorMessage(error, "We couldn't load the country list right now."),
+    );
   }
 }
 

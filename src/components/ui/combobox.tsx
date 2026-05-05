@@ -19,7 +19,11 @@ function ComboboxValue({ ...props }: Readonly<ComboboxPrimitive.Value.Props>) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
 }
 
-function ComboboxTrigger({ className, children, ...props }: Readonly<ComboboxPrimitive.Trigger.Props>) {
+function ComboboxTrigger({
+  className,
+  children,
+  ...props
+}: Readonly<ComboboxPrimitive.Trigger.Props>) {
   return (
     <ComboboxPrimitive.Trigger
       data-slot="combobox-trigger"
@@ -88,10 +92,12 @@ function ComboboxContent({
   anchor,
   ...props
 }: Readonly<ComboboxPrimitive.Popup.Props> &
-  Readonly<Pick<
-    ComboboxPrimitive.Positioner.Props,
-    "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
-  >>) {
+  Readonly<
+    Pick<
+      ComboboxPrimitive.Positioner.Props,
+      "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
+    >
+  >) {
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner
@@ -197,7 +203,9 @@ function ComboboxSeparator({ className, ...props }: Readonly<ComboboxPrimitive.S
 function ComboboxChips({
   className,
   ...props
-}: Readonly<React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> & ComboboxPrimitive.Chips.Props>) {
+}: Readonly<
+  React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> & ComboboxPrimitive.Chips.Props
+>) {
   return (
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
