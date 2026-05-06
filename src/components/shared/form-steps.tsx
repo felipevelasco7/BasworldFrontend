@@ -6,30 +6,25 @@ const SETUP_STEPS = [
   {
     step: 1,
     title: "Product details",
-    desc: "You are here — define name, type and category.",
-    active: true,
+    desc: "Define name, type and category.",
   },
   {
     step: 2,
     title: "Availability",
     desc: "Assign to depots, set stock and offering mode.",
-    active: false,
   },
   {
     step: 3,
-    title: "Pricing",
-    desc: "Set price and cost per depot or country.",
-    active: false,
-  },
-  {
-    step: 4,
     title: "Eligibility Rules",
     desc: "Define conditions for when the product applies.",
-    active: false,
   },
 ];
 
-export function CreateProductSteps() {
+type FormStepsProps = {
+  currentStep: number;
+};
+
+export function FormSteps({ currentStep }: FormStepsProps) {
   return (
     <div className="flex w-full flex-col gap-2 lg:w-95 lg:shrink-0">
       <Card className="py-0 shadow-(--shadow-sm)">
@@ -47,7 +42,7 @@ export function CreateProductSteps() {
                 <div
                   className={cn(
                     "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold",
-                    item.active
+                    item.step === currentStep
                       ? "bg-primary text-primary-foreground"
                       : "border border-border bg-background text-muted-foreground",
                   )}
