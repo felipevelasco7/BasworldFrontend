@@ -249,7 +249,7 @@ export default function ProductsPage() {
         render: (item: Product) => (
           <div className="flex gap-2 ml-auto" onClick={(e) => e.stopPropagation()}>
             <button
-              type="button"
+              type="button" 
               onClick={(e) => {
                 e.stopPropagation();
                 handleEditClick(item);
