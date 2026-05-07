@@ -12,7 +12,7 @@ stages:
   - deploy
 
 before_script:
-  - which pnpm
+  - which pnpm || npm install -g pnpm
   - pnpm --version
 
 frontend-test:
