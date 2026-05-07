@@ -27,9 +27,11 @@ frontend-build:
 push:
   stage: push
   script:
-    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+    - echo "CI_REGISTRY=$CI_REGISTRY"
+    - echo "CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE"
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
     - docker buildx create --use --name basworld-builder || docker buildx use basworld-builder
-    - docker buildx build --platform linux/amd64,linux/arm64 --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 -t "$FRONTEND_IMAGE:latest" -t "$FRONTEND_IMAGE:p$CI_PIPELINE_IID" --push .
+    - docker buildx build --platform linux/amd64,linux/arm64 --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 -t "$CI_REGISTRY_IMAGE/frontend:latest" -t "$CI_REGISTRY_IMAGE/frontend:p$CI_PIPELINE_IID" --push .
     - echo "✅ Frontend image pushed"
   only:
     - main
