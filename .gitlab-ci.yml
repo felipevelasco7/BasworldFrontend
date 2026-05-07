@@ -12,9 +12,11 @@ stages:
   - deploy
 
 before_script:
-  - which pnpm || npm install -g pnpm
-  - pnpm --version
-
+  - echo $PATH
+  - ls /usr/local/bin/
+  - ls /usr/bin/ | grep -E "node|npm|pnpm"
+  - find /usr -name "node" -o -name "npm" -o -name "pnpm" 2>/dev/null
+  
 frontend-test:
   stage: test
   script:
