@@ -5,6 +5,7 @@ variables:
   GIT_DEPTH: "0"
   VM_HOST: ubuntu@145.220.72.102
   VM_DEPLOY_DIR: /home/ubuntu/basworld
+  DOCKERHUB_IMAGE: felipevelasco753/basworld-frontend-main
 
 stages:
   - test
@@ -33,25 +34,29 @@ deploy:
     - ssh-keyscan -H 145.220.72.102 >> ~/.ssh/known_hosts 2>/dev/null
     - |
       ssh $VM_HOST << EOF
-      # Clone repo if it doesn't exist
+      # Setup directories
       if [ ! -d "$VM_DEPLOY_DIR" ]; then
-        sudo mkdir -p "$VM_DEPLOY_DIR"
-        sudo git clone https://projects.fhict.nl/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend.git "$VM_DEPLOY_DIR"
-        sudo chown -R ubuntu:ubuntu "$VM_DEPLOY_DIR"
+        mkdir -p "$VM_DEPLOY_DIR"
       fi
-
+      
       cd "$VM_DEPLOY_DIR"
-      git pull origin main
-
+      
+      # Clone repo if empty
+      if [ ! -f Dockerfile ]; then
+        git clone https://projects.fhict.nl/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend.git .
+      else
+        git pull origin main
+      fi
+      
       # Build image
       docker build \
         --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 \
-        -t felipevelasco753/basworld-frontend-main:latest .
-
-      # Login and push to Docker Hub
+        -t $DOCKERHUB_IMAGE:latest .
+      
+      # Push to Docker Hub
       echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
-      docker push felipevelasco753/basworld-frontend-main:latest
-
+      docker push $DOCKERHUB_IMAGE:latest
+      
       # Deploy
       cd /home/ubuntu
       docker compose -f docker-compose.main.yaml down
