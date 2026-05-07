@@ -11,18 +11,8 @@ stages:
   - push
   - deploy
 
-.default_setup: &default_setup
-  before_script:
-    - export PATH="/usr/local/bin:/usr/bin:/bin:/snap/bin"
-    - node -v || echo "node missing"
-    - npm -v || echo "npm missing"
-    - corepack enable
-    - corepack prepare pnpm@10 --activate
-    - pnpm -v
-
 frontend-test:
   stage: test
-  <<: *default_setup
   script:
     - pnpm install --frozen-lockfile
     - pnpm run format:check
@@ -30,7 +20,6 @@ frontend-test:
 
 frontend-build:
   stage: build
-  <<: *default_setup
   script:
     - pnpm install --frozen-lockfile
     - pnpm run build
@@ -38,14 +27,9 @@ frontend-build:
 push:
   stage: push
   script:
-    - docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
     - docker buildx create --use --name basworld-builder || docker buildx use basworld-builder
-    - docker buildx build \
-        --platform linux/amd64,linux/arm64 \
-        --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 \
-        -t "$CI_REGISTRY_IMAGE/frontend:latest" \
-        -t "$CI_REGISTRY_IMAGE/frontend:p$CI_PIPELINE_IID" \
-        --push .
+    - docker buildx build --platform linux/amd64,linux/arm64 --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 -t "$FRONTEND_IMAGE:latest" -t "$FRONTEND_IMAGE:p$CI_PIPELINE_IID" --push .
     - echo "✅ Frontend image pushed"
   only:
     - main
