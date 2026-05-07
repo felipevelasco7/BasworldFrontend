@@ -5,6 +5,7 @@ variables:
   GIT_DEPTH: "0"
   VM_HOST: ubuntu@145.220.72.102
   VM_DEPLOY_DIR: /home/ubuntu/basworld
+  DOCKERHUB_IMAGE: felipevelasco753/basworld-frontend-main
 
 stages:
   - test
@@ -33,8 +34,14 @@ deploy:
     - ssh-keyscan -H 145.220.72.102 >> ~/.ssh/known_hosts 2>/dev/null
     - |
       ssh $VM_HOST << EOF
+      # Clone repo if it doesn't exist
+      if [ ! -d "$VM_DEPLOY_DIR" ] || [ ! -f "$VM_DEPLOY_DIR/Dockerfile" ]; then
+        rm -rf "$VM_DEPLOY_DIR"
+        git clone https://projects.fhict.nl/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend.git $VM_DEPLOY_DIR
+      fi
+
       cd $VM_DEPLOY_DIR
-      git pull origin main
+      git pull origin docker
 
       # Build image
       docker build \
@@ -47,8 +54,8 @@ deploy:
 
       # Deploy
       cd /home/ubuntu
-      docker-compose -f docker-compose.main.yaml down
-      docker-compose -f docker-compose.main.yaml up -d
+      docker-compose -f docker-compose.main.yml down
+      docker-compose -f docker-compose.main.yml up -d
       EOF
   only:
     - docker
