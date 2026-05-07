@@ -5,22 +5,22 @@ variables:
   FRONTEND_IMAGE: felipevelasco753/basworld-frontend-3
   GIT_DEPTH: "0"
 
-before_script:
-  - export PNPM_HOME="/usr/bin"
-  - export PATH="$PNPM_HOME:$PATH"
-
 stages:
   - test
   - build
   - push
   - deploy
 
+before_script:
+  - which pnpm
+  - pnpm --version
+
 frontend-test:
   stage: test
   script:
-    - /usr/bin/pnpm install --frozen-lockfile
-    - /usr/bin/pnpm run format:check
-    - /usr/bin/pnpm run lint
+    - pnpm install --frozen-lockfile
+    - pnpm run format:check
+    - pnpm run lint
 
 frontend-build:
   stage: build
