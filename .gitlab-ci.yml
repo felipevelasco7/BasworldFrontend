@@ -6,9 +6,8 @@ variables:
   GIT_DEPTH: "0"
 
 before_script:
-  - export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-  - corepack enable
-  - corepack prepare pnpm@latest --activate
+  - export PNPM_HOME="/usr/bin"
+  - export PATH="$PNPM_HOME:$PATH"
 
 stages:
   - test
@@ -19,9 +18,9 @@ stages:
 frontend-test:
   stage: test
   script:
-    - pnpm install --frozen-lockfile
-    - pnpm run format:check
-    - pnpm run lint
+    - /usr/bin/pnpm install --frozen-lockfile
+    - /usr/bin/pnpm run format:check
+    - /usr/bin/pnpm run lint
 
 frontend-build:
   stage: build
