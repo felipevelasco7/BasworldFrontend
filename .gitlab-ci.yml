@@ -5,6 +5,11 @@ variables:
   FRONTEND_IMAGE: felipevelasco753/basworld-frontend-3
   GIT_DEPTH: "0"
 
+before_script:
+  - export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+  - corepack enable
+  - corepack prepare pnpm@latest --activate
+
 stages:
   - test
   - build
@@ -13,11 +18,6 @@ stages:
 
 frontend-test:
   stage: test
-  script:
-    - echo $PATH
-    - which pnpm || true
-    - ls -la /usr/bin/pnpm || true
-    - pnpm -v
   script:
     - pnpm install --frozen-lockfile
     - pnpm run format:check
@@ -32,8 +32,6 @@ frontend-build:
 push:
   stage: push
   script:
-    - echo "CI_REGISTRY=$CI_REGISTRY"
-    - echo "CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE"
     - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
     - docker buildx create --use --name basworld-builder || docker buildx use basworld-builder
     - docker buildx build --platform linux/amd64,linux/arm64 --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 -t "$CI_REGISTRY_IMAGE/frontend:latest" -t "$CI_REGISTRY_IMAGE/frontend:p$CI_PIPELINE_IID" --push .
