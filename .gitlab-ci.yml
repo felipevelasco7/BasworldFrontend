@@ -45,4 +45,4 @@ deploy:
       docker compose -f docker-compose.main.yaml up -d
       EOF
   only:
-    - main
+    - docker
