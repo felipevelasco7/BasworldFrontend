@@ -35,10 +35,12 @@ deploy:
     - ssh-keyscan -H 145.220.72.102 >> ~/.ssh/known_hosts 2>/dev/null
     - |
       ssh $VM_HOST << EOF
+      ssh-keyscan -H projects.fhict.nl >> ~/.ssh/known_hosts 2>/dev/null
+
       # Clone repo if it doesn't exist
       if [ ! -f "$VM_DEPLOY_DIR/Dockerfile" ]; then
         mkdir -p "$VM_DEPLOY_DIR"
-        git@projects.fhict.nl:s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend.git $VM_DEPLOY_DIR
+        git clone git@projects.fhict.nl:s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend.git $VM_DEPLOY_DIR
       fi
 
       cd $VM_DEPLOY_DIR
