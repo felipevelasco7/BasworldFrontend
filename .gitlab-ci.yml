@@ -35,8 +35,9 @@ deploy:
     - ssh-keyscan -H 145.220.72.102 >> ~/.ssh/known_hosts 2>/dev/null
     - |
       ssh $VM_HOST << EOF
-      # Copy runner's code to deploy dir (runner is on this VM)
-      cp -r /home/gitlab-runner/builds/WssvJS3mL/0/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend $VM_DEPLOY_DIR || true
+      # Copy runner's code to deploy dir (use sudo for permissions)
+      sudo cp -r /home/gitlab-runner/builds/WssvJS3mL/0/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend/* $VM_DEPLOY_DIR/ || true
+      sudo chown -R ubuntu:ubuntu $VM_DEPLOY_DIR
 
       cd $VM_DEPLOY_DIR
 
