@@ -14,14 +14,14 @@ stages:
 frontend-test:
   stage: test
   script:
-    - pnpm install --frozen-lockfile
+    - pnpm install --frozen-lockfile --ignore-scripts
     - pnpm run format:check
     - pnpm run lint
 
 frontend-build:
   stage: build
   script:
-    - pnpm install --frozen-lockfile
+    - pnpm install --frozen-lockfile --ignore-scripts
     - pnpm run build
 
 push:
