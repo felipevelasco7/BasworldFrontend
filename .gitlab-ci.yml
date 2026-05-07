@@ -34,24 +34,35 @@ deploy:
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H 145.220.72.102 >> ~/.ssh/known_hosts 2>/dev/null
     - |
-      ssh $VM_HOST << EOF
-      # Copy runner's code to deploy dir (use sudo for permissions)
-      sudo cp -r /home/gitlab-runner/builds/WssvJS3mL/0/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend/* $VM_DEPLOY_DIR/ || true
-      sudo chown -R ubuntu:ubuntu $VM_DEPLOY_DIR
+      ssh $VM_HOST << 'DEPLOY_EOF'
+      # Find runner's basworld_frontend directory
+      RUNNER_DIR=$(sudo find /home/gitlab-runner/builds -name "basworld_frontend" -type d 2>/dev/null | head -1)
 
-      cd $VM_DEPLOY_DIR
+      if [ -z "$RUNNER_DIR" ]; then
+        echo "ERROR: Could not find basworld_frontend directory"
+        exit 1
+      fi
+
+      echo "Found runner directory: $RUNNER_DIR"
+
+      # Clean and copy with sudo
+      sudo rm -rf /home/ubuntu/basworld/*
+      sudo cp -r "$RUNNER_DIR"/* /home/ubuntu/basworld/
+      sudo chown -R ubuntu:ubuntu /home/ubuntu/basworld
+
+      cd /home/ubuntu/basworld
 
       # Build and push to private registry
       docker build \
         --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 \
-        -t $IMAGE .
+        -t 145.220.72.102:5000/basworld-frontend:latest .
 
-      docker push $IMAGE
+      docker push 145.220.72.102:5000/basworld-frontend:latest
 
       # Deploy
       cd /home/ubuntu
       docker-compose -f docker-compose.local.yml down
       docker-compose -f docker-compose.local.yml up -d
-      EOF
+      DEPLOY_EOF
   only:
     - docker
