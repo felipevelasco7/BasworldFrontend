@@ -1,16 +1,12 @@
 variables:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
-  DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: ""
   GIT_DEPTH: "0"
   VM_HOST: ubuntu@145.220.72.102
-  VM_DEPLOY_DIR: /home/ubuntu/basworld
   PRIVATE_REGISTRY: "145.220.72.102:5000"
   IMAGE: "145.220.72.102:5000/basworld-frontend:latest"
 
 stages:
   - test
-  - build
+  - build-and-push
   - deploy
 
 frontend-test:
@@ -20,11 +16,21 @@ frontend-test:
     - pnpm run format:check
     - pnpm run lint
 
-frontend-build:
-  stage: build
+build-and-push:
+  stage: build-and-push
   script:
-    - pnpm install --frozen-lockfile --ignore-scripts
-    - pnpm run build
+    # Configure insecure registry for the runner's docker
+    - |
+      echo '{"insecure-registries":["145.220.72.102:5000"]}' | sudo tee /etc/docker/daemon.json
+      sudo systemctl restart docker || true
+    # Build image directly on runner (source code is already here)
+    - docker build
+      --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080
+      -t $IMAGE .
+    - docker push $IMAGE
+    - echo "✅ Image pushed to private registry"
+  only:
+    - docker
 
 deploy:
   stage: deploy
@@ -35,34 +41,13 @@ deploy:
     - ssh-keyscan -H 145.220.72.102 >> ~/.ssh/known_hosts 2>/dev/null
     - |
       ssh $VM_HOST << 'DEPLOY_EOF'
-      # Find runner's basworld_frontend directory
-      RUNNER_DIR=$(sudo find /home/gitlab-runner/builds -name "basworld_frontend" -type d 2>/dev/null | head -1)
-
-      if [ -z "$RUNNER_DIR" ]; then
-        echo "ERROR: Could not find basworld_frontend directory"
-        exit 1
-      fi
-
-      echo "Found runner directory: $RUNNER_DIR"
-
-      # Clean and copy with sudo
-      sudo rm -rf /home/ubuntu/basworld/*
-      sudo cp -r "$RUNNER_DIR"/* /home/ubuntu/basworld/
-      sudo chown -R ubuntu:ubuntu /home/ubuntu/basworld
-
-      cd /home/ubuntu/basworld
-
-      # Build and push to private registry
-      docker build \
-        --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 \
-        -t 145.220.72.102:5000/basworld-frontend:latest .
-
-      docker push 145.220.72.102:5000/basworld-frontend:latest
-
-      # Deploy
       cd /home/ubuntu
-      docker-compose -f docker-compose.local.yml down
-      docker-compose -f docker-compose.local.yml up -d
+      docker-compose -f docker-compose.main.yml pull
+      docker-compose -f docker-compose.main.yml up -d --remove-orphans
+      docker image prune -f
+      echo "✅ Deployed"
       DEPLOY_EOF
   only:
     - docker
+  needs:
+    - build-and-push
