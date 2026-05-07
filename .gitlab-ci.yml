@@ -38,25 +38,25 @@ deploy:
       if [ ! -d "$VM_DEPLOY_DIR" ]; then
         mkdir -p "$VM_DEPLOY_DIR"
       fi
-      
+
       cd "$VM_DEPLOY_DIR"
-      
+
       # Clone repo if empty
       if [ ! -f Dockerfile ]; then
         git clone https://projects.fhict.nl/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend.git .
       else
         git pull origin main
       fi
-      
+
       # Build image
       docker build \
         --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 \
         -t $DOCKERHUB_IMAGE:latest .
-      
+
       # Push to Docker Hub
       echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
       docker push $DOCKERHUB_IMAGE:latest
-      
+
       # Deploy
       cd /home/ubuntu
       docker compose -f docker-compose.main.yaml down
