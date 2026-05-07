@@ -1,8 +1,7 @@
 variables:
   GIT_DEPTH: "0"
-  VM_HOST: ubuntu@145.220.72.102
   PRIVATE_REGISTRY: "145.220.72.102:5000"
-  IMAGE: "145.220.72.102:5000/basworld-frontend:latest"
+  FRONTEND_IMAGE: "145.220.72.102:5000/basworld-frontend:latest"
 
 stages:
   - test
@@ -15,39 +14,32 @@ frontend-test:
     - pnpm install --frozen-lockfile --ignore-scripts
     - pnpm run format:check
     - pnpm run lint
+  only:
+    - docker
+    - main
 
-build-and-push:
+frontend-build-and-push:
   stage: build-and-push
   script:
-    # Configure insecure registry for the runner's docker
-    - |
-      echo '{"insecure-registries":["145.220.72.102:5000"]}' | sudo tee /etc/docker/daemon.json
-      sudo systemctl restart docker || true
-    # Build image directly on runner (source code is already here)
     - docker build
       --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080
-      -t $IMAGE .
-    - docker push $IMAGE
+      -t $FRONTEND_IMAGE .
+    - docker push $FRONTEND_IMAGE
     - echo "✅ Image pushed to private registry"
   only:
     - docker
+    - main
 
 deploy:
   stage: deploy
   script:
-    - mkdir -p ~/.ssh
-    - printf "%s" "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H 145.220.72.102 >> ~/.ssh/known_hosts 2>/dev/null
-    - |
-      ssh $VM_HOST << 'DEPLOY_EOF'
-      cd /home/ubuntu
-      docker-compose -f docker-compose.main.yml pull
-      docker-compose -f docker-compose.main.yml up -d --remove-orphans
-      docker image prune -f
-      echo "✅ Deployed"
-      DEPLOY_EOF
+    - cd /home/ubuntu
+    - docker compose -f docker-compose.main.yml pull
+    - docker compose -f docker-compose.main.yml up -d --remove-orphans
+    - docker image prune -f
+    - echo "✅ Deployed"
   only:
     - docker
+    - main
   needs:
-    - build-and-push
+    - frontend-build-and-push
