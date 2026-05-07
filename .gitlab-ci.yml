@@ -38,7 +38,7 @@ deploy:
       # Clone repo if it doesn't exist
       if [ ! -f "$VM_DEPLOY_DIR/Dockerfile" ]; then
         mkdir -p "$VM_DEPLOY_DIR"
-        git clone https://projects.fhict.nl/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend.git $VM_DEPLOY_DIR
+        git clone https://oauth2:$GITLAB_TOKEN@projects.fhict.nl/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend.git $VM_DEPLOY_DIR
       fi
 
       cd $VM_DEPLOY_DIR
@@ -54,7 +54,7 @@ deploy:
 
       # Deploy
       cd /home/ubuntu
-      docker-compose -f docker-compose.main.yml down
+      docker-compose -f docker-compose.local.yml down
       docker-compose -f docker-compose.local.yml up -d
       EOF
   only:
