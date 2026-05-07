@@ -1,6 +1,15 @@
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+  FRONTEND_IMAGE: felipevelasco753/basworld-frontend-main
+  GIT_DEPTH: "0"
+
 stages:
   - test
   - build
+  - push
+  - deploy
 
 frontend-test:
   stage: test
@@ -14,3 +23,29 @@ frontend-build:
   script:
     - pnpm install --frozen-lockfile
     - pnpm run build
+
+push:
+  stage: push
+  script:
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+    - docker buildx create --use --name basworld-builder || docker buildx use basworld-builder
+    - docker buildx build --platform linux/amd64,linux/arm64 --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 -t "$FRONTEND_IMAGE:latest" -t "$FRONTEND_IMAGE:p$CI_PIPELINE_IID" --push .
+    - echo "✅ Frontend image pushed"
+  only:
+    - main
+    - docker
+
+deploy:
+  stage: deploy
+  script:
+    - echo "🚀 Deploying on VM..."
+    - cd /home/ubuntu
+    - docker compose -f docker-compose.main.yml --env-file .env pull
+    - docker compose -f docker-compose.main.yml --env-file .env up -d --remove-orphans
+    - docker image prune -f
+    - echo "✅ Deployment complete"
+  only:
+    - main
+  needs:
+    - push
+
