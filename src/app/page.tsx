@@ -1,7 +1,7 @@
 export default function Home() {
   return (
     <div className="">
-      <main className=""></main>
+      <main className=""> hello Cd</main>
     </div>
   );
 }
