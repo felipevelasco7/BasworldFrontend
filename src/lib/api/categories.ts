@@ -8,8 +8,6 @@ import type {
   ApiError,
 } from "@/lib/types";
 
-
-
 class ApiClientError extends Error {
   constructor(
     public status: number,

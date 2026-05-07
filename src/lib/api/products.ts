@@ -154,7 +154,7 @@ export async function getProductById(id: string): Promise<Product> {
 
 export async function getProductAvailability(): Promise<ProductAvailability[]> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const response = await fetch(`${apiUrl}/product-depots/filter`  , {
+  const response = await fetch(`${apiUrl}/product-depots/filter`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({}),

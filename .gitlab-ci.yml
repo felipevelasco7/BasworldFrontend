@@ -2,7 +2,7 @@ variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
-  FRONTEND_IMAGE: felipevelasco753/basworld-frontend-main
+  FRONTEND_IMAGE: felipevelasco753/basworld-frontend-3
   GIT_DEPTH: "0"
 
 stages:
@@ -48,4 +48,3 @@ deploy:
     - main
   needs:
     - push
-

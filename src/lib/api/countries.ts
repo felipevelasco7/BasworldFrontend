@@ -1,7 +1,5 @@
 import type { Country } from "@/lib/types/country";
 
-
-
 function getCountryApiErrorMessage(error: unknown, fallback: string) {
   if (error instanceof TypeError) {
     return "We couldn't reach the server. Please check your connection and try again.";
