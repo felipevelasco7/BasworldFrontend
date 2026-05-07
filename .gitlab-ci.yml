@@ -13,11 +13,11 @@ stages:
 
 frontend-test:
   stage: test
-  before_script:
-    - node -v
-    - npm -v
-    - corepack enable
-    - corepack prepare pnpm@10 --activate
+  script:
+    - echo $PATH
+    - which pnpm || true
+    - ls -la /usr/bin/pnpm || true
+    - pnpm -v
   script:
     - pnpm install --frozen-lockfile
     - pnpm run format:check
