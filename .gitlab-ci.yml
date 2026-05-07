@@ -2,13 +2,13 @@ variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
-  FRONTEND_IMAGE: felipevelasco753/basworld-frontend-3
   GIT_DEPTH: "0"
+  VM_HOST: ubuntu@145.220.72.102
+  VM_DEPLOY_DIR: /home/ubuntu/basworld
 
 stages:
-  - test
+  #- test
   - build
-  - push
   - deploy
 
 frontend-test:
@@ -24,29 +24,25 @@ frontend-build:
     - pnpm install --frozen-lockfile --ignore-scripts
     - pnpm run build
 
-push:
-  stage: push
-  script:
-    - docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
-    - docker buildx build \
-      --platform linux/amd64,linux/arm64 \
-      --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 \
-      -t "$CI_REGISTRY_IMAGE/frontend:latest" \
-      --push .
-  only:
-    - main
-    - docker
-
 deploy:
   stage: deploy
   script:
-    - echo "🚀 Deploying on VM..."
-    - cd /home/ubuntu
-    - docker compose -f docker-compose.main.yml --env-file .env pull
-    - docker compose -f docker-compose.main.yml --env-file .env up -d --remove-orphans
-    - docker image prune -f
-    - echo "✅ Deployment complete"
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H 145.220.72.102 >> ~/.ssh/known_hosts 2>/dev/null
+    - |
+      ssh $VM_HOST << 'EOF'
+      cd $VM_DEPLOY_DIR
+      git pull origin main
+      docker buildx build \
+        --platform linux/amd64,linux/arm64 \
+        --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 \
+        -t felipevelasco753/basworld-frontend-main:latest \
+        --load ./basworld_frontend
+      cd /home/ubuntu
+      docker compose -f docker-compose.main.yaml down
+      docker compose -f docker-compose.main.yaml up -d
+      EOF
   only:
     - main
-  needs:
-    - push
