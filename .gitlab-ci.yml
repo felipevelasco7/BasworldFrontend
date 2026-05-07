@@ -7,7 +7,7 @@ variables:
   VM_DEPLOY_DIR: /home/ubuntu/basworld
 
 stages:
-  #- test
+  - test
   - build
   - deploy
 
