@@ -5,7 +5,8 @@ variables:
   GIT_DEPTH: "0"
   VM_HOST: ubuntu@145.220.72.102
   VM_DEPLOY_DIR: /home/ubuntu/basworld
-  DOCKERHUB_IMAGE: felipevelasco753/basworld-frontend-main
+  PRIVATE_REGISTRY: "145.220.72.102:5000"
+  IMAGE: "145.220.72.102:5000/basworld-frontend:latest"
 
 stages:
   - test
@@ -35,27 +36,26 @@ deploy:
     - |
       ssh $VM_HOST << EOF
       # Clone repo if it doesn't exist
-      if [ ! -d "$VM_DEPLOY_DIR" ] || [ ! -f "$VM_DEPLOY_DIR/Dockerfile" ]; then
-        rm -rf "$VM_DEPLOY_DIR"
+      if [ ! -f "$VM_DEPLOY_DIR/Dockerfile" ]; then
+        mkdir -p "$VM_DEPLOY_DIR"
         git clone https://projects.fhict.nl/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend.git $VM_DEPLOY_DIR
       fi
 
       cd $VM_DEPLOY_DIR
-      git pull origin docker
+      git fetch origin docker
+      git reset --hard origin/docker
 
-      # Build image
+      # Build and push to private registry
       docker build \
         --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 \
-        -t $DOCKERHUB_IMAGE:latest .
+        -t $IMAGE .
 
-      # Login and push to Docker Hub
-      echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
-      docker push $DOCKERHUB_IMAGE:latest
+      docker push $IMAGE
 
       # Deploy
       cd /home/ubuntu
       docker-compose -f docker-compose.main.yml down
-      docker-compose -f docker-compose.main.yml up -d
+      docker-compose -f docker-compose.local.yml up -d
       EOF
   only:
     - docker
