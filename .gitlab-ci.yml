@@ -28,17 +28,19 @@ deploy:
   stage: deploy
   script:
     - mkdir -p ~/.ssh
-    - printf "%s" "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_rsa
+    - base64 -d "$SSH_PRIVATE_KEY_FILE" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H 145.220.72.102 >> ~/.ssh/known_hosts 2>/dev/null
     - |
-      ssh $VM_HOST << 'EOF'
+      ssh $VM_HOST << EOF
       # Clone repo if it doesn't exist
       if [ ! -d "$VM_DEPLOY_DIR" ]; then
-        git clone https://projects.fhict.nl/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend.git $VM_DEPLOY_DIR
+        sudo mkdir -p "$VM_DEPLOY_DIR"
+        sudo git clone https://projects.fhict.nl/s3-cb/spring-26/fsd1-basworld/group-project-2/basworld_frontend.git "$VM_DEPLOY_DIR"
+        sudo chown -R ubuntu:ubuntu "$VM_DEPLOY_DIR"
       fi
 
-      cd $VM_DEPLOY_DIR
+      cd "$VM_DEPLOY_DIR"
       git pull origin main
 
       # Build image
