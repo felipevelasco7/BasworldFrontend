@@ -12,11 +12,11 @@ stages:
   - deploy
 
 before_script:
-  - echo $PATH
-  - ls /usr/local/bin/
-  - ls /usr/bin/ | grep -E "node|npm|pnpm"
-  - find /usr -name "node" -o -name "npm" -o -name "pnpm" 2>/dev/null
-  
+  - export PATH="/usr/local/bin:/usr/bin:/bin:/snap/bin"
+  - /usr/local/bin/node --version || echo "node not found"
+  - ls -la /usr/local/bin/
+  - ls -la /usr/bin/npm || echo "npm not found at /usr/bin/npm"
+
 frontend-test:
   stage: test
   script:
