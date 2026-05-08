@@ -1,14 +1,60 @@
 import type { Depot, CreateDepotInput, UpdateDepotInput } from "@/lib/types/depot";
 
-function normalizeDepotStatus(status: unknown): Depot["status"] {
+function getDepotApiErrorMessage(error: unknown, fallback: string) {
+  if (error instanceof TypeError) {
+    return "We couldn't reach the server. Please check your connection and try again.";
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return fallback;
+}
+
+async function getResponseErrorMessage(response: Response, fallback: string) {
+  const text = await response.text();
+
+  if (!text) {
+    return fallback;
+  }
+
+  try {
+    const parsed = JSON.parse(text) as {
+      message?: string;
+      error?: string;
+      path?: string;
+    };
+
+    if (parsed.message) {
+      return parsed.message;
+    }
+
+    if (parsed.error) {
+      return parsed.error;
+    }
+  } catch {
+    return text;
+  }
+
+  return fallback;
+}
+
+function normalizeDepotStatus(status: unknown, active?: unknown): Depot["status"] {
+  if (typeof active === "boolean") {
+    return active ? "ACTIVE" : "INACTIVE";
+  }
+
   return String(status).toUpperCase() === "INACTIVE" ? "INACTIVE" : "ACTIVE";
 }
 
-function normalizeDepot(depot: Depot & { address?: string; location?: string }): Depot {
+function normalizeDepot(
+  depot: Depot & { address?: string; location?: string; active?: boolean },
+): Depot {
   return {
     ...depot,
     location: depot.location ?? depot.address,
-    status: normalizeDepotStatus(depot.status),
+    status: normalizeDepotStatus(depot.status, depot.active),
   };
 }
 
@@ -51,22 +97,25 @@ export async function getDepotById(id: string): Promise<Depot> {
  * Matches backend POST /depots/create
  */
 export async function createDepot(input: CreateDepotInput): Promise<Depot> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const res = await fetch(`${apiUrl}/depots/create`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-    credentials: "include",
-  });
+  try {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+    const res = await fetch(`${apiUrl}/depots/create`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+      credentials: "include",
+    });
 
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({}));
-    throw new Error(
-      (error as { message?: string }).message ?? "We couldn't create the depot right now.",
-    );
+    if (!res.ok) {
+      throw new Error(
+        await getResponseErrorMessage(res, "We couldn't create the depot right now."),
+      );
+    }
+
+    return res.json() as Promise<Depot>;
+  } catch (error) {
+    throw new Error(getDepotApiErrorMessage(error, "We couldn't create the depot right now."));
   }
-
-  return res.json() as Promise<Depot>;
 }
 
 /**
@@ -74,22 +123,33 @@ export async function createDepot(input: CreateDepotInput): Promise<Depot> {
  * Matches backend PUT /depots/{id}
  */
 export async function updateDepot(id: string, input: UpdateDepotInput): Promise<Depot> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const res = await fetch(`${apiUrl}/depots/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-    credentials: "include",
-  });
+  try {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+    const payload = {
+      name: input.name,
+      location: input.location,
+      address: input.address ?? input.location,
+      description: input.description,
+      active: input.status === "ACTIVE",
+      countryId: input.countryId,
+    };
+    const res = await fetch(`${apiUrl}/depots/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      credentials: "include",
+    });
 
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({}));
-    throw new Error(
-      (error as { message?: string }).message ?? "We couldn't save your changes right now.",
-    );
+    if (!res.ok) {
+      throw new Error(
+        await getResponseErrorMessage(res, "We couldn't save your changes right now."),
+      );
+    }
+
+    return res.json() as Promise<Depot>;
+  } catch (error) {
+    throw new Error(getDepotApiErrorMessage(error, "We couldn't save your changes right now."));
   }
-
-  return res.json() as Promise<Depot>;
 }
 
 /**
@@ -97,18 +157,21 @@ export async function updateDepot(id: string, input: UpdateDepotInput): Promise<
  * Matches backend DELETE /depots/{id}
  */
 export async function deleteDepot(id: string): Promise<void> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  try {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
-  const res = await fetch(`${apiUrl}/depots/${id}`, {
-    method: "DELETE",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-  });
+    const res = await fetch(`${apiUrl}/depots/${id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+    });
 
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({}));
-    throw new Error(
-      (error as { message?: string }).message ?? "We couldn't delete the depot right now.",
-    );
+    if (!res.ok) {
+      throw new Error(
+        await getResponseErrorMessage(res, "We couldn't delete the depot right now."),
+      );
+    }
+  } catch (error) {
+    throw new Error(getDepotApiErrorMessage(error, "We couldn't delete the depot right now."));
   }
 }

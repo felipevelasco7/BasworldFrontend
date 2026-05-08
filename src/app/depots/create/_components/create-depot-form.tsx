@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, Check, Plus } from "lucide-react";
+import { Loader2, Check } from "lucide-react";
 import { toast } from "sonner";
 import { createDepot } from "@/lib/api/depots";
-import { createCountry, getCountries } from "@/lib/api/countries";
+import { getCountries } from "@/lib/api/countries";
 import type { DepotStatus } from "@/lib/types/depot";
 import type { Country } from "@/lib/types/country";
 import { Button } from "@/components/ui/button";
@@ -24,15 +24,6 @@ import {
 } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import {
-  Sheet,
-  SheetTrigger,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
-} from "@/components/ui/sheet";
-import {
   AlertDialog,
   AlertDialogTrigger,
   AlertDialogContent,
@@ -43,6 +34,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
+import { CreateCountrySheet } from "@/components/shared/create-country-sheet";
 
 type FormValues = {
   name: string;
@@ -50,12 +42,6 @@ type FormValues = {
   description: string;
   location: string;
   status: DepotStatus;
-};
-
-type NewCountryErrors = {
-  name?: string;
-  code?: string;
-  currency?: string;
 };
 
 const STATUS_OPTIONS: { value: DepotStatus; label: string }[] = [
@@ -75,10 +61,6 @@ const STATUS_INDICATOR_CLASSES: Record<DepotStatus, string> = {
   INACTIVE: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
 };
 
-function buildCountryCode(name: string) {
-  return name.replaceAll(/[^a-zA-Z0-9]/g, "").toUpperCase();
-}
-
 export function CreateDepotForm() {
   const router = useRouter();
   const countryLabelId = "create-depot-country-label";
@@ -88,14 +70,6 @@ export function CreateDepotForm() {
   const countryNames = useMemo(() => countries.map((country) => country.name), [countries]);
   const [isLoadingCountries, setIsLoadingCountries] = useState(true);
   const [countriesError, setCountriesError] = useState<string | null>(null);
-  const [isCountrySheetOpen, setIsCountrySheetOpen] = useState(false);
-
-  const [newCountryName, setNewCountryName] = useState("");
-  const [newCountryCode, setNewCountryCode] = useState("");
-  const [newCountryCurrency, setNewCountryCurrency] = useState("");
-  const [isCountryCodeDirty, setIsCountryCodeDirty] = useState(false);
-  const [isCreatingCountry, setIsCreatingCountry] = useState(false);
-  const [newCountryErrors, setNewCountryErrors] = useState<NewCountryErrors>({});
 
   const {
     register,
@@ -137,33 +111,6 @@ export function CreateDepotForm() {
   function handleSelectCountry(country: Country) {
     setSelectedCountry(country);
     setValue("countryId", country.id, { shouldDirty: true, shouldValidate: true });
-  }
-
-  function resetNewCountryForm() {
-    setNewCountryName("");
-    setNewCountryCode("");
-    setNewCountryCurrency("");
-    setIsCountryCodeDirty(false);
-    setNewCountryErrors({});
-  }
-
-  function validateNewCountry() {
-    const errors: NewCountryErrors = {};
-
-    if (!newCountryName.trim()) {
-      errors.name = "Country name is required.";
-    }
-
-    if (!newCountryCode.trim()) {
-      errors.code = "Country code is required.";
-    }
-
-    if (!newCountryCurrency.trim()) {
-      errors.currency = "Currency is required.";
-    }
-
-    setNewCountryErrors(errors);
-    return Object.keys(errors).length === 0;
   }
 
   async function onSubmit(data: FormValues) {
@@ -295,151 +242,12 @@ export function CreateDepotForm() {
                     )}
                   />
 
-                  <Sheet open={isCountrySheetOpen} onOpenChange={setIsCountrySheetOpen}>
-                    <SheetTrigger asChild>
-                      <Button type="button" aria-label="Add a new country">
-                        <Plus className="h-4 w-4" />
-                        <span>Add country</span>
-                      </Button>
-                    </SheetTrigger>
-                    <SheetContent side="right">
-                      <SheetHeader>
-                        <SheetTitle>Add country</SheetTitle>
-                        <SheetDescription>
-                          Create a country so it can be selected for this depot.
-                        </SheetDescription>
-                      </SheetHeader>
-                      <div className="px-4 py-2">
-                        <label
-                          htmlFor="new-country-name"
-                          className="text-sm font-semibold text-muted-foreground"
-                        >
-                          Name
-                        </label>
-                        <Input
-                          id="new-country-name"
-                          autoComplete="country-name"
-                          aria-invalid={!!newCountryErrors.name}
-                          value={newCountryName}
-                          onChange={(e) => {
-                            const value = e.target.value;
-                            setNewCountryName(value);
-                            if (newCountryErrors.name) {
-                              setNewCountryErrors((prev) => ({ ...prev, name: undefined }));
-                            }
-                            if (!isCountryCodeDirty) {
-                              setNewCountryCode(buildCountryCode(value));
-                            }
-                          }}
-                          className="mt-1 w-full rounded border px-2 py-1"
-                        />
-                        {newCountryErrors.name && (
-                          <p className="mt-1 text-[11px] text-destructive">
-                            {newCountryErrors.name}
-                          </p>
-                        )}
-                        <label
-                          htmlFor="new-country-code"
-                          className="mt-3 text-sm font-semibold text-muted-foreground"
-                        >
-                          Code
-                        </label>
-                        <Input
-                          id="new-country-code"
-                          autoComplete="off"
-                          aria-invalid={!!newCountryErrors.code}
-                          value={newCountryCode}
-                          onChange={(e) => {
-                            setNewCountryCode(buildCountryCode(e.target.value));
-                            setIsCountryCodeDirty(true);
-                            if (newCountryErrors.code) {
-                              setNewCountryErrors((prev) => ({ ...prev, code: undefined }));
-                            }
-                          }}
-                          placeholder="AUTO-GENERATED"
-                          className="mt-1 w-full rounded border px-2 py-1 uppercase"
-                        />
-                        {newCountryErrors.code && (
-                          <p className="mt-1 text-[11px] text-destructive">
-                            {newCountryErrors.code}
-                          </p>
-                        )}
-                        <p className="mt-1 text-[11px] text-muted-foreground">
-                          Required by the backend. Auto-generated from the name, but you can edit
-                          it.
-                        </p>
-                        <label
-                          htmlFor="new-country-currency"
-                          className="mt-3 text-sm font-semibold text-muted-foreground"
-                        >
-                          Currency
-                        </label>
-                        <Input
-                          id="new-country-currency"
-                          autoComplete="off"
-                          aria-invalid={!!newCountryErrors.currency}
-                          value={newCountryCurrency}
-                          onChange={(e) => {
-                            setNewCountryCurrency(e.target.value);
-                            if (newCountryErrors.currency) {
-                              setNewCountryErrors((prev) => ({ ...prev, currency: undefined }));
-                            }
-                          }}
-                          className="mt-1 w-full rounded border px-2 py-1"
-                        />
-                        {newCountryErrors.currency && (
-                          <p className="mt-1 text-[11px] text-destructive">
-                            {newCountryErrors.currency}
-                          </p>
-                        )}
-                      </div>
-                      <SheetFooter>
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => {
-                              resetNewCountryForm();
-                              setIsCountrySheetOpen(false);
-                            }}
-                          >
-                            Cancel
-                          </Button>
-                          <Button
-                            type="button"
-                            onClick={async () => {
-                              if (!validateNewCountry()) {
-                                return;
-                              }
-                              try {
-                                setIsCreatingCountry(true);
-                                const created = await createCountry({
-                                  name: newCountryName.trim(),
-                                  code: newCountryCode.trim(),
-                                  currency: newCountryCurrency.trim(),
-                                });
-                                setCountries((prev) => [...prev, created]);
-                                handleSelectCountry(created);
-                                resetNewCountryForm();
-                                setIsCountrySheetOpen(false);
-                              } catch (err) {
-                                toast.error("We couldn't add this country.", {
-                                  description:
-                                    err instanceof Error
-                                      ? err.message
-                                      : "Please try again in a moment.",
-                                });
-                              } finally {
-                                setIsCreatingCountry(false);
-                              }
-                            }}
-                          >
-                            {isCreatingCountry ? "Creating..." : "Create country"}
-                          </Button>
-                        </div>
-                      </SheetFooter>
-                    </SheetContent>
-                  </Sheet>
+                  <CreateCountrySheet
+                    onCountryCreated={(country) => {
+                      setCountries((prev) => [...prev, country]);
+                      handleSelectCountry(country);
+                    }}
+                  />
                 </div>
 
                 {/* Currency display */}

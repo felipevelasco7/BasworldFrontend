@@ -33,6 +33,7 @@ export interface UpdateDepotInput {
   countryId: number;
   description?: string;
   location?: string;
+  address?: string;
   status: DepotStatus;
 }
 

@@ -1,0 +1,90 @@
+[
+  {
+    "id": 1,
+    "name": "Winter Tyre Set 22.5\"",
+    "description": "Heavy-duty winter tyres for trucks.",
+    "status": "ACTIVE",
+    "productType": "PHYSICAL",
+    "categoryId": 1,
+    "categoryName": "Tyres",
+    "subcategoryId": 1,
+    "subcategoryName": "Truck Tyres"
+  },
+  {
+    "id": 2,
+    "name": "Summer Tyre Set 22.5\"",
+    "description": "Standard summer tyres for trucks.",
+    "status": "ACTIVE",
+    "productType": "PHYSICAL",
+    "categoryId": 1,
+    "categoryName": "Tyres",
+    "subcategoryId": 1,
+    "subcategoryName": "Truck Tyres"
+  },
+  {
+    "id": 3,
+    "name": "Alloy Rim Set 22.5\"",
+    "description": "Lightweight alloy rims for trailers.",
+    "status": "ACTIVE",
+    "productType": "PHYSICAL",
+    "categoryId": 2,
+    "categoryName": "Rims",
+    "subcategoryId": 5,
+    "subcategoryName": "Alloy Rims"
+  },
+  {
+    "id": 4,
+    "name": "Annual Maintenance",
+    "description": "Full vehicle maintenance package.",
+    "status": "ACTIVE",
+    "productType": "SERVICE",
+    "categoryId": 4,
+    "categoryName": "Maintenance",
+    "subcategoryId": 8,
+    "subcategoryName": "Oil & Fluids"
+  },
+  {
+    "id": 5,
+    "name": "Brake Service",
+    "description": "Full brake inspection and replacement.",
+    "status": "ACTIVE",
+    "productType": "SERVICE",
+    "categoryId": 4,
+    "categoryName": "Maintenance",
+    "subcategoryId": 9,
+    "subcategoryName": "Brake Service"
+  },
+  {
+    "id": 6,
+    "name": "Road Inspection",
+    "description": "Roadworthiness inspection service.",
+    "status": "DRAFT",
+    "productType": "SERVICE",
+    "categoryId": 5,
+    "categoryName": "Inspection",
+    "subcategoryId": 10,
+    "subcategoryName": "Annual Check"
+  },
+  {
+    "id": 7,
+    "name": "Fleet Insurance Policy",
+    "description": "Comprehensive fleet insurance.",
+    "status": "ACTIVE",
+    "productType": "DOCUMENT",
+    "categoryId": 6,
+    "categoryName": "Insurance",
+    "subcategoryId": 13,
+    "subcategoryName": "Comprehensive"
+  },
+  {
+    "id": 8,
+    "name": "Third-Party Policy",
+    "description": "Basic third-party liability insurance.",
+    "status": "ACTIVE",
+    "productType": "DOCUMENT",
+    "categoryId": 6,
+    "categoryName": "Insurance",
+    "subcategoryId": 12,
+    "subcategoryName": "Third-Party"
+  }
+]
