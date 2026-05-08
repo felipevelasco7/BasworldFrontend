@@ -49,6 +49,9 @@ deploy:
     - chmod 600 ~/.ssh/deploy_key
 
     - wc -c ~/.ssh/deploy_key
+    - echo "$SSH_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/deploy_key
+    - chmod 600 ~/.ssh/deploy_key
+    - ssh-keygen -lf ~/.ssh/deploy_key
     - ssh-keygen -lf ~/.ssh/deploy_key
 
     - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
