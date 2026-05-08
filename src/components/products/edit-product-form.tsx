@@ -1,11 +1,25 @@
 "use client";
 
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
+import { Plus, X } from "lucide-react";
 
 import type { Product, ProductType, ProductStatus, FilterOptions } from "@/lib/types/product";
+import type {
+  Category,
+  CreateSubcategoryInput,
+  CreateCategoryInput,
+  Subcategory,
+} from "@/lib/types/category";
 import { PRODUCT_TYPE_REVERSE_MAP } from "@/lib/types/product";
+import { useCategories } from "@/hooks/useCategories";
+import { useSubcategories } from "@/hooks/useSubcategories";
+import { CategoryForm } from "@/components/categories/category-form";
+import { SubcategoryForm } from "@/components/categories/subcategory-form";
+
 import { updateProduct } from "@/lib/api/products";
+import { getCategories, getSubcategoriesByCategory } from "@/lib/api/categories";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -37,7 +51,8 @@ type FormValues = {
   name: string;
   description: string;
   productType: string | null;
-  category: string | null;
+  categoryId: string | null;
+  subcategoryId: string | null;
   status: FormStatus;
 };
 
@@ -80,22 +95,147 @@ export function EditProductForm({
   onSaved,
   onCancel,
 }: EditProductFormProps) {
+  const [categories, setCategories] = useState<Category[]>(
+    product.categoryId && product.categoryName
+      ? [
+          {
+            id: product.categoryId,
+            name: product.categoryName,
+            productType: product.productType,
+            isActive: true,
+          },
+        ]
+      : [],
+  );
+  const [subcategories, setSubcategories] = useState<Subcategory[]>(
+    product.subcategoryId && product.subcategoryName
+      ? [
+          {
+            id: product.subcategoryId,
+            name: product.subcategoryName,
+            categoryId: product.categoryId ?? 0,
+            isActive: true,
+          },
+        ]
+      : [],
+  );
+  const [loadingSubcategories, setLoadingSubcategories] = useState(false);
+
+  const [displayCategoryName, setDisplayCategoryName] = useState<string>(
+    product.categoryName || "",
+  );
+  const [displaySubcategoryName, setDisplaySubcategoryName] = useState<string>(
+    product.subcategoryName || "",
+  );
+
+  const [showCreateCategory, setShowCreateCategory] = useState(false);
+  const [showCreateSubcategory, setShowCreateSubcategory] = useState(false);
+
+  const prevProductTypeRef = useRef<string | null>(
+    PRODUCT_TYPE_REVERSE_MAP[product.productType] ?? null,
+  );
+
+  const { createCategory } = useCategories();
+  const { createSubcategory: createSubcategoryApi } = useSubcategories();
+
   const {
     register,
     handleSubmit,
     control,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     defaultValues: {
       name: product.name,
       description: product.description ?? "",
       productType: PRODUCT_TYPE_REVERSE_MAP[product.productType] ?? null,
-      category: product.category ?? null,
+      categoryId: String(product.categoryId) || null,
+      subcategoryId: String(product.subcategoryId) || null,
       status: (product.status.toLowerCase() as FormStatus) ?? "draft",
     },
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const selectedProductType = watch("productType");
+
+  const selectedCategoryId = watch("categoryId");
+
+  useEffect(() => {
+    if (!selectedProductType) {
+      setCategories([]);
+      setSubcategories([]);
+      prevProductTypeRef.current = null;
+      return;
+    }
+
+    const mappedType = PRODUCT_TYPE_MAP[selectedProductType];
+    const typeChanged = prevProductTypeRef.current !== selectedProductType;
+    prevProductTypeRef.current = selectedProductType;
+
+    getCategories()
+      .then((allCategories) => {
+        const filtered = allCategories.filter((cat) => cat.productType === mappedType);
+        setCategories(filtered);
+        if (typeChanged) {
+          setValue("categoryId", null);
+          setValue("subcategoryId", null);
+          setDisplayCategoryName("");
+          setDisplaySubcategoryName("");
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to fetch categories:", err);
+        toast.error("Failed to load categories");
+      });
+  }, [selectedProductType, setValue]);
+
+  useEffect(() => {
+    if (!selectedCategoryId) {
+      setSubcategories([]);
+      return;
+    }
+
+    setLoadingSubcategories(true);
+    getSubcategoriesByCategory(Number(selectedCategoryId))
+      .then((subs) => {
+        setSubcategories(subs);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch subcategories:", err);
+        toast.error("Failed to load subcategories");
+      })
+      .finally(() => {
+        setLoadingSubcategories(false);
+      });
+  }, [selectedCategoryId]);
+
+  const categoryOptions = useMemo(
+    () =>
+      categories.map((cat) => ({
+        label: cat.name,
+        value: String(cat.id),
+      })),
+    [categories],
+  );
+
+  const subcategoryOptions = useMemo(
+    () =>
+      subcategories.map((sub) => ({
+        label: sub.name,
+        value: String(sub.id),
+      })),
+    [subcategories],
+  );
+
+  const productTypeItems = filterOptions.productTypes.map((t) => PRODUCT_TYPE_REVERSE_MAP[t] ?? t);
+
   async function onSubmit(data: FormValues) {
+    if (!data.subcategoryId) {
+      toast.error("Please select a subcategory");
+      return;
+    }
+
     const mappedType = PRODUCT_TYPE_MAP[data.productType!];
     try {
       await updateProduct(String(product.id), {
@@ -103,7 +243,8 @@ export function EditProductForm({
         description: data.description,
         status: data.status.toUpperCase() as ProductStatus,
         productType: mappedType,
-        category: data.category ?? undefined,
+        categoryId: Number(data.categoryId),
+        subcategoryId: Number(data.subcategoryId),
       });
       toast.success("Product updated");
       onSaved();
@@ -114,7 +255,33 @@ export function EditProductForm({
     }
   }
 
-  const productTypeItems = filterOptions.productTypes.map((t) => PRODUCT_TYPE_REVERSE_MAP[t] ?? t);
+  const handleCreateCategory = async (data: CreateCategoryInput) => {
+    try {
+      await createCategory(data);
+      toast.success("Category created");
+      setShowCreateCategory(false);
+
+      const mappedType = PRODUCT_TYPE_MAP[selectedProductType!];
+      const allCategories = await getCategories();
+      const filtered = allCategories.filter((cat) => cat.productType === mappedType);
+      setCategories(filtered);
+    } catch {
+      toast.error("Failed to create category");
+    }
+  };
+
+  const handleCreateSubcategory = async (data: CreateSubcategoryInput) => {
+    try {
+      await createSubcategoryApi(data);
+      toast.success("Subcategory created");
+      setShowCreateSubcategory(false);
+
+      const subs = await getSubcategoriesByCategory(Number(selectedCategoryId));
+      setSubcategories(subs);
+    } catch {
+      toast.error("Failed to create category");
+    }
+  };
 
   return (
     <>
@@ -140,27 +307,7 @@ export function EditProductForm({
           </div>
         </div>
 
-        {/* Category */}
-        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
-          <p className="text-sm font-semibold text-muted-foreground">Category</p>
-          <div className="sm:col-span-2">
-            <Controller
-              name="category"
-              control={control}
-              render={({ field }) => (
-                <Combobox value={field.value} onValueChange={field.onChange}>
-                  <ComboboxInput placeholder="Select a category" className="h-9.5 w-full" />
-                  <ComboboxContent>
-                    <ComboboxList />
-                    <ComboboxEmpty>No options.</ComboboxEmpty>
-                  </ComboboxContent>
-                </Combobox>
-              )}
-            />
-          </div>
-        </div>
-
-        {/* Product type */}
+        {/* Product Type */}
         <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
           <p className="text-sm font-semibold text-muted-foreground">Product type</p>
           <div className="flex flex-col gap-1 sm:col-span-2">
@@ -194,6 +341,135 @@ export function EditProductForm({
             />
             {errors.productType && (
               <p className="text-[11.5px] text-destructive">{errors.productType.message}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Category */}
+        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
+          <p className="text-sm font-semibold text-muted-foreground">Category</p>
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <Controller
+                  name="categoryId"
+                  control={control}
+                  rules={{ required: "Please select a category." }}
+                  render={({ field }) => (
+                    <Combobox
+                      items={categoryOptions}
+                      value={field.value}
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        const selected = categoryOptions.find((opt) => opt.value === value);
+                        setDisplayCategoryName(selected?.label || "");
+                      }}
+                    >
+                      <ComboboxInput
+                        value={displayCategoryName}
+                        placeholder="Select a category"
+                        className="h-9.5 w-full"
+                        aria-invalid={!!errors.categoryId}
+                        disabled={!selectedProductType}
+                        readOnly
+                      />
+                      <ComboboxContent>
+                        <ComboboxList>
+                          {(item) => (
+                            <ComboboxItem key={item.value} value={item.value}>
+                              {item.label}
+                            </ComboboxItem>
+                          )}
+                        </ComboboxList>
+                        <ComboboxEmpty>
+                          {!selectedProductType
+                            ? "Select a type first"
+                            : "No categories for this type"}
+                        </ComboboxEmpty>
+                      </ComboboxContent>
+                    </Combobox>
+                  )}
+                />
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setShowCreateCategory(true)}
+                disabled={!selectedProductType}
+                className="h-9.5"
+              >
+                <Plus className="w-4 h-4" />
+              </Button>
+            </div>
+            {errors.categoryId && (
+              <p className="text-[11.5px] text-destructive">{errors.categoryId.message}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Subcategory */}
+        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
+          <p className="text-sm font-semibold text-muted-foreground">Subcategory</p>
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <Controller
+                  name="subcategoryId"
+                  control={control}
+                  rules={{ required: "Please select a subcategory." }}
+                  render={({ field }) => (
+                    <Combobox
+                      items={subcategoryOptions}
+                      value={field.value}
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        const selected = subcategoryOptions.find((opt) => opt.value === value);
+                        setDisplaySubcategoryName(selected?.label || "");
+                      }}
+                    >
+                      <ComboboxInput
+                        value={displaySubcategoryName}
+                        placeholder="Select a subcategory"
+                        className="h-9.5 w-full"
+                        aria-invalid={!!errors.subcategoryId}
+                        disabled={!selectedCategoryId || loadingSubcategories}
+                        readOnly
+                      />
+                      <ComboboxContent>
+                        <ComboboxList>
+                          {(item) => (
+                            <ComboboxItem key={item.value} value={item.value}>
+                              {item.label}
+                            </ComboboxItem>
+                          )}
+                        </ComboboxList>
+                        <ComboboxEmpty>
+                          {loadingSubcategories
+                            ? "Loading..."
+                            : !selectedCategoryId
+                              ? "Select a category first"
+                              : "No subcategories for this category"}
+                        </ComboboxEmpty>
+                      </ComboboxContent>
+                    </Combobox>
+                  )}
+                />
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setShowCreateSubcategory(true)}
+                disabled={!selectedCategoryId}
+                className="h-9.5"
+              >
+                <Plus className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {errors.subcategoryId && (
+              <p className="text-[11.5px] text-destructive">{errors.subcategoryId.message}</p>
             )}
           </div>
         </div>
@@ -270,6 +546,59 @@ export function EditProductForm({
           {isSubmitting ? "Saving…" : "Save changes"}
         </Button>
       </div>
+
+      {/* Modal - Create Category */}
+      {showCreateCategory && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-card rounded-lg p-6 w-96 shadow-lg border border-border">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-semibold">Create Category</h2>
+              <button
+                onClick={() => setShowCreateCategory(false)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <CategoryForm
+              onSubmit={handleCreateCategory}
+              isLoading={false}
+              initialData={
+                {
+                  productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
+                } as CreateCategoryInput
+              }
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Modal - Create Subcategory */}
+      {showCreateSubcategory && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-card rounded-lg p-6 w-96 shadow-lg border border-border">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-semibold">Create Subcategory</h2>
+              <button
+                onClick={() => setShowCreateSubcategory(false)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <SubcategoryForm
+              categories={categories}
+              defaultCategoryId={Number(selectedCategoryId) || undefined}
+              defaultName=""
+              defaultIsActive={true}
+              onSubmit={handleCreateSubcategory}
+              onCancel={() => setShowCreateSubcategory(false)}
+              isLoading={false}
+              isEditing={false}
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 }

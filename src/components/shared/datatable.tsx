@@ -11,7 +11,7 @@ import { Badge } from "../ui/badge";
 export type Column<T> = {
   header: string;
   key: keyof T;
-  render: (item: T) => React.ReactNode;
+  render?: (item: T) => React.ReactNode;
   filterable: boolean;
   displayType?: "badge";
   getBadgeClassName?: (item: T) => string;
@@ -26,18 +26,24 @@ type ViewProductsProps<T> = {
 };
 
 function renderCell<T>(column: Column<T>, item: T) {
-  const value = column.render(item);
+  const value = column.render?.(item);
+
   if (column.displayType === "badge") {
     const text =
       typeof value === "string"
-        ? value.charAt(0).toUpperCase() + value.slice(1).toLocaleLowerCase()
+        ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
         : value;
+
     return (
-      <Badge variant={column.getBadgeVariant?.(item)} className={column.getBadgeClassName?.(item)}>
+      <Badge
+        variant={column.getBadgeVariant?.(item) ?? "outline"}
+        className={column.getBadgeClassName?.(item) ?? ""}
+      >
         {text}
       </Badge>
     );
   }
+
   return value;
 }
 
@@ -48,12 +54,14 @@ export default function DataTable<T>({
   onRowClick,
 }: ViewProductsProps<T>) {
   return (
-    <div className="bg-white border rounded-md p- ">
+    <div className="border rounded-md bg-white">
       <Table>
         <TableHeader className="bg-background">
           <TableRow>
             {columns.map((column) => (
-              <TableHead key={column.header}>{column.header}</TableHead>
+              <TableHead key={column.header} className="px-2">
+                {column.header}
+              </TableHead>
             ))}
           </TableRow>
         </TableHeader>
@@ -66,7 +74,9 @@ export default function DataTable<T>({
               onClick={() => onRowClick?.(item)}
             >
               {columns.map((column) => (
-                <TableCell key={column.header}>{renderCell(column, item)}</TableCell>
+                <TableCell key={column.header} className="px-2">
+                  {renderCell(column, item)}
+                </TableCell>
               ))}
             </TableRow>
           ))}
