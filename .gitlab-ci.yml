@@ -38,14 +38,13 @@ deploy:
   stage: deploy
   script:
     - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
+    - chmod 600 "$SSH_PRIVATE_KEY"
     - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
     - |
-      ssh "$DEPLOY_USER@$DEPLOY_HOST" <<EOF
+      ssh -i "$SSH_PRIVATE_KEY" -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" <<EOF
         set -euo pipefail
-        docker-compose -f "$COMPOSE_PATH" pull
-        docker-compose -f "$COMPOSE_PATH" up -d --remove-orphans
+        docker compose -f "$COMPOSE_PATH" pull
+        docker compose -f "$COMPOSE_PATH" up -d --remove-orphans
         docker image prune -f
       EOF
     - echo "✅ Deployed"
