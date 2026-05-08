@@ -1,7 +1,11 @@
 variables:
   GIT_DEPTH: "0"
   PRIVATE_REGISTRY: "145.220.72.102:5000"
-  FRONTEND_IMAGE: "145.220.72.102:5000/basworld-frontend:latest"
+  IMAGE_TAG: "latest"
+  FRONTEND_IMAGE: "145.220.72.102:5000/basworld-frontend:${IMAGE_TAG}"
+  DEPLOY_HOST: "145.220.72.102"
+  DEPLOY_USER: "ubuntu"
+  COMPOSE_PATH: "/home/ubuntu/docker-compose.local.yml"
 
 stages:
   - test
@@ -25,7 +29,7 @@ frontend-build-and-push:
       --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080
       -t $FRONTEND_IMAGE .
     - docker push $FRONTEND_IMAGE
-    - echo "✅ Image pushed to private registry"
+    - echo "✅ Frontend image pushed to private registry"
   only:
     - docker
     - main
@@ -33,9 +37,17 @@ frontend-build-and-push:
 deploy:
   stage: deploy
   script:
-    - cd /home/ubuntu
-    - docker-compose -f docker-compose.local.yml pull
-    - docker-compose -f docker-compose.local.yml up -d --remove-orphans
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+    - |
+      ssh "$DEPLOY_USER@$DEPLOY_HOST" <<EOF
+        set -euo pipefail
+        docker-compose -f "$COMPOSE_PATH" pull
+        docker-compose -f "$COMPOSE_PATH" up -d --remove-orphans
+        docker image prune -f
+      EOF
     - echo "✅ Deployed"
   only:
     - docker
