@@ -29,7 +29,7 @@ export function AppHeader({ user, className }: AppHeaderProps) {
         </div>
         {/* Name + role */}
         <div className="flex flex-col">
-          <span className="text-[12.5px] font-medium leading-tight text-white">{user.name}</span>
+          <span className="text-[12.5px] font-medium leading-tight text-white"> Mr. {user.name}</span>
           <span className="text-[10.5px] leading-tight text-white/65">{user.role}</span>
         </div>
       </div>
