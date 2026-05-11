@@ -1,52 +1,16 @@
-variables:
-  GIT_DEPTH: "0"
-  PRIVATE_REGISTRY: "145.220.72.102:5000"
-  IMAGE_TAG: "latest"
-  FRONTEND_IMAGE: "145.220.72.102:5000/basworld-frontend:${IMAGE_TAG}"
-  DEPLOY_HOST: "145.220.72.102"
-  DEPLOY_USER: "ubuntu"
-  COMPOSE_PATH: "/home/ubuntu/docker-compose.local.yml"
-
 stages:
   - test
-  - build-and-push
-  - deploy
+  - build
 
 frontend-test:
   stage: test
   script:
-    - pnpm install --frozen-lockfile --ignore-scripts
+    - pnpm install --frozen-lockfile
     - pnpm run format:check
     - pnpm run lint
-  only:
-    - docker
-    - main
 
-frontend-build-and-push:
-  stage: build-and-push
+frontend-build:
+  stage: build
   script:
-    - docker build
-      --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080
-      -t $FRONTEND_IMAGE .
-    - docker push $FRONTEND_IMAGE
-    - echo "✅ Frontend image pushed to private registry"
-  only:
-    - docker
-    - main
-
-deploy:
-  stage: deploy
-  script:
-    - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/deploy_key
-    - chmod 600 ~/.ssh/deploy_key
-    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
-    - |
-      ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" <<EOF
-        set -euo pipefail
-        docker compose -f "$COMPOSE_PATH" pull
-        docker compose -f "$COMPOSE_PATH" down
-        docker compose -f "$COMPOSE_PATH" up -d --remove-orphans
-        docker image prune -f
-      EOF
-    - echo "✅ Deployed"
+    - pnpm install --frozen-lockfile
+    - pnpm run build

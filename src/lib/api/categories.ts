@@ -8,6 +8,9 @@ import type {
   ApiError,
 } from "@/lib/types";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
+
 class ApiClientError extends Error {
   constructor(
     public status: number,
@@ -37,8 +40,6 @@ async function handleResponse<T>(response: Response): Promise<T> {
 }
 
 export async function getCategories(productType?: string): Promise<Category[]> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const url = new URL(CATEGORIES_ENDPOINT);
   if (productType) {
     url.searchParams.append("productType", productType);
@@ -53,8 +54,6 @@ export async function getCategories(productType?: string): Promise<Category[]> {
 }
 
 export async function getCategoryById(id: number): Promise<Category> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const response = await fetch(`${CATEGORIES_ENDPOINT}/${id}`, {
     method: "GET",
     headers: { "Content-Type": "application/json" },
@@ -64,8 +63,6 @@ export async function getCategoryById(id: number): Promise<Category> {
 }
 
 export async function createCategory(input: CreateCategoryInput): Promise<Category> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const response = await fetch(CATEGORIES_ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -76,8 +73,6 @@ export async function createCategory(input: CreateCategoryInput): Promise<Catego
 }
 
 export async function updateCategory(id: number, input: UpdateCategoryInput): Promise<Category> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const response = await fetch(`${CATEGORIES_ENDPOINT}/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -88,8 +83,6 @@ export async function updateCategory(id: number, input: UpdateCategoryInput): Pr
 }
 
 export async function deleteCategory(id: number): Promise<void> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const response = await fetch(`${CATEGORIES_ENDPOINT}/${id}`, {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
@@ -101,8 +94,6 @@ export async function deleteCategory(id: number): Promise<void> {
 }
 
 export async function activateCategory(id: number): Promise<Category> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const response = await fetch(`${CATEGORIES_ENDPOINT}/${id}/activate`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -112,8 +103,6 @@ export async function activateCategory(id: number): Promise<Category> {
 }
 
 export async function deactivateCategory(id: number): Promise<Category> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const response = await fetch(`${CATEGORIES_ENDPOINT}/${id}/deactivate`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -123,8 +112,6 @@ export async function deactivateCategory(id: number): Promise<Category> {
 }
 
 export async function getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const response = await fetch(`${CATEGORIES_ENDPOINT}/${categoryId}/subcategories`, {
     method: "GET",
     headers: { "Content-Type": "application/json" },
@@ -137,8 +124,6 @@ export async function getSubcategoryById(
   categoryId: number,
   subcategoryId: number,
 ): Promise<Subcategory> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const response = await fetch(
     `${CATEGORIES_ENDPOINT}/${categoryId}/subcategories/${subcategoryId}`,
     {
@@ -154,8 +139,6 @@ export async function createSubcategory(
   categoryId: number,
   input: CreateSubcategoryInput,
 ): Promise<Subcategory> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const response = await fetch(`${CATEGORIES_ENDPOINT}/${categoryId}/subcategories`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -170,8 +153,6 @@ export async function updateSubcategory(
   subcategoryId: number,
   input: UpdateSubcategoryInput,
 ): Promise<Subcategory> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const response = await fetch(
     `${CATEGORIES_ENDPOINT}/${categoryId}/subcategories/${subcategoryId}`,
     {
@@ -185,8 +166,6 @@ export async function updateSubcategory(
 }
 
 export async function deleteSubcategory(categoryId: number, subcategoryId: number): Promise<void> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
   const response = await fetch(
     `${CATEGORIES_ENDPOINT}/${categoryId}/subcategories/${subcategoryId}`,
     {

@@ -17,8 +17,7 @@ function normalizeDepot(depot: Depot & { address?: string; location?: string }):
  * Matches backend GET /depots
  */
 export async function getAllDepots(): Promise<Depot[]> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const response = await fetch(`${apiUrl}/depots`, {
+  const response = await fetch("http://localhost:8080/depots", {
     credentials: "include",
   });
 
@@ -35,8 +34,7 @@ export async function getAllDepots(): Promise<Depot[]> {
  * Matches backend GET /depots/{id}
  */
 export async function getDepotById(id: string): Promise<Depot> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const response = await fetch(`${apiUrl}/depots/${id}`, {
+  const response = await fetch(`http://localhost:8080/depots/${id}`, {
     credentials: "include",
   });
 
