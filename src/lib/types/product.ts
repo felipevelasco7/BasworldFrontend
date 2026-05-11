@@ -34,6 +34,24 @@ export interface UpdateProductInput {
   subcategoryId: number;
 }
 
+export interface UpdateProductInput {
+  name: string;
+  description?: string;
+  status: ProductStatus;
+  productType: ProductType;
+  categoryId: number;
+  subcategoryId: number;
+}
+
+export interface UpdateProductInput {
+  name: string;
+  description?: string;
+  status: ProductStatus;
+  productType: ProductType;
+  categoryId: number;
+  subcategoryId: number;
+}
+
 export type FilterOptions = {
   productTypes: ProductType[];
   statuses: ProductStatus[];

@@ -14,8 +14,8 @@ import {
 } from "@/lib/types/product";
 
 export async function getProducts() {
-  const response = await fetch("http://localhost:8080/products");
-
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/products`);
   if (!response.ok) {
     throw new Error("Failed to fetch products");
   }
@@ -24,7 +24,8 @@ export async function getProducts() {
 }
 
 export async function getFilterOptions() {
-  const response = await fetch("http://localhost:8080/products/filteroptions");
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/products/filteroptions`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch filter options");
@@ -46,7 +47,8 @@ export async function getFilteredProducts(filters: Record<string, string>) {
     }
   });
 
-  const response = await fetch(`http://localhost:8080/products?${params.toString()}`, {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/products?${params.toString()}`, {
     credentials: "include",
   });
 
@@ -70,7 +72,8 @@ export async function getFilteredProductAvailability(
       : null,
   };
 
-  const response = await fetch("http://localhost:8080/product-depots/filter", {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/product-depots/filter`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(requestBody),
@@ -139,7 +142,8 @@ export async function deleteProduct(id: string): Promise<void> {
 }
 
 export async function getProductById(id: string): Promise<Product> {
-  const response = await fetch(`http://localhost:8080/products/${id}`);
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/products/${id}`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch product");
@@ -149,7 +153,8 @@ export async function getProductById(id: string): Promise<Product> {
 }
 
 export async function getProductAvailability(): Promise<ProductAvailability[]> {
-  const response = await fetch("http://localhost:8080/product-depots/filter", {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/product-depots/filter`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({}),
