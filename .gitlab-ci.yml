@@ -8,9 +8,9 @@ variables:
   COMPOSE_PATH: "/home/ubuntu/docker-compose.local.yml"
 
 stages:
-  - deploy
-  - build-and-push
   - test
+  - build-and-push
+  - deploy
 
 frontend-test:
   stage: test
