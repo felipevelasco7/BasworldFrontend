@@ -1,9 +1,5 @@
 import type { Country } from "@/lib/types/country";
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-const COUNTRIES_API_URLS = [`${apiUrl}/countries`, `${apiUrl}/country`];
-const CREATE_COUNTRY_URLS = [`${apiUrl}/countries/create`, `${apiUrl}/country/create`];
-
 function getCountryApiErrorMessage(error: unknown, fallback: string) {
   if (error instanceof TypeError) {
     return "We couldn't reach the server. Please check your connection and try again.";
@@ -67,6 +63,8 @@ async function fetchWithCountryFallback(urls: string[], init?: RequestInit) {
  * Matches backend GET /countries
  */
 export async function getCountries(): Promise<Country[]> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const COUNTRIES_API_URLS = [`${apiUrl}/countries`, `${apiUrl}/country`];
   try {
     const response = await fetchWithCountryFallback(COUNTRIES_API_URLS, {
       credentials: "include",
@@ -97,6 +95,8 @@ export async function createCountry(payload: {
   code: string;
   currency: string;
 }): Promise<Country> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const CREATE_COUNTRY_URLS = [`${apiUrl}/countries/create`, `${apiUrl}/country/create`];
   try {
     const response = await fetchWithCountryFallback(CREATE_COUNTRY_URLS, {
       method: "POST",
@@ -124,6 +124,8 @@ export async function createCountry(payload: {
  * Matches backend DELETE /countries/{id}
  */
 export async function deleteCountry(id: string): Promise<void> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const COUNTRIES_API_URLS = [`${apiUrl}/countries`, `${apiUrl}/country`];
   try {
     const response = await fetchWithCountryFallback(
       COUNTRIES_API_URLS.map((url) => `${url}/${id}`),
