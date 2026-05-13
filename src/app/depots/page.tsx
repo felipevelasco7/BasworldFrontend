@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { DeleteDepotAction } from "@/components/shared/delete-depot-action";
 import { DeleteCountryAction } from "@/components/shared/delete-country-action";
 import { DepotDetailsCard } from "@/components/depots/depot-details-card";
+import { EditCountrySheet } from "@/components/shared/edit-country-sheet";
 import type { Depot } from "@/lib/types/depot";
 import { getAllDepots, deleteDepot, getDepotById } from "@/lib/api/depots";
 import { DEPOT_STATUS_CONFIG } from "@/lib/types/depot";
@@ -199,6 +200,20 @@ export default function DepotsPage() {
                     <Badge variant="outline" className="text-xs">
                       {depotCount}
                     </Badge>
+                    <EditCountrySheet
+                      country={country}
+                      onCountryUpdated={(updatedCountry) => {
+                        setCountries((prev) =>
+                          prev.map((item) =>
+                            item.id === updatedCountry.id ? updatedCountry : item,
+                          ),
+                        );
+
+                        if (selectedCountry?.id === updatedCountry.id) {
+                          setSelectedCountry(updatedCountry);
+                        }
+                      }}
+                    />
                     <DeleteCountryAction
                       countryName={country.name}
                       depotCount={depotCount}
