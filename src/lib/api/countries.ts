@@ -120,6 +120,44 @@ export async function createCountry(payload: {
 }
 
 /**
+ * Update a country
+ * Matches backend PUT /countries/{id}
+ */
+export async function updateCountry(
+  id: string,
+  payload: {
+    name: string;
+    code: string;
+    currency: string;
+  },
+): Promise<Country> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const COUNTRIES_API_URLS = [`${apiUrl}/countries/${id}`, `${apiUrl}/country/${id}`];
+  try {
+    const response = await fetchWithCountryFallback(COUNTRIES_API_URLS, {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response?.ok) {
+      throw new Error(
+        response
+          ? await getResponseErrorMessage(response, "We couldn't update this country right now.")
+          : "We couldn't update this country right now.",
+      );
+    }
+
+    return response.json();
+  } catch (error) {
+    throw new Error(
+      getCountryApiErrorMessage(error, "We couldn't update this country right now."),
+    );
+  }
+}
+
+/**
  * Delete a country
  * Matches backend DELETE /countries/{id}
  */

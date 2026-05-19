@@ -1,0 +1,68 @@
+[
+  {
+    "id": 1,
+    "name": "Amsterdam Central",
+    "location": "Amsterdam",
+    "address": null,
+    "description": null,
+    "countryId": 1,
+    "createdAt": "2026-05-08T10:36:39.648271",
+    "updatedAt": "2026-05-08T10:36:39.648271",
+    "active": false
+  },
+  {
+    "id": 2,
+    "name": "Rotterdam Port",
+    "location": "Rotterdam",
+    "address": null,
+    "description": null,
+    "countryId": 1,
+    "createdAt": "2026-05-08T10:36:39.652271",
+    "updatedAt": "2026-05-08T10:36:39.652271",
+    "active": false
+  },
+  {
+    "id": 3,
+    "name": "Berlin West",
+    "location": "Berlin",
+    "address": null,
+    "description": null,
+    "countryId": 2,
+    "createdAt": "2026-05-08T10:36:39.654273",
+    "updatedAt": "2026-05-08T10:36:39.654273",
+    "active": false
+  },
+  {
+    "id": 4,
+    "name": "Munich South",
+    "location": "Munich",
+    "address": null,
+    "description": null,
+    "countryId": 2,
+    "createdAt": "2026-05-08T10:36:39.656275",
+    "updatedAt": "2026-05-08T10:36:39.656275",
+    "active": false
+  },
+  {
+    "id": 5,
+    "name": "Paris Nord",
+    "location": "Paris",
+    "address": null,
+    "description": null,
+    "countryId": 3,
+    "createdAt": "2026-05-08T10:36:39.65827",
+    "updatedAt": "2026-05-08T10:36:39.65827",
+    "active": false
+  },
+  {
+    "id": 6,
+    "name": "Brussels South",
+    "location": "Brussels",
+    "address": null,
+    "description": null,
+    "countryId": 4,
+    "createdAt": "2026-05-08T10:36:39.662281",
+    "updatedAt": "2026-05-08T10:36:39.662281",
+    "active": false
+  }
+]

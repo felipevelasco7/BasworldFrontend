@@ -7,12 +7,14 @@ import { toast } from "sonner";
 import { DeleteDepotAction } from "@/components/shared/delete-depot-action";
 import { DeleteCountryAction } from "@/components/shared/delete-country-action";
 import { DepotDetailsCard } from "@/components/depots/depot-details-card";
+import { EditCountrySheet } from "@/components/shared/edit-country-sheet";
 import type { Depot } from "@/lib/types/depot";
 import { getAllDepots, deleteDepot, getDepotById } from "@/lib/api/depots";
 import { DEPOT_STATUS_CONFIG } from "@/lib/types/depot";
 import { Badge } from "@/components/ui/badge";
 import type { Country } from "@/lib/types/country";
 import { deleteCountry, getCountries } from "@/lib/api/countries";
+import { CreateCountrySheet } from "@/components/shared/create-country-sheet";
 
 export default function DepotsPage() {
   const [countries, setCountries] = useState<Country[]>([]);
@@ -139,12 +141,21 @@ export default function DepotsPage() {
             Organize depots by country. Configure availability and pricing for each location.
           </p>
         </div>
-        <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold">
-          <Link href="/depots/create">
-            <Plus size={14} strokeWidth={2.5} />
-            Create Depot
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <CreateCountrySheet
+            triggerLabel="Add country"
+            triggerClassName="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
+            onCountryCreated={(country) => {
+              setCountries((prev) => [...prev, country]);
+            }}
+          />
+          <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold">
+            <Link href="/depots/create">
+              <Plus size={14} strokeWidth={2.5} />
+              Create Depot
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Country groups with collapsible depots */}
@@ -189,6 +200,20 @@ export default function DepotsPage() {
                     <Badge variant="outline" className="text-xs">
                       {depotCount}
                     </Badge>
+                    <EditCountrySheet
+                      country={country}
+                      onCountryUpdated={(updatedCountry) => {
+                        setCountries((prev) =>
+                          prev.map((item) =>
+                            item.id === updatedCountry.id ? updatedCountry : item,
+                          ),
+                        );
+
+                        if (selectedCountry?.id === updatedCountry.id) {
+                          setSelectedCountry(updatedCountry);
+                        }
+                      }}
+                    />
                     <DeleteCountryAction
                       countryName={country.name}
                       depotCount={depotCount}
