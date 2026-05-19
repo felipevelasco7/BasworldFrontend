@@ -200,7 +200,9 @@ export function CreateProductForm() {
       const filtered = allCategories.filter((cat) => cat.productType === mappedType);
       setCategories(filtered);
     } catch (err) {
-      toast.error("Failed to create category" + err);
+      toast.error("Failed to create category", {
+        description: err instanceof Error ? err.message : "Something went wrong.",
+      });
     }
   };
 
@@ -217,7 +219,9 @@ export function CreateProductForm() {
         setValue("subcategoryId", String(subs[0].id));
       }
     } catch (err) {
-      toast.error("Failed to create subcategory" + err);
+      toast.error("Failed to create subcategory", {
+        description: err instanceof Error ? err.message : "Something went wrong.",
+      });
     }
   };
 

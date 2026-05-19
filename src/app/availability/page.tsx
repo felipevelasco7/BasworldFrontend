@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import ViewProducts, { Column } from "../../components/shared/datatable";
-import SearchFilter from "../../components/shared/productfilter";
-import { DatatableActions } from "../../components/shared/datatable-actions";
+import ViewProducts, { Column } from "@/components/shared/datatable";
+import SearchFilter from "@/components/shared/productfilter";
+import { DatatableActions } from "@/components/shared/datatable-actions";
 import { AvailabilityDetailsCard } from "./_components/availability-details-card";
 import { ProductAvailability, FilterOptions, OfferingMode } from "@/lib/types/product";
 import {
@@ -182,7 +182,7 @@ export default function AvailabilityPage() {
       filterable: false,
       render: (item: ProductAvailability) => (
         <DatatableActions
-          productName={item.productName}
+          itemName={item.productName}
           onConfirm={() => handleDeleteAvailability(item.productId, item.depotId)}
           onView={() => handleViewAvailability(item)}
           onEdit={() => handleEditAvailability(item)}

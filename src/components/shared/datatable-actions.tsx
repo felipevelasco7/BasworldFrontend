@@ -18,14 +18,16 @@ import {
 } from "@/components/ui/alert-dialog";
 
 type DatatableActionsProps = Readonly<{
-  productName: string;
+  itemName: string;
+  description?: string;
   onConfirm: () => Promise<void>;
   onEdit?: () => void;
   onView?: () => void;
 }>;
 
 export function DatatableActions({
-  productName,
+  itemName,
+  description,
   onConfirm,
   onEdit,
   onView,
@@ -56,7 +58,7 @@ export function DatatableActions({
           type="button"
           onClick={handleView}
           className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 hover:text-info transition cursor-pointer"
-          aria-label={`View ${productName}`}
+          aria-label={`View ${itemName}`}
           title="View details"
         >
           <Eye size={14} />
@@ -67,7 +69,7 @@ export function DatatableActions({
           type="button"
           onClick={handleEdit}
           className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 transition cursor-pointer"
-          aria-label={`Edit ${productName}`}
+          aria-label={`Edit ${itemName}`}
           title="Edit details"
         >
           <PenLine size={14} />
@@ -77,8 +79,10 @@ export function DatatableActions({
         <AlertDialogTrigger asChild>
           <button
             type="button"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
             className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 hover:text-destructive transition cursor-pointer"
-            aria-label={`Delete ${productName}`}
+            aria-label={`Delete ${itemName}`}
             title="Delete"
           >
             <Trash2 size={14} />
@@ -88,7 +92,7 @@ export function DatatableActions({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete {productName}? This action cannot be undone.
+              Are you sure you want to delete {itemName}? {description ?? "This action cannot be undone."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

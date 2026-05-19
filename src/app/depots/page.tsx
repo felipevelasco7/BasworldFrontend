@@ -4,8 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, X, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
-import { DeleteDepotAction } from "@/components/shared/delete-depot-action";
-import { DeleteCountryAction } from "@/components/shared/delete-country-action";
+import { DatatableActions } from "@/components/shared/datatable-actions";
 import { DepotDetailsCard } from "@/components/depots/depot-details-card";
 import { EditCountrySheet } from "@/components/shared/edit-country-sheet";
 import type { Depot } from "@/lib/types/depot";
@@ -22,9 +21,11 @@ export default function DepotsPage() {
   const [expandedCountries, setExpandedCountries] = useState<Set<number>>(new Set());
   const [selectedDepot, setSelectedDepot] = useState<Depot | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
+  const [openInEditMode, setOpenInEditMode] = useState(false);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [isDepotEditing, setIsDepotEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [editingCountry, setEditingCountry] = useState<Country | null>(null);
 
   useEffect(() => {
     loadData();
@@ -71,9 +72,11 @@ export default function DepotsPage() {
     setExpandedCountries(newExpanded);
   }
 
-  const handleDepotClick = async (depot: Depot, country: Country) => {
+  async function openDepot(depot: Depot, country: Country, editMode: boolean) {
     try {
       setIsLoadingDetails(true);
+      setOpenInEditMode(editMode);
+      setIsDepotEditing(editMode);
       const fullDepot = await getDepotById(String(depot.id));
       setSelectedDepot(fullDepot);
       setSelectedCountry(country);
@@ -83,7 +86,7 @@ export default function DepotsPage() {
     } finally {
       setIsLoadingDetails(false);
     }
-  };
+  }
 
   async function handleDeleteDepot(id: number) {
     try {
@@ -200,23 +203,10 @@ export default function DepotsPage() {
                     <Badge variant="outline" className="text-xs">
                       {depotCount}
                     </Badge>
-                    <EditCountrySheet
-                      country={country}
-                      onCountryUpdated={(updatedCountry) => {
-                        setCountries((prev) =>
-                          prev.map((item) =>
-                            item.id === updatedCountry.id ? updatedCountry : item,
-                          ),
-                        );
-
-                        if (selectedCountry?.id === updatedCountry.id) {
-                          setSelectedCountry(updatedCountry);
-                        }
-                      }}
-                    />
-                    <DeleteCountryAction
-                      countryName={country.name}
-                      depotCount={depotCount}
+                    <DatatableActions
+                      itemName={country.name}
+                      description={`This will also delete ${depotCount} ${depotCount === 1 ? "depot" : "depots"} in this country and cannot be undone.`}
+                      onEdit={() => setEditingCountry(country)}
                       onConfirm={() => handleDeleteCountry(country.id)}
                     />
                   </div>
@@ -230,11 +220,7 @@ export default function DepotsPage() {
                         key={depot.id}
                         className="group flex w-full items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted/40"
                       >
-                        <button
-                          type="button"
-                          className="flex min-w-0 flex-1 items-start gap-4 text-left"
-                          onClick={() => handleDepotClick(depot, country)}
-                        >
+                        <div className="flex min-w-0 flex-1 items-start gap-4">
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium text-foreground truncate">
                               {depot.name}
@@ -252,11 +238,13 @@ export default function DepotsPage() {
                           >
                             {depot.status}
                           </Badge>
-                        </button>
+                        </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                          <DeleteDepotAction
-                            depotName={depot.name}
+                          <DatatableActions
+                            itemName={depot.name}
+                            onView={() => openDepot(depot, country, false)}
+                            onEdit={() => openDepot(depot, country, true)}
                             onConfirm={() => handleDeleteDepot(depot.id)}
                           />
                         </div>
@@ -269,6 +257,24 @@ export default function DepotsPage() {
           })
         )}
       </div>
+
+      {/* Country edit sheet — controlled, opened via DatatableActions onEdit */}
+      {editingCountry && (
+        <EditCountrySheet
+          country={editingCountry}
+          open={true}
+          onOpenChange={(open) => { if (!open) setEditingCountry(null); }}
+          onCountryUpdated={(updatedCountry) => {
+            setCountries((prev) =>
+              prev.map((item) => (item.id === updatedCountry.id ? updatedCountry : item)),
+            );
+            if (selectedCountry?.id === updatedCountry.id) {
+              setSelectedCountry(updatedCountry);
+            }
+            setEditingCountry(null);
+          }}
+        />
+      )}
 
       {/* Details modal — visible when a depot is selected */}
       {selectedDepot && (
@@ -307,6 +313,7 @@ export default function DepotsPage() {
                   <DepotDetailsCard
                     depot={selectedDepot}
                     country={selectedCountry!}
+                    initialEditing={openInEditMode}
                     onEditingChange={setIsDepotEditing}
                     onUpdated={() => {
                       loadData();

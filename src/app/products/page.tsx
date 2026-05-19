@@ -183,7 +183,7 @@ export default function ProductsPage() {
       filterable: false,
       render: (item: Product) => (
         <DatatableActions
-          productName={item.name}
+          itemName={item.name}
           onConfirm={() => handleDeleteProduct(item.id)}
           onView={() => handleViewProduct(item)}
           onEdit={() => handleEditProduct(item)}

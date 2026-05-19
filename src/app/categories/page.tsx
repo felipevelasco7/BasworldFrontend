@@ -16,16 +16,6 @@ import { PRODUCT_TYPE_LABEL_TO_ENUM } from "@/lib/types/product";
 import type { FilterOptions } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Plus, X } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import SearchFilter from "@/components/shared/productfilter";
 import type { Column } from "@/components/shared/datatable";
 import { ProductTypeTreeSection } from "@/components/categories/product-type-tree-section";
@@ -38,10 +28,8 @@ export default function CategoriesPage() {
     updateSubcategory,
     deleteSubcategory,
   } = useSubcategories();
-  //const [searchTerm, setSearchTerm] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
-  const [categoryToDelete, setCategoryToDelete] = useState<number | null>(null);
 
   // Subcategory modal state
   const [showSubcategoryForm, setShowSubcategoryForm] = useState(false);
@@ -52,10 +40,6 @@ export default function CategoriesPage() {
   const [creatingSubcategoryForCategoryId, setCreatingSubcategoryForCategoryId] = useState<
     number | null
   >(null);
-  const [subcategoryToDelete, setSubcategoryToDelete] = useState<{
-    categoryId: number;
-    subcategoryId: number;
-  } | null>(null);
 
   const [filters, setFilters] = useState<Record<string, string>>({});
   const categoryColumns: Column<Category>[] = [
@@ -148,12 +132,14 @@ export default function CategoriesPage() {
     }
   };
 
-  const handleDeleteCategory = async () => {
-    if (categoryToDelete) {
-      await deleteCategory(categoryToDelete);
-      setCategoryToDelete(null);
-      await fetchCategories();
-    }
+  const handleDeleteCategory = async (id: number) => {
+    await deleteCategory(id);
+    await fetchCategories();
+  };
+
+  const handleDeleteSubcategory = async (categoryId: number, subcategoryId: number) => {
+    await deleteSubcategory(categoryId, subcategoryId);
+    await fetchCategories();
   };
 
   const handleCreateOrEditSubcategory = async (
@@ -175,14 +161,6 @@ export default function CategoriesPage() {
     setEditingSubcategory(null);
     setCreatingSubcategoryForCategoryId(null);
     await fetchCategories();
-  };
-
-  const handleDeleteSubcategory = async () => {
-    if (subcategoryToDelete) {
-      await deleteSubcategory(subcategoryToDelete.categoryId, subcategoryToDelete.subcategoryId);
-      setSubcategoryToDelete(null);
-      await fetchCategories();
-    }
   };
 
   const handleSearchChange = (searchTerm: string) => {
@@ -258,10 +236,8 @@ export default function CategoriesPage() {
                       setEditingCategory(cat);
                       setShowForm(true);
                     }}
-                    onDeleteCategory={(id) => setCategoryToDelete(id)}
-                    onDeleteSubcategory={(categoryId, subcategoryId) =>
-                      setSubcategoryToDelete({ categoryId, subcategoryId })
-                    }
+                    onDeleteCategory={handleDeleteCategory}
+                    onDeleteSubcategory={handleDeleteSubcategory}
                     onCreateSubcategory={(categoryId) => {
                       setCreatingSubcategoryForCategoryId(categoryId);
                       setEditingSubcategory(null);
@@ -346,48 +322,6 @@ export default function CategoriesPage() {
         </div>
       )}
 
-      {/* Delete Category Dialog */}
-      <AlertDialog open={categoryToDelete !== null} onOpenChange={() => setCategoryToDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Category?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. All subcategories will also be deleted.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteCategory}
-              className="bg-destructive hover:bg-destructive/90"
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Delete Subcategory Dialog */}
-      <AlertDialog
-        open={subcategoryToDelete !== null}
-        onOpenChange={() => setSubcategoryToDelete(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Subcategory?</AlertDialogTitle>
-            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteSubcategory}
-              className="bg-destructive hover:bg-destructive/90"
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

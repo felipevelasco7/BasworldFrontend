@@ -97,8 +97,6 @@ export function CreateDepotForm() {
       const data = await getCountries();
       setCountries(data);
       setCountriesError(null);
-      // Debug log so we can see whether countries were returned
-      console.debug("loadCountries: fetched", data);
     } catch (error) {
       const msg = error instanceof Error ? error.message : "Please try again in a moment.";
       setCountriesError(msg);

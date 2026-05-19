@@ -20,6 +20,8 @@ import {
 type EditCountrySheetProps = Readonly<{
   country: Country;
   onCountryUpdated: (country: Country) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }>;
 
 type CountryErrors = {
@@ -28,8 +30,14 @@ type CountryErrors = {
   currency?: string;
 };
 
-export function EditCountrySheet({ country, onCountryUpdated }: EditCountrySheetProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function EditCountrySheet({ country, onCountryUpdated, open, onOpenChange }: EditCountrySheetProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? open : internalOpen;
+  const setIsOpen = (value: boolean) => {
+    if (isControlled) onOpenChange?.(value);
+    else setInternalOpen(value);
+  };
   const [isSaving, setIsSaving] = useState(false);
   const [name, setName] = useState(country.name);
   const [code, setCode] = useState(country.code);
@@ -103,18 +111,20 @@ export function EditCountrySheet({ country, onCountryUpdated }: EditCountrySheet
         }
       }}
     >
-      <SheetTrigger asChild>
-        <button
-          type="button"
-          onClick={(event) => event.stopPropagation()}
-          onKeyDown={(event) => event.stopPropagation()}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-muted group-hover:opacity-100"
-          aria-label={`Edit ${country.name}`}
-          title="Edit country"
-        >
-          <Pencil size={14} />
-        </button>
-      </SheetTrigger>
+      {!isControlled && (
+        <SheetTrigger asChild>
+          <button
+            type="button"
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => event.stopPropagation()}
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-muted group-hover:opacity-100"
+            aria-label={`Edit ${country.name}`}
+            title="Edit country"
+          >
+            <Pencil size={14} />
+          </button>
+        </SheetTrigger>
+      )}
       <SheetContent side="right">
         <SheetHeader>
           <SheetTitle>Edit country</SheetTitle>

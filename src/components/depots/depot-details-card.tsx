@@ -12,6 +12,7 @@ interface DepotDetailsCardProps {
   country: Country;
   onUpdated?: () => void;
   onEditingChange?: (isEditing: boolean) => void;
+  initialEditing?: boolean;
 }
 
 function formatDate(date: string | number) {
@@ -34,8 +35,9 @@ export function DepotDetailsCard({
   country,
   onUpdated,
   onEditingChange,
+  initialEditing = false,
 }: Readonly<DepotDetailsCardProps>) {
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(initialEditing);
   const [currentDepot, setCurrentDepot] = useState(depot);
 
   useEffect(() => {

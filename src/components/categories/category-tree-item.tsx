@@ -2,26 +2,16 @@
 
 import { useState } from "react";
 import type { Category, Subcategory } from "@/lib/types";
-import { ChevronDown, ChevronRight, Trash2, Edit2, Plus } from "lucide-react";
+import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { DatatableActions } from "@/components/shared/datatable-actions";
 
 interface CategoryTreeItemProps {
   category: Category;
   onEdit: (category: Category) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: number) => Promise<void>;
   onToggleActive: (id: number, isActive: boolean) => void;
-  onDeleteSubcategory: (categoryId: number, subcategoryId: number) => void;
+  onDeleteSubcategory: (categoryId: number, subcategoryId: number) => Promise<void>;
   onCreateSubcategory: (categoryId: number) => void;
   onEditSubcategory?: (categoryId: number, subcategory: Subcategory) => void;
 }
@@ -87,43 +77,18 @@ export function CategoryTreeItem({
         {/* Actions */}
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => onCreateSubcategory(category.id)}
-            className="p-2 hover:bg-secondary rounded-md text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 transition cursor-pointer"
             title="Add subcategory"
           >
-            <Plus className="w-4 h-4" />
+            <Plus size={14} />
           </button>
-          <button
-            onClick={() => onEdit(category)}
-            className="p-2 hover:bg-secondary rounded-md text-muted-foreground hover:text-foreground transition-colors"
-            title="Edit"
-          >
-            <Edit2 className="w-4 h-4" />
-          </button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <button
-                className="p-2 hover:bg-destructive/10 rounded-md text-muted-foreground hover:text-destructive transition-colors"
-                title="Delete"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </AlertDialogTrigger>
-            <AlertDialogContent size="sm">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete category?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Are you sure you want to delete this category? This action cannot be undone.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction variant="destructive" onClick={() => onDelete(category.id)}>
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <DatatableActions
+            itemName={category.name}
+            onEdit={() => onEdit(category)}
+            onConfirm={() => onDelete(category.id)}
+          />
         </div>
       </div>
 
@@ -161,41 +126,11 @@ export function CategoryTreeItem({
 
               {/* Actions */}
               <div className="flex items-center gap-2">
-                <button
-                  onClick={() => onEditSubcategory?.(category.id, subcategory)}
-                  className="p-2 hover:bg-secondary rounded-md text-muted-foreground hover:text-foreground transition-colors"
-                  title="Edit subcategory"
-                >
-                  <Edit2 className="w-4 h-4" />
-                </button>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <button
-                      className="p-2 hover:bg-destructive/10 rounded-md text-muted-foreground hover:text-destructive transition-colors"
-                      title="Delete subcategory"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent size="sm">
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete subcategory?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Are you sure you want to delete this subcategory? This action cannot be
-                        undone.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        variant="destructive"
-                        onClick={() => onDeleteSubcategory(category.id, subcategory.id)}
-                      >
-                        Delete
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <DatatableActions
+                  itemName={subcategory.name}
+                  onEdit={() => onEditSubcategory?.(category.id, subcategory)}
+                  onConfirm={() => onDeleteSubcategory(category.id, subcategory.id)}
+                />
               </div>
             </div>
           ))}

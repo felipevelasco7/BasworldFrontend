@@ -9,8 +9,8 @@ interface ProductTypeTreeSectionProps {
   productType: string;
   categories: Category[];
   onEditCategory: (cat: Category) => void;
-  onDeleteCategory: (id: number) => void;
-  onDeleteSubcategory: (categoryId: number, subcategoryId: number) => void;
+  onDeleteCategory: (id: number) => Promise<void>;
+  onDeleteSubcategory: (categoryId: number, subcategoryId: number) => Promise<void>;
   onCreateSubcategory: (categoryId: number) => void;
   onEditSubcategory?: (categoryId: number, subcategory: Subcategory) => void;
   onCreateCategory?: (productType: string) => void;

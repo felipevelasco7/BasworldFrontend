@@ -69,7 +69,7 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
           disabled={isLoading}
           aria-invalid={!!errors.name}
         />
-        {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+        {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
       </div>
 
       {/* Product Type Field */}
@@ -94,7 +94,7 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
             </Select>
           )}
         />
-        {errors.productType && <p className="text-red-500 text-sm">{errors.productType.message}</p>}
+        {errors.productType && <p className="text-destructive text-sm">{errors.productType.message}</p>}
       </div>
 
       {/* Status Field */}
