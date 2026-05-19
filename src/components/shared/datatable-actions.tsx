@@ -92,7 +92,8 @@ export function DatatableActions({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete {itemName}? {description ?? "This action cannot be undone."}
+              Are you sure you want to delete {itemName}?{" "}
+              {description ?? "This action cannot be undone."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

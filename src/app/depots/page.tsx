@@ -263,7 +263,9 @@ export default function DepotsPage() {
         <EditCountrySheet
           country={editingCountry}
           open={true}
-          onOpenChange={(open) => { if (!open) setEditingCountry(null); }}
+          onOpenChange={(open) => {
+            if (!open) setEditingCountry(null);
+          }}
           onCountryUpdated={(updatedCountry) => {
             setCountries((prev) =>
               prev.map((item) => (item.id === updatedCountry.id ? updatedCountry : item)),

@@ -94,7 +94,9 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
             </Select>
           )}
         />
-        {errors.productType && <p className="text-destructive text-sm">{errors.productType.message}</p>}
+        {errors.productType && (
+          <p className="text-destructive text-sm">{errors.productType.message}</p>
+        )}
       </div>
 
       {/* Status Field */}

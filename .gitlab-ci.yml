@@ -47,4 +47,4 @@ deploy:
       EOF
     - echo "✅ Deployed"
   only:
-      - main
+    - main

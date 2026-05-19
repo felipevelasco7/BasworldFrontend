@@ -30,7 +30,12 @@ type CountryErrors = {
   currency?: string;
 };
 
-export function EditCountrySheet({ country, onCountryUpdated, open, onOpenChange }: EditCountrySheetProps) {
+export function EditCountrySheet({
+  country,
+  onCountryUpdated,
+  open,
+  onOpenChange,
+}: EditCountrySheetProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : internalOpen;
