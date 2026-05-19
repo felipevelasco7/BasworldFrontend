@@ -121,7 +121,10 @@ export function EditCountrySheet({ country, onCountryUpdated }: EditCountrySheet
           <SheetDescription>Update the country details used by depots.</SheetDescription>
         </SheetHeader>
         <div className="px-4 py-2">
-          <label htmlFor={`edit-country-name-${country.id}`} className="text-sm font-semibold text-muted-foreground">
+          <label
+            htmlFor={`edit-country-name-${country.id}`}
+            className="text-sm font-semibold text-muted-foreground"
+          >
             Name
           </label>
           <Input

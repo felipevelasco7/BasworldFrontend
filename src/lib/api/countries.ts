@@ -151,9 +151,7 @@ export async function updateCountry(
 
     return response.json();
   } catch (error) {
-    throw new Error(
-      getCountryApiErrorMessage(error, "We couldn't update this country right now."),
-    );
+    throw new Error(getCountryApiErrorMessage(error, "We couldn't update this country right now."));
   }
 }
 
