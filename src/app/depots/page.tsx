@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, X, ChevronDown } from "lucide-react";
+import { Plus, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { DatatableActions } from "@/components/shared/datatable-actions";
 import { DepotDetailsCard } from "@/components/depots/depot-details-card";
@@ -280,55 +280,34 @@ export default function DepotsPage() {
 
       {/* Details modal — visible when a depot is selected */}
       {selectedDepot && (
-        <dialog
-          open
-          className="fixed inset-0 z-50 m-0 flex min-h-screen min-w-full items-center justify-center border-0 bg-black/50 p-4"
-          aria-label="Depot details"
-          onCancel={(e) => {
-            e.preventDefault();
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => {
             if (!isDepotEditing) setSelectedDepot(null);
           }}
         >
-          {!isDepotEditing && (
-            <button
-              type="button"
-              aria-label="Close details"
-              className="absolute inset-0"
-              onClick={() => setSelectedDepot(null)}
-            />
-          )}
-          <div className="relative z-10 flex w-full justify-center">
-            <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto">
+          <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="max-h-[90vh] overflow-y-auto">
               {isLoadingDetails ? (
                 <div className="text-center text-muted-foreground">Loading...</div>
               ) : (
-                <div className="relative">
-                  <button
-                    onClick={() => setSelectedDepot(null)}
-                    className={`absolute top-2 right-2 rounded-full bg-muted p-1 text-muted-foreground hover:bg-muted/80 ${
-                      isDepotEditing ? "hidden" : ""
-                    }`}
-                    aria-label="Close details"
-                  >
-                    <X size={20} />
-                  </button>
-                  <DepotDetailsCard
-                    depot={selectedDepot}
-                    country={selectedCountry!}
-                    initialEditing={openInEditMode}
-                    onEditingChange={setIsDepotEditing}
-                    onUpdated={() => {
-                      loadData();
-                      getDepotById(String(selectedDepot.id))
-                        .then((updated) => setSelectedDepot(updated))
-                        .catch(console.error);
-                    }}
-                  />
-                </div>
+                <DepotDetailsCard
+                  depot={selectedDepot}
+                  country={selectedCountry!}
+                  initialEditing={openInEditMode}
+                  onEditingChange={setIsDepotEditing}
+                  onClose={() => setSelectedDepot(null)}
+                  onUpdated={() => {
+                    loadData();
+                    getDepotById(String(selectedDepot.id))
+                      .then((updated) => setSelectedDepot(updated))
+                      .catch(console.error);
+                  }}
+                />
               )}
             </div>
           </div>
-        </dialog>
+        </div>
       )}
     </div>
   );

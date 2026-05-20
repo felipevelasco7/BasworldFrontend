@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import ViewProducts, { Column } from "../../components/shared/datatable";
-import SearchFilter from "../../components/shared/productfilter";
-import { DatatableActions } from "../../components/shared/datatable-actions";
+import ViewProducts, { Column } from "@/components/shared/datatable";
+import SearchFilter from "@/components/shared/productfilter";
+import { DatatableActions } from "@/components/shared/datatable-actions";
 import { ProductDetailsCard } from "@/components/products/product-details-card";
 import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
 import {
@@ -15,7 +15,7 @@ import {
   getFilterOptions,
   deleteProduct,
   getProductById,
-} from "../../lib/api/products";
+} from "@/lib/api/products";
 
 const productColumns: Column<Product>[] = [
   {
@@ -242,27 +242,19 @@ export default function ProductsPage() {
               {isLoadingDetails ? (
                 <div className="text-center text-muted-foreground">Loading...</div>
               ) : (
-                <div className="relative">
-                  <button
-                    onClick={() => setSelectedProduct(null)}
-                    className={`absolute top-2 right-2 rounded-full bg-muted p-1 text-muted-foreground hover:bg-muted/80 ${isProductEditing ? "hidden" : ""}`}
-                    aria-label="Close details"
-                  >
-                    <X size={20} />
-                  </button>
-                  <ProductDetailsCard
-                    product={selectedProduct}
-                    filterOptions={filterOptions}
-                    onEditingChange={setIsProductEditing}
-                    initialEditing={openInEditMode}
-                    onUpdated={() => {
-                      getProducts().then(setProducts).catch(console.error);
-                      getProductById(String(selectedProduct.id))
-                        .then(setSelectedProduct)
-                        .catch(console.error);
-                    }}
-                  />
-                </div>
+                <ProductDetailsCard
+                  product={selectedProduct}
+                  filterOptions={filterOptions}
+                  onEditingChange={setIsProductEditing}
+                  initialEditing={openInEditMode}
+                  onClose={() => setSelectedProduct(null)}
+                  onUpdated={() => {
+                    getProducts().then(setProducts).catch(console.error);
+                    getProductById(String(selectedProduct.id))
+                      .then(setSelectedProduct)
+                      .catch(console.error);
+                  }}
+                />
               )}
             </div>
           </div>

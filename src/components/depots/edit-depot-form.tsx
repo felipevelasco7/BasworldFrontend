@@ -1,27 +1,15 @@
 "use client";
 
 import { useForm, Controller } from "react-hook-form";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { updateDepot } from "@/lib/api/depots";
 import type { Depot, DepotStatus } from "@/lib/types/depot";
 import type { Country } from "@/lib/types/country";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { EditFormShell } from "@/components/shared/edit-form-shell";
 import { cn } from "@/lib/utils";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 
 type FormValues = {
   name: string;
@@ -94,9 +82,8 @@ export function EditDepotForm({ depot, country, onSaved, onCancel }: EditDepotFo
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      {/* Name */}
-      <div className="mb-6">
+    <EditFormShell
+      header={
         <div className="flex flex-col gap-1">
           <Input
             autoComplete="organization"
@@ -106,113 +93,79 @@ export function EditDepotForm({ depot, country, onSaved, onCancel }: EditDepotFo
           />
           {errors.name && <p className="text-[11.5px] text-destructive">{errors.name.message}</p>}
         </div>
+      }
+      onCancel={onCancel}
+      onSave={handleSubmit(onSubmit)}
+      isSaving={isSubmitting}
+    >
+      {/* Description */}
+      <div className="flex items-start justify-between border-b border-border py-3">
+        <p className="text-[13px] font-bold text-foreground">Description</p>
+        <div className="flex w-64 flex-col gap-1">
+          <Textarea
+            className="min-h-15 text-[13.5px]"
+            autoComplete="off"
+            {...register("description")}
+          />
+        </div>
       </div>
 
-      {/* Fields */}
-      <div className="space-y-4 border-t border-border pt-4">
-        {/* Description */}
-        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
-          <p className="text-sm font-semibold text-muted-foreground">Description</p>
-          <div className="sm:col-span-2">
-            <Textarea
-              className="min-h-15 text-[13.5px]"
-              autoComplete="off"
-              {...register("description")}
-            />
-          </div>
-        </div>
+      {/* Location */}
+      <div className="flex items-center justify-between border-b border-border py-3">
+        <p className="text-[13px] font-bold text-foreground">Location</p>
+        <Input className="h-8 w-64 text-[13px]" autoComplete="off" {...register("location")} />
+      </div>
 
-        {/* Location */}
-        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
-          <p className="text-sm font-semibold text-muted-foreground">Location</p>
-          <div className="sm:col-span-2">
-            <Input className="h-9.5 text-[13.5px]" autoComplete="off" {...register("location")} />
-          </div>
+      {/* Country (read-only) */}
+      <div className="flex items-center justify-between border-b border-border py-3">
+        <p className="text-[13px] font-bold text-foreground">Country</p>
+        <div className="flex flex-col items-end gap-1">
+          <span className="text-[13px] text-foreground">{country.name}</span>
+          <span className="text-[12px] text-muted-foreground">{country.currency}</span>
         </div>
+      </div>
 
-        {/* Country (read-only display) */}
-        <div className="grid grid-cols-1 items-start gap-2 border-b border-border py-3 sm:grid-cols-3 sm:gap-4">
-          <p className="text-sm font-semibold text-muted-foreground">Country</p>
-          <div className="sm:col-span-2 flex flex-col gap-1.5">
-            <p className="text-sm text-foreground">{country.name}</p>
-            <div className="text-[12px] text-muted-foreground bg-muted/30 rounded px-2 py-1">
-              Currency: <span className="font-semibold text-foreground">{country.currency}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Status */}
-        <div className="grid grid-cols-1 items-start gap-2 py-3 sm:grid-cols-3 sm:gap-4">
-          <p id={statusLabelId} className="text-sm font-semibold text-muted-foreground">
-            Status
-          </p>
-          <div className="sm:col-span-2">
-            <Controller
-              name="status"
-              control={control}
-              render={({ field }) => (
-                <RadioGroup
-                  aria-labelledby={statusLabelId}
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  className="flex gap-2"
+      {/* Status */}
+      <div className="flex items-center justify-between py-3">
+        <p id={statusLabelId} className="text-[13px] font-bold text-foreground">
+          Status
+        </p>
+        <Controller
+          name="status"
+          control={control}
+          render={({ field }) => (
+            <RadioGroup
+              aria-labelledby={statusLabelId}
+              value={field.value}
+              onValueChange={field.onChange}
+              className="flex w-auto gap-2"
+            >
+              {STATUS_OPTIONS.map((option) => (
+                <label
+                  key={option.value}
+                  htmlFor={`edit-depot-status-${option.value}`}
+                  className={cn(
+                    "flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition-colors",
+                    field.value === option.value
+                      ? STATUS_SELECTED_CLASSES[option.value]
+                      : STATUS_UNSELECTED,
+                  )}
                 >
-                  {STATUS_OPTIONS.map((option) => (
-                    <div key={option.value} className="flex items-center gap-2">
-                      <label
-                        htmlFor={`edit-depot-status-${option.value}`}
-                        className={cn(
-                          "flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors",
-                          field.value === option.value
-                            ? STATUS_SELECTED_CLASSES[option.value]
-                            : STATUS_UNSELECTED,
-                        )}
-                      >
-                        <RadioGroupItem
-                          value={option.value}
-                          id={`edit-depot-status-${option.value}`}
-                          className={cn(STATUS_INDICATOR_CLASSES[option.value])}
-                        />
-                        {option.label}
-                      </label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              )}
-            />
-          </div>
-        </div>
+                  <RadioGroupItem
+                    value={option.value}
+                    id={`edit-depot-status-${option.value}`}
+                    className={cn(
+                      "pointer-events-none size-3",
+                      STATUS_INDICATOR_CLASSES[option.value],
+                    )}
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </RadioGroup>
+          )}
+        />
       </div>
-
-      {/* Action buttons */}
-      <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button type="button" variant="outline" disabled={isSubmitting}>
-              Cancel
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent size="sm">
-            <AlertDialogHeader>
-              <AlertDialogTitle>Discard changes?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Are you sure you want to cancel? All unsaved changes will be lost.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Keep editing</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" onClick={onCancel}>
-                Discard
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-
-        <Button type="submit" disabled={isSubmitting} className="gap-2">
-          {isSubmitting && <Loader2 size={14} className="animate-spin" />}
-          Save Depot
-        </Button>
-      </div>
-    </form>
+    </EditFormShell>
   );
 }

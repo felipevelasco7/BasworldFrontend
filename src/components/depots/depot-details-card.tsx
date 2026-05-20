@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pencil } from "lucide-react";
 import type { Depot } from "@/lib/types/depot";
 import type { Country } from "@/lib/types/country";
-import { Button } from "@/components/ui/button";
+import { DEPOT_STATUS_CONFIG } from "@/lib/types/depot";
+import { Badge } from "@/components/ui/badge";
+import { DetailsCard, DetailsCardRow } from "@/components/shared/details-card";
 import { EditDepotForm } from "./edit-depot-form";
 
 interface DepotDetailsCardProps {
@@ -12,11 +13,12 @@ interface DepotDetailsCardProps {
   country: Country;
   onUpdated?: () => void;
   onEditingChange?: (isEditing: boolean) => void;
+  onClose?: () => void;
   initialEditing?: boolean;
 }
 
 function formatDate(date: string | number) {
-  if (!date) return "-";
+  if (!date) return "—";
   try {
     const dateObj = new Date(date);
     if (Number.isNaN(dateObj.getTime())) return "Invalid date";
@@ -35,6 +37,7 @@ export function DepotDetailsCard({
   country,
   onUpdated,
   onEditingChange,
+  onClose,
   initialEditing = false,
 }: Readonly<DepotDetailsCardProps>) {
   const [isEditing, setIsEditing] = useState(initialEditing);
@@ -51,82 +54,44 @@ export function DepotDetailsCard({
 
   if (isEditing) {
     return (
-      <section className="mx-auto w-full max-w-2xl rounded-xl border border-border bg-card p-6 shadow-sm">
-        <p className="mb-2 text-sm font-semibold text-muted-foreground">Depot details</p>
-        <EditDepotForm
-          depot={currentDepot}
-          country={country}
-          onSaved={(updatedDepot) => {
-            setCurrentDepot((prev) => ({
-              ...prev,
-              ...updatedDepot,
-            }));
-            setEditing(false);
-            onUpdated?.();
-          }}
-          onCancel={() => setEditing(false)}
-        />
-      </section>
+      <EditDepotForm
+        depot={currentDepot}
+        country={country}
+        onSaved={(updatedDepot) => {
+          setCurrentDepot((prev) => ({ ...prev, ...updatedDepot }));
+          setEditing(false);
+          onUpdated?.();
+        }}
+        onCancel={() => setEditing(false)}
+      />
     );
   }
 
+  const statusConfig = DEPOT_STATUS_CONFIG[currentDepot.status] ?? {};
+
   return (
-    <section className="mx-auto w-full max-w-2xl rounded-xl border border-border bg-card p-6 shadow-sm">
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold text-muted-foreground">Depot details</p>
-          <h1 className="mt-1 text-2xl font-bold text-foreground">{currentDepot.name}</h1>
+    <DetailsCard
+      title={currentDepot.name}
+      badge={
+        <Badge variant={statusConfig.variant} className={statusConfig.className}>
+          {currentDepot.status}
+        </Badge>
+      }
+      onEdit={() => setEditing(true)}
+      onClose={onClose}
+    >
+      <DetailsCardRow label="Country">
+        <div className="flex flex-col items-end gap-1">
+          <span>{country.name}</span>
+          <span className="text-[12px] text-muted-foreground">{country.currency}</span>
         </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-            {currentDepot.status}
-          </span>
-          <Button
-            className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
-            onClick={() => setEditing(true)}
-          >
-            <Pencil size={10} />
-            Edit
-          </Button>
-        </div>
-      </div>
-
-      <div className="space-y-4 border-t border-border pt-4">
-        <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
-          <p className="text-sm font-semibold text-muted-foreground">Country</p>
-          <div className="col-span-2 flex flex-col gap-1.5">
-            <p className="text-sm text-foreground">{country.name}</p>
-            <div className="text-[12px] text-muted-foreground bg-muted/30 rounded px-2 py-1">
-              Currency: <span className="font-semibold text-foreground">{country.currency}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
-          <p className="text-sm font-semibold text-muted-foreground">Description</p>
-          <p className="col-span-2 text-sm text-foreground">
-            {currentDepot.description || "No description"}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
-          <p className="text-sm font-semibold text-muted-foreground">Location</p>
-          <p className="col-span-2 text-sm text-foreground">
-            {currentDepot.location || "No location"}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-3 items-start gap-4 border-b border-border py-3">
-          <p className="text-sm font-semibold text-muted-foreground">Created at</p>
-          <p className="col-span-2 text-sm text-foreground">{formatDate(currentDepot.createdAt)}</p>
-        </div>
-
-        <div className="grid grid-cols-3 items-start gap-4 py-3">
-          <p className="text-sm font-semibold text-muted-foreground">Updated at</p>
-          <p className="col-span-2 text-sm text-foreground">{formatDate(currentDepot.updatedAt)}</p>
-        </div>
-      </div>
-    </section>
+      </DetailsCardRow>
+      <DetailsCardRow label="Description">{currentDepot.description || "—"}</DetailsCardRow>
+      <DetailsCardRow label="Location">{currentDepot.location || "—"}</DetailsCardRow>
+      <DetailsCardRow label="Created at">{formatDate(currentDepot.createdAt)}</DetailsCardRow>
+      <DetailsCardRow label="Updated at" last>
+        {formatDate(currentDepot.updatedAt)}
+      </DetailsCardRow>
+    </DetailsCard>
   );
 }
