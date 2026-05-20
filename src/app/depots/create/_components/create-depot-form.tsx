@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import {
   Combobox,
   ComboboxInput,
@@ -44,22 +44,19 @@ type FormValues = {
   status: DepotStatus;
 };
 
-const STATUS_OPTIONS: { value: DepotStatus; label: string }[] = [
-  { value: "ACTIVE", label: "Active" },
-  { value: "INACTIVE", label: "Inactive" },
+const STATUS_OPTIONS: RadioOption<DepotStatus>[] = [
+  {
+    value: "ACTIVE",
+    label: "Active",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "INACTIVE",
+    label: "Inactive",
+    selectedClassName: "border-muted-foreground bg-muted text-foreground",
+    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
+  },
 ];
-
-const STATUS_SELECTED_CLASSES: Record<DepotStatus, string> = {
-  ACTIVE: "border-primary bg-secondary text-secondary-foreground",
-  INACTIVE: "border-muted-foreground bg-muted text-foreground",
-};
-
-const STATUS_UNSELECTED = "border-border bg-card text-muted-foreground";
-
-const STATUS_INDICATOR_CLASSES: Record<DepotStatus, string> = {
-  ACTIVE: "",
-  INACTIVE: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
-};
 
 export function CreateDepotForm() {
   const router = useRouter();
@@ -318,35 +315,12 @@ export function CreateDepotForm() {
               name="status"
               control={control}
               render={({ field }) => (
-                <RadioGroup
-                  aria-labelledby={statusLabelId}
+                <RadioOptionGroup
+                  options={STATUS_OPTIONS}
                   value={field.value}
-                  onValueChange={field.onChange}
-                  className="flex gap-2"
-                >
-                  {STATUS_OPTIONS.map((option) => (
-                    <div
-                      key={option.value}
-                      onClick={() => field.onChange(option.value)}
-                      className={cn(
-                        "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
-                        field.value === option.value
-                          ? STATUS_SELECTED_CLASSES[option.value]
-                          : STATUS_UNSELECTED,
-                      )}
-                    >
-                      <RadioGroupItem
-                        value={option.value}
-                        id={`create-depot-status-${option.value}`}
-                        className={cn(
-                          "pointer-events-none",
-                          STATUS_INDICATOR_CLASSES[option.value],
-                        )}
-                      />
-                      {option.label}
-                    </div>
-                  ))}
-                </RadioGroup>
+                  onChange={field.onChange}
+                  idPrefix="create-depot-status"
+                />
               )}
             />
           </div>

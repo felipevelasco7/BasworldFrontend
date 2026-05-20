@@ -7,9 +7,8 @@ import type { Depot, DepotStatus } from "@/lib/types/depot";
 import type { Country } from "@/lib/types/country";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import { EditFormShell } from "@/components/shared/edit-form-shell";
-import { cn } from "@/lib/utils";
 
 type FormValues = {
   name: string;
@@ -18,22 +17,19 @@ type FormValues = {
   status: DepotStatus;
 };
 
-const STATUS_OPTIONS: { value: DepotStatus; label: string }[] = [
-  { value: "ACTIVE", label: "Active" },
-  { value: "INACTIVE", label: "Inactive" },
+const STATUS_OPTIONS: RadioOption<DepotStatus>[] = [
+  {
+    value: "ACTIVE",
+    label: "Active",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "INACTIVE",
+    label: "Inactive",
+    selectedClassName: "border-muted-foreground bg-muted text-foreground",
+    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
+  },
 ];
-
-const STATUS_SELECTED_CLASSES: Record<DepotStatus, string> = {
-  ACTIVE: "border-primary bg-secondary text-secondary-foreground",
-  INACTIVE: "border-muted-foreground bg-muted text-foreground",
-};
-
-const STATUS_INDICATOR_CLASSES: Record<DepotStatus, string> = {
-  ACTIVE: "",
-  INACTIVE: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
-};
-
-const STATUS_UNSELECTED = "border-border bg-card text-muted-foreground";
 
 type EditDepotFormProps = Readonly<{
   depot: Depot;
@@ -43,7 +39,6 @@ type EditDepotFormProps = Readonly<{
 }>;
 
 export function EditDepotForm({ depot, country, onSaved, onCancel }: EditDepotFormProps) {
-  const statusLabelId = "edit-depot-status-label";
   const {
     register,
     control,
@@ -127,42 +122,18 @@ export function EditDepotForm({ depot, country, onSaved, onCancel }: EditDepotFo
 
       {/* Status */}
       <div className="flex items-center justify-between py-3">
-        <p id={statusLabelId} className="text-[13px] font-bold text-foreground">
-          Status
-        </p>
+        <p className="text-[13px] font-bold text-foreground">Status</p>
         <Controller
           name="status"
           control={control}
           render={({ field }) => (
-            <RadioGroup
-              aria-labelledby={statusLabelId}
+            <RadioOptionGroup
+              options={STATUS_OPTIONS}
               value={field.value}
-              onValueChange={field.onChange}
-              className="flex w-auto gap-2"
-            >
-              {STATUS_OPTIONS.map((option) => (
-                <label
-                  key={option.value}
-                  htmlFor={`edit-depot-status-${option.value}`}
-                  className={cn(
-                    "flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition-colors",
-                    field.value === option.value
-                      ? STATUS_SELECTED_CLASSES[option.value]
-                      : STATUS_UNSELECTED,
-                  )}
-                >
-                  <RadioGroupItem
-                    value={option.value}
-                    id={`edit-depot-status-${option.value}`}
-                    className={cn(
-                      "pointer-events-none size-3",
-                      STATUS_INDICATOR_CLASSES[option.value],
-                    )}
-                  />
-                  {option.label}
-                </label>
-              ))}
-            </RadioGroup>
+              onChange={field.onChange}
+              idPrefix="edit-depot-status"
+              size="sm"
+            />
           )}
         />
       </div>

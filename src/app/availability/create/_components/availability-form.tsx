@@ -9,7 +9,7 @@ import { PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,7 +21,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { cn } from "@/lib/utils";
 import {
   Combobox,
   ComboboxContent,
@@ -43,40 +42,40 @@ type FormValues = {
   offeringMode: OfferingMode;
 };
 
-const AVAILABLE_OPTIONS: { value: boolean; label: string }[] = [
-  { value: true, label: "Available" },
-  { value: false, label: "Unavailable" },
+const AVAILABLE_OPTIONS: RadioOption<"true" | "false">[] = [
+  {
+    value: "true",
+    label: "Available",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "false",
+    label: "Unavailable",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
 ];
 
-const AVAILABLE_SELECTED_CLASSES: Record<string, string> = {
-  true: "border-primary bg-secondary text-secondary-foreground",
-  false: "border-status-draft bg-status-draft-subtle text-status-draft",
-};
-
-const AVAILABLE_INDICATOR_CLASSES: Record<string, string> = {
-  true: "",
-  false: "data-checked:border-status-draft data-checked:bg-status-draft",
-};
-
-const OFFERING_MODE_OPTIONS: { value: OfferingMode; label: string }[] = [
-  { value: "MANDATORY", label: "Mandatory" },
-  { value: "OPT_IN", label: "Opt-in" },
-  { value: "OPT_OUT", label: "Opt-out" },
+const OFFERING_MODE_OPTIONS: RadioOption<OfferingMode>[] = [
+  {
+    value: "MANDATORY",
+    label: "Mandatory",
+    selectedClassName: "border-destructive bg-destructive/10 text-destructive",
+    indicatorClassName: "data-checked:border-destructive data-checked:bg-destructive",
+  },
+  {
+    value: "OPT_IN",
+    label: "Opt-in",
+    selectedClassName: "border-blue-300 bg-blue-100 text-blue-700",
+    indicatorClassName: "data-checked:border-blue-500 data-checked:bg-blue-500",
+  },
+  {
+    value: "OPT_OUT",
+    label: "Opt-out",
+    selectedClassName: "border-purple-300 bg-purple-100 text-purple-700",
+    indicatorClassName: "data-checked:border-purple-500 data-checked:bg-purple-500",
+  },
 ];
-
-const OFFERING_SELECTED_CLASSES: Record<OfferingMode, string> = {
-  MANDATORY: "border-destructive bg-destructive/10 text-destructive",
-  OPT_IN: "border-blue-300 bg-blue-100 text-blue-700",
-  OPT_OUT: "border-purple-300 bg-purple-100 text-purple-700",
-};
-
-const OFFERING_INDICATOR_CLASSES: Record<OfferingMode, string> = {
-  MANDATORY: "data-checked:border-destructive data-checked:bg-destructive",
-  OPT_IN: "data-checked:border-blue-500 data-checked:bg-blue-500",
-  OPT_OUT: "data-checked:border-purple-500 data-checked:bg-purple-500",
-};
-
-const UNSELECTED = "border-border bg-card text-muted-foreground";
 
 const DEFAULT_VALUES: FormValues = {
   productId: null,
@@ -281,34 +280,12 @@ export function AvailabilityForm() {
             name="available"
             control={control}
             render={({ field }) => (
-              <RadioGroup
-                value={String(field.value)}
-                onValueChange={(v) => field.onChange(v === "true")}
-                className="flex flex-wrap gap-2"
-              >
-                {AVAILABLE_OPTIONS.map(({ value, label }) => (
-                  <div
-                    key={String(value)}
-                    onClick={() => field.onChange(value)}
-                    className={cn(
-                      "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
-                      field.value === value
-                        ? AVAILABLE_SELECTED_CLASSES[String(value)]
-                        : UNSELECTED,
-                    )}
-                  >
-                    <RadioGroupItem
-                      value={String(value)}
-                      id={`available-${value}`}
-                      className={cn(
-                        "pointer-events-none",
-                        AVAILABLE_INDICATOR_CLASSES[String(value)],
-                      )}
-                    />
-                    {label}
-                  </div>
-                ))}
-              </RadioGroup>
+              <RadioOptionGroup
+                options={AVAILABLE_OPTIONS}
+                value={String(field.value) as "true" | "false"}
+                onChange={(v) => field.onChange(v === "true")}
+                idPrefix="create-availability-available"
+              />
             )}
           />
         </div>
@@ -322,29 +299,12 @@ export function AvailabilityForm() {
             name="offeringMode"
             control={control}
             render={({ field }) => (
-              <RadioGroup
+              <RadioOptionGroup
+                options={OFFERING_MODE_OPTIONS}
                 value={field.value}
-                onValueChange={field.onChange}
-                className="flex flex-wrap gap-2"
-              >
-                {OFFERING_MODE_OPTIONS.map(({ value, label }) => (
-                  <div
-                    key={value}
-                    onClick={() => field.onChange(value)}
-                    className={cn(
-                      "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
-                      field.value === value ? OFFERING_SELECTED_CLASSES[value] : UNSELECTED,
-                    )}
-                  >
-                    <RadioGroupItem
-                      value={value}
-                      id={`offeringMode-${value}`}
-                      className={cn("pointer-events-none", OFFERING_INDICATOR_CLASSES[value])}
-                    />
-                    {label}
-                  </div>
-                ))}
-              </RadioGroup>
+                onChange={field.onChange}
+                idPrefix="create-availability-offeringMode"
+              />
             )}
           />
         </div>

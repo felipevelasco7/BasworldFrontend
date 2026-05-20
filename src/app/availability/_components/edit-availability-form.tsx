@@ -7,9 +7,8 @@ import type { ProductAvailability, OfferingMode } from "@/lib/types/product";
 import { updateProductAvailability } from "@/lib/api/products";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import { EditFormShell } from "@/components/shared/edit-form-shell";
-import { cn } from "@/lib/utils";
 
 type FormValues = {
   stockQuantity: string;
@@ -19,40 +18,40 @@ type FormValues = {
   offeringMode: OfferingMode;
 };
 
-const AVAILABLE_OPTIONS: { value: boolean; label: string }[] = [
-  { value: true, label: "Available" },
-  { value: false, label: "Unavailable" },
+const AVAILABLE_OPTIONS: RadioOption<"true" | "false">[] = [
+  {
+    value: "true",
+    label: "Available",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "false",
+    label: "Unavailable",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
 ];
 
-const AVAILABLE_SELECTED_CLASSES: Record<string, string> = {
-  true: "border-primary bg-secondary text-secondary-foreground",
-  false: "border-status-draft bg-status-draft-subtle text-status-draft",
-};
-
-const AVAILABLE_INDICATOR_CLASSES: Record<string, string> = {
-  true: "",
-  false: "data-checked:border-status-draft data-checked:bg-status-draft",
-};
-
-const OFFERING_MODE_OPTIONS: { value: OfferingMode; label: string }[] = [
-  { value: "MANDATORY", label: "Mandatory" },
-  { value: "OPT_IN", label: "Opt-in" },
-  { value: "OPT_OUT", label: "Opt-out" },
+const OFFERING_MODE_OPTIONS: RadioOption<OfferingMode>[] = [
+  {
+    value: "MANDATORY",
+    label: "Mandatory",
+    selectedClassName: "border-destructive bg-destructive/10 text-destructive",
+    indicatorClassName: "data-checked:border-destructive data-checked:bg-destructive",
+  },
+  {
+    value: "OPT_IN",
+    label: "Opt-in",
+    selectedClassName: "border-blue-300 bg-blue-100 text-blue-700",
+    indicatorClassName: "data-checked:border-blue-500 data-checked:bg-blue-500",
+  },
+  {
+    value: "OPT_OUT",
+    label: "Opt-out",
+    selectedClassName: "border-purple-300 bg-purple-100 text-purple-700",
+    indicatorClassName: "data-checked:border-purple-500 data-checked:bg-purple-500",
+  },
 ];
-
-const OFFERING_SELECTED_CLASSES: Record<OfferingMode, string> = {
-  MANDATORY: "border-destructive bg-destructive/10 text-destructive",
-  OPT_IN: "border-blue-300 bg-blue-100 text-blue-700",
-  OPT_OUT: "border-purple-300 bg-purple-100 text-purple-700",
-};
-
-const OFFERING_INDICATOR_CLASSES: Record<OfferingMode, string> = {
-  MANDATORY: "data-checked:border-destructive data-checked:bg-destructive",
-  OPT_IN: "data-checked:border-blue-500 data-checked:bg-blue-500",
-  OPT_OUT: "data-checked:border-purple-500 data-checked:bg-purple-500",
-};
-
-const UNSELECTED = "border-border bg-card text-muted-foreground";
 
 interface EditAvailabilityFormProps {
   availability: ProductAvailability;
@@ -177,32 +176,13 @@ export function EditAvailabilityForm({
           name="available"
           control={control}
           render={({ field }) => (
-            <RadioGroup
-              value={String(field.value)}
-              onValueChange={(v) => field.onChange(v === "true")}
-              className="flex w-auto gap-2"
-            >
-              {AVAILABLE_OPTIONS.map(({ value, label }) => (
-                <div
-                  key={String(value)}
-                  onClick={() => field.onChange(value)}
-                  className={cn(
-                    "flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition-colors",
-                    field.value === value ? AVAILABLE_SELECTED_CLASSES[String(value)] : UNSELECTED,
-                  )}
-                >
-                  <RadioGroupItem
-                    value={String(value)}
-                    id={`edit-available-${value}`}
-                    className={cn(
-                      "pointer-events-none size-3",
-                      AVAILABLE_INDICATOR_CLASSES[String(value)],
-                    )}
-                  />
-                  {label}
-                </div>
-              ))}
-            </RadioGroup>
+            <RadioOptionGroup
+              options={AVAILABLE_OPTIONS}
+              value={String(field.value) as "true" | "false"}
+              onChange={(v) => field.onChange(v === "true")}
+              idPrefix="edit-availability-available"
+              size="sm"
+            />
           )}
         />
       </div>
@@ -214,29 +194,13 @@ export function EditAvailabilityForm({
           name="offeringMode"
           control={control}
           render={({ field }) => (
-            <RadioGroup
+            <RadioOptionGroup
+              options={OFFERING_MODE_OPTIONS}
               value={field.value}
-              onValueChange={field.onChange}
-              className="flex w-auto gap-2"
-            >
-              {OFFERING_MODE_OPTIONS.map(({ value, label }) => (
-                <div
-                  key={value}
-                  onClick={() => field.onChange(value)}
-                  className={cn(
-                    "flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition-colors",
-                    field.value === value ? OFFERING_SELECTED_CLASSES[value] : UNSELECTED,
-                  )}
-                >
-                  <RadioGroupItem
-                    value={value}
-                    id={`edit-offeringMode-${value}`}
-                    className={cn("pointer-events-none size-3", OFFERING_INDICATOR_CLASSES[value])}
-                  />
-                  {label}
-                </div>
-              ))}
-            </RadioGroup>
+              onChange={field.onChange}
+              idPrefix="edit-availability-offeringMode"
+              size="sm"
+            />
           )}
         />
       </div>

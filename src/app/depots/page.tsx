@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { DatatableActions } from "@/components/shared/datatable-actions";
-import { DepotDetailsCard } from "@/components/depots/depot-details-card";
+import { DepotDetailsCard } from "@/app/depots/_components/depot-details-card";
 import { EditCountrySheet } from "@/components/shared/edit-country-sheet";
 import type { Depot } from "@/lib/types/depot";
 import { getAllDepots, deleteDepot, getDepotById } from "@/lib/api/depots";

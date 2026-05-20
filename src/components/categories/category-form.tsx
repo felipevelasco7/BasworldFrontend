@@ -12,10 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { cn } from "@/lib/utils";
-
-type FormStatus = "active" | "inactive";
+import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 
 interface CategoryFormProps {
   onSubmit: (data: CreateCategoryInput) => Promise<void>;
@@ -23,22 +20,19 @@ interface CategoryFormProps {
   initialData?: CreateCategoryInput;
 }
 
-const STATUS_OPTIONS: { value: FormStatus; label: string }[] = [
-  { value: "active", label: "Active" },
-  { value: "inactive", label: "Inactive" },
+const STATUS_OPTIONS: RadioOption<"true" | "false">[] = [
+  {
+    value: "true",
+    label: "Active",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "false",
+    label: "Inactive",
+    selectedClassName: "border-muted-foreground bg-muted text-foreground",
+    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
+  },
 ];
-
-const STATUS_SELECTED_CLASSES: Record<FormStatus, string> = {
-  active: "border-primary bg-secondary text-secondary-foreground",
-  inactive: "border-muted-foreground bg-muted text-foreground",
-};
-
-const STATUS_INDICATOR_CLASSES: Record<FormStatus, string> = {
-  active: "",
-  inactive: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
-};
-
-const STATUS_UNSELECTED = "border-border bg-card text-muted-foreground";
 
 export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormProps) {
   const {
@@ -108,36 +102,12 @@ export function CategoryForm({ onSubmit, isLoading, initialData }: CategoryFormP
           name="isActive"
           control={control}
           render={({ field }) => (
-            <RadioGroup
+            <RadioOptionGroup
+              options={STATUS_OPTIONS}
               value={field.value ? "true" : "false"}
-              onValueChange={(value) => field.onChange(value === "true")}
-              className="flex flex-wrap gap-2"
-              aria-invalid={!!errors.isActive}
-            >
-              {STATUS_OPTIONS.map(({ value, label }) => {
-                const radioValue = value === "active" ? "true" : "false";
-
-                return (
-                  <label
-                    key={value}
-                    htmlFor={`category-status-${value}`}
-                    className={cn(
-                      "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
-                      field.value === (value === "active")
-                        ? STATUS_SELECTED_CLASSES[value]
-                        : STATUS_UNSELECTED,
-                    )}
-                  >
-                    <RadioGroupItem
-                      value={radioValue}
-                      id={`category-status-${value}`}
-                      className={cn("pointer-events-none", STATUS_INDICATOR_CLASSES[value])}
-                    />
-                    {label}
-                  </label>
-                );
-              })}
-            </RadioGroup>
+              onChange={(v) => field.onChange(v === "true")}
+              idPrefix="category-status"
+            />
           )}
         />
       </div>

@@ -23,7 +23,7 @@ import { getCategories, getSubcategoriesByCategory } from "@/lib/api/categories"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import { EditFormShell } from "@/components/shared/edit-form-shell";
 import {
   Combobox,
@@ -33,7 +33,6 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { cn } from "@/lib/utils";
 
 type FormStatus = "active" | "draft" | "archived";
 
@@ -52,25 +51,25 @@ const PRODUCT_TYPE_MAP: Record<string, ProductType> = {
   Services: "SERVICE",
 };
 
-const STATUS_OPTIONS: { value: FormStatus; label: string }[] = [
-  { value: "active", label: "Active" },
-  { value: "draft", label: "Draft" },
-  { value: "archived", label: "Archived" },
+const STATUS_OPTIONS: RadioOption<FormStatus>[] = [
+  {
+    value: "active",
+    label: "Active",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "draft",
+    label: "Draft",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
+  {
+    value: "archived",
+    label: "Archived",
+    selectedClassName: "border-muted-foreground bg-muted text-foreground",
+    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
+  },
 ];
-
-const STATUS_SELECTED_CLASSES: Record<FormStatus, string> = {
-  active: "border-primary bg-secondary text-secondary-foreground",
-  draft: "border-status-draft bg-status-draft-subtle text-status-draft",
-  archived: "border-muted-foreground bg-muted text-foreground",
-};
-
-const STATUS_INDICATOR_CLASSES: Record<FormStatus, string> = {
-  active: "",
-  draft: "data-checked:border-status-draft data-checked:bg-status-draft",
-  archived: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
-};
-
-const STATUS_UNSELECTED = "border-border bg-card text-muted-foreground";
 
 interface EditProductFormProps {
   product: Product;
@@ -461,29 +460,13 @@ export function EditProductForm({
             name="status"
             control={control}
             render={({ field }) => (
-              <RadioGroup
+              <RadioOptionGroup
+                options={STATUS_OPTIONS}
                 value={field.value}
-                onValueChange={field.onChange}
-                className="flex w-auto flex-wrap gap-2"
-              >
-                {STATUS_OPTIONS.map(({ value, label }) => (
-                  <div
-                    key={value}
-                    onClick={() => field.onChange(value)}
-                    className={cn(
-                      "flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition-colors",
-                      field.value === value ? STATUS_SELECTED_CLASSES[value] : STATUS_UNSELECTED,
-                    )}
-                  >
-                    <RadioGroupItem
-                      value={value}
-                      id={`edit-status-${value}`}
-                      className={cn("pointer-events-none size-3", STATUS_INDICATOR_CLASSES[value])}
-                    />
-                    {label}
-                  </div>
-                ))}
-              </RadioGroup>
+                onChange={field.onChange}
+                idPrefix="edit-product-status"
+                size="sm"
+              />
             )}
           />
         </div>
