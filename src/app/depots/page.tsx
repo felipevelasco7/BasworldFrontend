@@ -6,14 +6,13 @@ import { Plus, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { DatatableActions } from "@/components/shared/datatable-actions";
 import { DepotDetailsCard } from "@/app/depots/_components/depot-details-card";
-import { EditCountrySheet } from "@/components/shared/edit-country-sheet";
+import { CountryForm } from "@/app/depots/_components/country-form";
 import type { Depot } from "@/lib/types/depot";
 import { getAllDepots, deleteDepot, getDepotById } from "@/lib/api/depots";
 import { DEPOT_STATUS_CONFIG } from "@/lib/types/depot";
 import { Badge } from "@/components/ui/badge";
 import type { Country } from "@/lib/types/country";
 import { deleteCountry, getCountries } from "@/lib/api/countries";
-import { CreateCountrySheet } from "@/components/shared/create-country-sheet";
 
 export default function DepotsPage() {
   const [countries, setCountries] = useState<Country[]>([]);
@@ -26,6 +25,7 @@ export default function DepotsPage() {
   const [isDepotEditing, setIsDepotEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [editingCountry, setEditingCountry] = useState<Country | null>(null);
+  const [showCreateCountry, setShowCreateCountry] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -145,13 +145,14 @@ export default function DepotsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <CreateCountrySheet
-            triggerLabel="Add country"
-            triggerClassName="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
-            onCountryCreated={(country) => {
-              setCountries((prev) => [...prev, country]);
-            }}
-          />
+          <Button
+            type="button"
+            className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
+            onClick={() => setShowCreateCountry(true)}
+          >
+            <Plus size={14} strokeWidth={2.5} />
+            Add country
+          </Button>
           <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold">
             <Link href="/depots/create">
               <Plus size={14} strokeWidth={2.5} />
@@ -258,15 +259,19 @@ export default function DepotsPage() {
         )}
       </div>
 
-      {/* Country edit sheet — controlled, opened via DatatableActions onEdit */}
+      {showCreateCountry && (
+        <CountryForm
+          mode="create"
+          onCreated={(country) => setCountries((prev) => [...prev, country])}
+          onClose={() => setShowCreateCountry(false)}
+        />
+      )}
+
       {editingCountry && (
-        <EditCountrySheet
+        <CountryForm
+          mode="edit"
           country={editingCountry}
-          open={true}
-          onOpenChange={(open) => {
-            if (!open) setEditingCountry(null);
-          }}
-          onCountryUpdated={(updatedCountry) => {
+          onUpdated={(updatedCountry) => {
             setCountries((prev) =>
               prev.map((item) => (item.id === updatedCountry.id ? updatedCountry : item)),
             );
@@ -275,6 +280,7 @@ export default function DepotsPage() {
             }
             setEditingCountry(null);
           }}
+          onClose={() => setEditingCountry(null)}
         />
       )}
 
@@ -297,10 +303,15 @@ export default function DepotsPage() {
                   initialEditing={openInEditMode}
                   onEditingChange={setIsDepotEditing}
                   onClose={() => setSelectedDepot(null)}
-                  onUpdated={() => {
-                    loadData();
-                    getDepotById(String(selectedDepot.id))
-                      .then((updated) => setSelectedDepot(updated))
+                  onUpdated={(updated) => {
+                    setSelectedDepot(updated);
+                    setDepots((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+                    // Background refresh to pick up server-side fields (e.g. updatedAt)
+                    getDepotById(String(updated.id))
+                      .then((fresh) => {
+                        setSelectedDepot(fresh);
+                        setDepots((prev) => prev.map((d) => (d.id === fresh.id ? fresh : d)));
+                      })
                       .catch(console.error);
                   }}
                 />

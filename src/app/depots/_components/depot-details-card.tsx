@@ -5,13 +5,13 @@ import type { Depot } from "@/lib/types/depot";
 import type { Country } from "@/lib/types/country";
 import { DEPOT_STATUS_CONFIG } from "@/lib/types/depot";
 import { Badge } from "@/components/ui/badge";
-import { DetailsCard, DetailsCardRow } from "@/components/shared/details-card";
+import { EntityCard, EntityCardRow } from "@/components/shared/entity-card";
 import { EditDepotForm } from "./edit-depot-form";
 
 interface DepotDetailsCardProps {
   depot: Depot;
   country: Country;
-  onUpdated?: () => void;
+  onUpdated?: (updated: Depot) => void;
   onEditingChange?: (isEditing: boolean) => void;
   onClose?: () => void;
   initialEditing?: boolean;
@@ -58,9 +58,9 @@ export function DepotDetailsCard({
         depot={currentDepot}
         country={country}
         onSaved={(updatedDepot) => {
-          setCurrentDepot((prev) => ({ ...prev, ...updatedDepot }));
+          setCurrentDepot(updatedDepot);
           setEditing(false);
-          onUpdated?.();
+          onUpdated?.(updatedDepot);
         }}
         onCancel={() => setEditing(false)}
       />
@@ -70,7 +70,8 @@ export function DepotDetailsCard({
   const statusConfig = DEPOT_STATUS_CONFIG[currentDepot.status] ?? {};
 
   return (
-    <DetailsCard
+    <EntityCard
+      mode="view"
       title={currentDepot.name}
       badge={
         <Badge variant={statusConfig.variant} className={statusConfig.className}>
@@ -80,18 +81,18 @@ export function DepotDetailsCard({
       onEdit={() => setEditing(true)}
       onClose={onClose}
     >
-      <DetailsCardRow label="Country">
+      <EntityCardRow label="Country">
         <div className="flex flex-col items-end gap-1">
           <span>{country.name}</span>
           <span className="text-[12px] text-muted-foreground">{country.currency}</span>
         </div>
-      </DetailsCardRow>
-      <DetailsCardRow label="Description">{currentDepot.description || "—"}</DetailsCardRow>
-      <DetailsCardRow label="Location">{currentDepot.location || "—"}</DetailsCardRow>
-      <DetailsCardRow label="Created at">{formatDate(currentDepot.createdAt)}</DetailsCardRow>
-      <DetailsCardRow label="Updated at" last>
+      </EntityCardRow>
+      <EntityCardRow label="Description">{currentDepot.description || "—"}</EntityCardRow>
+      <EntityCardRow label="Location">{currentDepot.location || "—"}</EntityCardRow>
+      <EntityCardRow label="Created at">{formatDate(currentDepot.createdAt)}</EntityCardRow>
+      <EntityCardRow label="Updated at" last>
         {formatDate(currentDepot.updatedAt)}
-      </DetailsCardRow>
-    </DetailsCard>
+      </EntityCardRow>
+    </EntityCard>
   );
 }

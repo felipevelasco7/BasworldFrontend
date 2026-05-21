@@ -4,7 +4,7 @@ import React, { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,8 +41,8 @@ import { createProduct } from "@/lib/api/products";
 import { getCategories, getSubcategoriesByCategory } from "@/lib/api/categories";
 import { useCategories } from "@/hooks/useCategories";
 import { useSubcategories } from "@/hooks/useSubcategories";
-import { CategoryForm } from "@/components/categories/category-form";
-import { SubcategoryForm } from "@/components/categories/subcategory-form";
+import { CategoryForm } from "@/app/categories/_components/category-form";
+import { SubcategoryForm } from "@/app/categories/_components/subcategory-form";
 import type { ProductType, Category, Subcategory } from "@/lib/types";
 import type { CreateCategoryInput, CreateSubcategoryInput } from "@/lib/types";
 
@@ -519,57 +519,27 @@ export function CreateProductForm() {
 
       {/* Modal - Create Category */}
       {showCreateCategory && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg p-6 w-96 shadow-lg border border-border">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold">Create Category</h2>
-              <button
-                onClick={() => setShowCreateCategory(false)}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <CategoryForm
-              onSubmit={handleCreateCategory}
-              isLoading={false}
-              initialData={
-                {
-                  name: "",
-                  productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
-                  isActive: true,
-                } as CreateCategoryInput
-              }
-            />
-          </div>
-        </div>
+        <CategoryForm
+          onSubmit={handleCreateCategory}
+          onClose={() => setShowCreateCategory(false)}
+          initialData={
+            {
+              name: "",
+              productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
+              isActive: true,
+            } as CreateCategoryInput
+          }
+        />
       )}
 
       {/* Modal - Create Subcategory */}
       {showCreateSubcategory && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg p-6 w-96 shadow-lg border border-border">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold">Create Subcategory</h2>
-              <button
-                onClick={() => setShowCreateSubcategory(false)}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <SubcategoryForm
-              categories={categories}
-              defaultCategoryId={Number(selectedCategoryId) || undefined}
-              defaultName=""
-              defaultIsActive={true}
-              onSubmit={handleCreateSubcategory}
-              onCancel={() => setShowCreateSubcategory(false)}
-              isLoading={false}
-              isEditing={false}
-            />
-          </div>
-        </div>
+        <SubcategoryForm
+          categories={categories}
+          defaultCategoryId={Number(selectedCategoryId) || undefined}
+          onSubmit={handleCreateSubcategory}
+          onClose={() => setShowCreateSubcategory(false)}
+        />
       )}
     </>
   );

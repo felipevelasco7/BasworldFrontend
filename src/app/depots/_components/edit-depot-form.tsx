@@ -8,7 +8,7 @@ import type { Country } from "@/lib/types/country";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
-import { EditFormShell } from "@/components/shared/edit-form-shell";
+import { EntityCard, EntityCardNameInput, EntityCardRow } from "@/components/shared/entity-card";
 
 type FormValues = {
   name: string;
@@ -34,7 +34,7 @@ const STATUS_OPTIONS: RadioOption<DepotStatus>[] = [
 type EditDepotFormProps = Readonly<{
   depot: Depot;
   country: Country;
-  onSaved: (updatedDepot: Pick<Depot, "name" | "description" | "location" | "status">) => void;
+  onSaved: (updatedDepot: Depot) => void;
   onCancel: () => void;
 }>;
 
@@ -64,6 +64,7 @@ export function EditDepotForm({ depot, country, onSaved, onCancel }: EditDepotFo
       });
       toast.success("Depot updated");
       onSaved({
+        ...depot,
         name: data.name,
         description: data.description,
         location: data.location,
@@ -77,52 +78,39 @@ export function EditDepotForm({ depot, country, onSaved, onCancel }: EditDepotFo
   }
 
   return (
-    <EditFormShell
+    <EntityCard
+      mode="edit"
       header={
-        <div className="flex flex-col gap-1">
-          <Input
-            autoComplete="organization"
-            className="h-9.5 text-lg font-bold"
-            aria-invalid={!!errors.name}
-            {...register("name", { required: "Depot name is required." })}
-          />
-          {errors.name && <p className="text-[11.5px] text-destructive">{errors.name.message}</p>}
-        </div>
+        <EntityCardNameInput
+          autoComplete="organization"
+          error={errors.name?.message}
+          {...register("name", { required: "Depot name is required." })}
+        />
       }
-      onCancel={onCancel}
       onSave={handleSubmit(onSubmit)}
+      onCancel={onCancel}
       isSaving={isSubmitting}
     >
-      {/* Description */}
-      <div className="flex items-start justify-between border-b border-border py-3">
-        <p className="text-[13px] font-bold text-foreground">Description</p>
-        <div className="flex w-64 flex-col gap-1">
-          <Textarea
-            className="min-h-15 text-[13.5px]"
-            autoComplete="off"
-            {...register("description")}
-          />
-        </div>
-      </div>
+      <EntityCardRow label="Description" align="start">
+        <Textarea
+          className="min-h-15 w-64 text-[13.5px]"
+          autoComplete="off"
+          {...register("description")}
+        />
+      </EntityCardRow>
 
-      {/* Location */}
-      <div className="flex items-center justify-between border-b border-border py-3">
-        <p className="text-[13px] font-bold text-foreground">Location</p>
+      <EntityCardRow label="Location">
         <Input className="h-8 w-64 text-[13px]" autoComplete="off" {...register("location")} />
-      </div>
+      </EntityCardRow>
 
-      {/* Country (read-only) */}
-      <div className="flex items-center justify-between border-b border-border py-3">
-        <p className="text-[13px] font-bold text-foreground">Country</p>
+      <EntityCardRow label="Country">
         <div className="flex flex-col items-end gap-1">
           <span className="text-[13px] text-foreground">{country.name}</span>
           <span className="text-[12px] text-muted-foreground">{country.currency}</span>
         </div>
-      </div>
+      </EntityCardRow>
 
-      {/* Status */}
-      <div className="flex items-center justify-between py-3">
-        <p className="text-[13px] font-bold text-foreground">Status</p>
+      <EntityCardRow label="Status" last>
         <Controller
           name="status"
           control={control}
@@ -136,7 +124,7 @@ export function EditDepotForm({ depot, country, onSaved, onCancel }: EditDepotFo
             />
           )}
         />
-      </div>
-    </EditFormShell>
+      </EntityCardRow>
+    </EntityCard>
   );
 }

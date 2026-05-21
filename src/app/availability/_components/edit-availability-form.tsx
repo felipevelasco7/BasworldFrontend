@@ -8,7 +8,7 @@ import { updateProductAvailability } from "@/lib/api/products";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
-import { EditFormShell } from "@/components/shared/edit-form-shell";
+import { EntityCard, EntityCardRow } from "@/components/shared/entity-card";
 
 type FormValues = {
   stockQuantity: string;
@@ -102,7 +102,8 @@ export function EditAvailabilityForm({
   }
 
   return (
-    <EditFormShell
+    <EntityCard
+      mode="edit"
       header={
         <div className="flex flex-col items-start gap-1">
           <div className="flex flex-row items-center gap-3">
@@ -121,57 +122,38 @@ export function EditAvailabilityForm({
           <p className="text-sm text-muted-foreground">{availability.depotName}</p>
         </div>
       }
-      onCancel={onCancel}
       onSave={handleSubmit(onSubmit)}
+      onCancel={onCancel}
       isSaving={isSubmitting}
     >
-      {/* Stock quantity */}
-      <div className="flex items-center justify-between border-b border-border py-3">
-        <p className="text-[13px] font-bold text-foreground">Stock quantity</p>
-        <div className="flex flex-col items-end gap-1">
-          <Input
-            type="number"
-            className="h-8 w-32 text-[13px]"
-            aria-invalid={!!errors.stockQuantity}
-            {...register("stockQuantity", { required: "Required." })}
-          />
-          {errors.stockQuantity && (
-            <p className="text-[11px] text-destructive">{errors.stockQuantity.message}</p>
-          )}
-        </div>
-      </div>
+      <EntityCardRow label="Stock quantity" error={errors.stockQuantity?.message}>
+        <Input
+          type="number"
+          className="h-8 w-32 text-[13px]"
+          aria-invalid={!!errors.stockQuantity}
+          {...register("stockQuantity", { required: "Required." })}
+        />
+      </EntityCardRow>
 
-      {/* Cost */}
-      <div className="flex items-center justify-between border-b border-border py-3">
-        <p className="text-[13px] font-bold text-foreground">Cost</p>
-        <div className="flex flex-col items-end gap-1">
-          <Input
-            type="number"
-            className="h-8 w-32 text-[13px]"
-            aria-invalid={!!errors.cost}
-            {...register("cost", { required: "Required." })}
-          />
-          {errors.cost && <p className="text-[11px] text-destructive">{errors.cost.message}</p>}
-        </div>
-      </div>
+      <EntityCardRow label="Cost" error={errors.cost?.message}>
+        <Input
+          type="number"
+          className="h-8 w-32 text-[13px]"
+          aria-invalid={!!errors.cost}
+          {...register("cost", { required: "Required." })}
+        />
+      </EntityCardRow>
 
-      {/* Price */}
-      <div className="flex items-center justify-between border-b border-border py-3">
-        <p className="text-[13px] font-bold text-foreground">Price</p>
-        <div className="flex flex-col items-end gap-1">
-          <Input
-            type="number"
-            className="h-8 w-32 text-[13px]"
-            aria-invalid={!!errors.price}
-            {...register("price", { required: "Required." })}
-          />
-          {errors.price && <p className="text-[11px] text-destructive">{errors.price.message}</p>}
-        </div>
-      </div>
+      <EntityCardRow label="Price" error={errors.price?.message}>
+        <Input
+          type="number"
+          className="h-8 w-32 text-[13px]"
+          aria-invalid={!!errors.price}
+          {...register("price", { required: "Required." })}
+        />
+      </EntityCardRow>
 
-      {/* Available */}
-      <div className="flex items-center justify-between border-b border-border py-3">
-        <p className="text-[13px] font-bold text-foreground">Available</p>
+      <EntityCardRow label="Available">
         <Controller
           name="available"
           control={control}
@@ -185,11 +167,9 @@ export function EditAvailabilityForm({
             />
           )}
         />
-      </div>
+      </EntityCardRow>
 
-      {/* Offering mode */}
-      <div className="flex items-center justify-between py-3">
-        <p className="text-[13px] font-bold text-foreground">Offering mode</p>
+      <EntityCardRow label="Offering mode" last>
         <Controller
           name="offeringMode"
           control={control}
@@ -203,7 +183,7 @@ export function EditAvailabilityForm({
             />
           )}
         />
-      </div>
-    </EditFormShell>
+      </EntityCardRow>
+    </EntityCard>
   );
 }

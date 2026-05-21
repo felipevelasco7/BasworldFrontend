@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import type { Category, CreateCategoryInput, UpdateCategoryInput } from "@/lib/types";
+import type { Category, CreateCategoryInput, UpdateCategoryInput, Subcategory } from "@/lib/types";
 import * as categoryApi from "@/lib/api/categories";
 import { toast } from "sonner";
 
@@ -14,6 +14,9 @@ interface UseCategoriesReturn {
   updateCategory: (id: number, input: UpdateCategoryInput) => Promise<Category | null>;
   deleteCategory: (id: number) => Promise<boolean>;
   toggleCategoryActive: (id: number, isActive: boolean) => Promise<Category | null>;
+  patchSubcategory: (categoryId: number, updatedSub: Subcategory) => void;
+  addSubcategoryToCategory: (categoryId: number, newSub: Subcategory) => void;
+  removeSubcategoryFromCategory: (categoryId: number, subcategoryId: number) => void;
 }
 
 export function useCategories(): UseCategoriesReturn {
@@ -90,6 +93,44 @@ export function useCategories(): UseCategoriesReturn {
     }
   }, []);
 
+  const patchSubcategory = useCallback((categoryId: number, updatedSub: Subcategory) => {
+    setCategories((prev) =>
+      prev.map((cat) =>
+        cat.id === categoryId
+          ? {
+              ...cat,
+              subcategories: (cat.subcategories ?? []).map((s) =>
+                s.id === updatedSub.id ? updatedSub : s,
+              ),
+            }
+          : cat,
+      ),
+    );
+  }, []);
+
+  const addSubcategoryToCategory = useCallback((categoryId: number, newSub: Subcategory) => {
+    setCategories((prev) =>
+      prev.map((cat) =>
+        cat.id === categoryId
+          ? { ...cat, subcategories: [...(cat.subcategories ?? []), newSub] }
+          : cat,
+      ),
+    );
+  }, []);
+
+  const removeSubcategoryFromCategory = useCallback((categoryId: number, subcategoryId: number) => {
+    setCategories((prev) =>
+      prev.map((cat) =>
+        cat.id === categoryId
+          ? {
+              ...cat,
+              subcategories: (cat.subcategories ?? []).filter((s) => s.id !== subcategoryId),
+            }
+          : cat,
+      ),
+    );
+  }, []);
+
   return {
     categories,
     loading,
@@ -99,5 +140,8 @@ export function useCategories(): UseCategoriesReturn {
     updateCategory,
     deleteCategory,
     toggleCategoryActive,
+    patchSubcategory,
+    addSubcategoryToCategory,
+    removeSubcategoryFromCategory,
   };
 }

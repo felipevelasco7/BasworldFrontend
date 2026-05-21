@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { useSubcategories } from "@/hooks/useSubcategories";
-import { CategoryForm } from "@/components/categories/category-form";
-import { SubcategoryForm } from "@/components/categories/subcategory-form";
+import { CategoryForm } from "@/app/categories/_components/category-form";
+import { SubcategoryForm } from "@/app/categories/_components/subcategory-form";
 import type {
   CreateCategoryInput,
   Category,
@@ -15,14 +15,23 @@ import type {
 import { PRODUCT_TYPE_LABEL_TO_ENUM } from "@/lib/types/product";
 import type { FilterOptions } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import SearchFilter from "@/components/shared/productfilter";
 import type { Column } from "@/components/shared/datatable";
 import { ProductTypeTreeSection } from "@/components/categories/product-type-tree-section";
 
 export default function CategoriesPage() {
-  const { categories, loading, fetchCategories, createCategory, deleteCategory, updateCategory } =
-    useCategories();
+  const {
+    categories,
+    loading,
+    fetchCategories,
+    createCategory,
+    deleteCategory,
+    updateCategory,
+    patchSubcategory,
+    addSubcategoryToCategory,
+    removeSubcategoryFromCategory,
+  } = useCategories();
   const {
     createSubcategory: createSubcategoryApi,
     updateSubcategory,
@@ -109,7 +118,8 @@ export default function CategoriesPage() {
   const [initialCategoryData, setInitialCategoryData] = useState<CreateCategoryInput | null>(null);
 
   const handleCreateCategory = async (data: CreateCategoryInput) => {
-    await createCategory(data);
+    const result = await createCategory(data);
+    if (!result) return;
     setShowForm(false);
   };
 
@@ -124,43 +134,48 @@ export default function CategoriesPage() {
   };
 
   const handleEditCategory = async (data: CreateCategoryInput) => {
-    if (editingCategory) {
-      await updateCategory(editingCategory.id, data);
-      setEditingCategory(null);
-      setShowForm(false);
-      await fetchCategories();
-    }
+    if (!editingCategory) return;
+    const result = await updateCategory(editingCategory.id, data);
+    if (!result) return;
+    setEditingCategory(null);
+    setShowForm(false);
+    // No fetchCategories() needed — hook already updated categories state immediately
   };
 
   const handleDeleteCategory = async (id: number) => {
-    await deleteCategory(id);
-    await fetchCategories();
+    const success = await deleteCategory(id);
+    if (!success) return;
+    // Hook already removed the category from categories state
   };
 
   const handleDeleteSubcategory = async (categoryId: number, subcategoryId: number) => {
-    await deleteSubcategory(categoryId, subcategoryId);
-    await fetchCategories();
+    const success = await deleteSubcategory(categoryId, subcategoryId);
+    if (!success) return;
+    removeSubcategoryFromCategory(categoryId, subcategoryId);
   };
 
   const handleCreateOrEditSubcategory = async (
     data: CreateSubcategoryInput | UpdateSubcategoryInput,
   ) => {
     if (editingSubcategory) {
-      await updateSubcategory(
+      const updated = await updateSubcategory(
         editingSubcategory.categoryId,
         editingSubcategory.subcategory.id,
         data as UpdateSubcategoryInput,
       );
+      if (!updated) return;
+      patchSubcategory(editingSubcategory.categoryId, updated);
     } else if (creatingSubcategoryForCategoryId) {
-      await createSubcategoryApi({
+      const created = await createSubcategoryApi({
         ...data,
         categoryId: creatingSubcategoryForCategoryId,
       } as CreateSubcategoryInput);
+      if (!created) return;
+      addSubcategoryToCategory(creatingSubcategoryForCategoryId, created);
     }
     setShowSubcategoryForm(false);
     setEditingSubcategory(null);
     setCreatingSubcategoryForCategoryId(null);
-    await fetchCategories();
   };
 
   const handleSearchChange = (searchTerm: string) => {
@@ -258,68 +273,34 @@ export default function CategoriesPage() {
 
       {/* Modal - Create/Edit Category */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg p-6 w-96 shadow-lg border border-border">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold">
-                {editingCategory ? "Edit Category" : "Create Category"}
-              </h2>
-              <button
-                onClick={() => {
-                  setShowForm(false);
-                  setEditingCategory(null);
-                }}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <CategoryForm
-              onSubmit={editingCategory ? handleEditCategory : handleCreateCategory}
-              isLoading={loading}
-              initialData={editingCategory || initialCategoryData || undefined}
-            />
-          </div>
-        </div>
+        <CategoryForm
+          mode={editingCategory ? "edit" : "create"}
+          onSubmit={editingCategory ? handleEditCategory : handleCreateCategory}
+          onClose={() => {
+            setShowForm(false);
+            setEditingCategory(null);
+          }}
+          initialData={editingCategory || initialCategoryData || undefined}
+        />
       )}
 
       {/* Modal - Create/Edit Subcategory */}
       {showSubcategoryForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg p-6 w-96 shadow-lg border border-border">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold">
-                {editingSubcategory ? "Edit Subcategory" : "Create Subcategory"}
-              </h2>
-              <button
-                onClick={() => {
-                  setShowSubcategoryForm(false);
-                  setEditingSubcategory(null);
-                  setCreatingSubcategoryForCategoryId(null);
-                }}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <SubcategoryForm
-              categories={categories}
-              defaultCategoryId={
-                editingSubcategory?.categoryId || creatingSubcategoryForCategoryId || undefined
-              }
-              defaultName={editingSubcategory?.subcategory.name || ""}
-              defaultIsActive={editingSubcategory?.subcategory.isActive ?? true}
-              onSubmit={handleCreateOrEditSubcategory}
-              onCancel={() => {
-                setShowSubcategoryForm(false);
-                setEditingSubcategory(null);
-                setCreatingSubcategoryForCategoryId(null);
-              }}
-              isLoading={loading}
-              isEditing={!!editingSubcategory}
-            />
-          </div>
-        </div>
+        <SubcategoryForm
+          mode={editingSubcategory ? "edit" : "create"}
+          categories={categories}
+          defaultCategoryId={
+            editingSubcategory?.categoryId || creatingSubcategoryForCategoryId || undefined
+          }
+          defaultName={editingSubcategory?.subcategory.name || ""}
+          defaultIsActive={editingSubcategory?.subcategory.isActive ?? true}
+          onSubmit={handleCreateOrEditSubcategory}
+          onClose={() => {
+            setShowSubcategoryForm(false);
+            setEditingSubcategory(null);
+            setCreatingSubcategoryForCategoryId(null);
+          }}
+        />
       )}
     </div>
   );

@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ProductAvailability } from "@/lib/types/product";
 import { PRODUCT_STATUS_LABELS, OFFERING_MODE_LABELS } from "@/lib/types/product";
 import { Badge } from "@/components/ui/badge";
-import { DetailsCard, DetailsCardRow } from "@/components/shared/details-card";
+import { EntityCard, EntityCardRow } from "@/components/shared/entity-card";
 import { EditAvailabilityForm } from "./edit-availability-form";
 
 interface AvailabilityDetailsCardProps {
@@ -43,7 +43,8 @@ export function AvailabilityDetailsCard({
   }
 
   return (
-    <DetailsCard
+    <EntityCard
+      mode="view"
       title={availability.productName}
       badge={
         <Badge
@@ -58,19 +59,19 @@ export function AvailabilityDetailsCard({
       onEdit={() => setEditing(true)}
       onClose={onClose}
     >
-      <DetailsCardRow label="Product status">
+      <EntityCardRow label="Product status">
         {PRODUCT_STATUS_LABELS[availability.productStatus]}
-      </DetailsCardRow>
-      <DetailsCardRow label="Offering mode">
+      </EntityCardRow>
+      <EntityCardRow label="Offering mode">
         {OFFERING_MODE_LABELS[availability.offeringMode]}
-      </DetailsCardRow>
-      <DetailsCardRow label="Depot location">{availability.depotLocation || "—"}</DetailsCardRow>
-      <DetailsCardRow label="Depot">{availability.depotName}</DetailsCardRow>
-      <DetailsCardRow label="Stock quantity">{availability.stockQuantity}</DetailsCardRow>
-      <DetailsCardRow label="Cost">{availability.cost}</DetailsCardRow>
-      <DetailsCardRow label="Price" last>
+      </EntityCardRow>
+      <EntityCardRow label="Depot location">{availability.depotLocation || "—"}</EntityCardRow>
+      <EntityCardRow label="Depot">{availability.depotName}</EntityCardRow>
+      <EntityCardRow label="Stock quantity">{availability.stockQuantity}</EntityCardRow>
+      <EntityCardRow label="Cost">{availability.cost}</EntityCardRow>
+      <EntityCardRow label="Price" last>
         {availability.price}
-      </DetailsCardRow>
-    </DetailsCard>
+      </EntityCardRow>
+    </EntityCard>
   );
 }

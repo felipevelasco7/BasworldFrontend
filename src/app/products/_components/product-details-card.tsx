@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Product, ProductStatus, FilterOptions } from "@/lib/types/product";
 import { PRODUCT_TYPE_REVERSE_MAP, PRODUCT_STATUS_LABELS } from "@/lib/types/product";
 import { Badge } from "@/components/ui/badge";
-import { DetailsCard, DetailsCardRow } from "@/components/shared/details-card";
+import { EntityCard, EntityCardRow } from "@/components/shared/entity-card";
 import { EditProductForm } from "./edit-product-form";
 
 interface ProductDetailsCardProps {
@@ -76,7 +76,8 @@ export function ProductDetailsCard({
   }
 
   return (
-    <DetailsCard
+    <EntityCard
+      mode="view"
       title={product.name}
       badge={
         <Badge
@@ -89,16 +90,16 @@ export function ProductDetailsCard({
       onEdit={() => setEditing(true)}
       onClose={onClose}
     >
-      <DetailsCardRow label="Description">{product.description || "—"}</DetailsCardRow>
-      <DetailsCardRow label="Category">{product.categoryName ?? "—"}</DetailsCardRow>
-      <DetailsCardRow label="Subcategory">{product.subcategoryName ?? "—"}</DetailsCardRow>
-      <DetailsCardRow label="Product type">
+      <EntityCardRow label="Description">{product.description || "—"}</EntityCardRow>
+      <EntityCardRow label="Category">{product.categoryName ?? "—"}</EntityCardRow>
+      <EntityCardRow label="Subcategory">{product.subcategoryName ?? "—"}</EntityCardRow>
+      <EntityCardRow label="Product type">
         {PRODUCT_TYPE_REVERSE_MAP[product.productType] ?? product.productType ?? "—"}
-      </DetailsCardRow>
-      <DetailsCardRow label="Created at">{formatDate(product.createdAt)}</DetailsCardRow>
-      <DetailsCardRow label="Updated at" last>
+      </EntityCardRow>
+      <EntityCardRow label="Created at">{formatDate(product.createdAt)}</EntityCardRow>
+      <EntityCardRow label="Updated at" last>
         {formatDate(product.updatedAt)}
-      </DetailsCardRow>
-    </DetailsCard>
+      </EntityCardRow>
+    </EntityCard>
   );
 }
