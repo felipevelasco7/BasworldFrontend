@@ -89,10 +89,17 @@ const DEFAULT_VALUES: FormValues = {
   offeringMode: "MANDATORY",
 };
 
-export function CreateAvailabilityForm() {
+export function CreateAvailabilityForm({
+  onSuccess,
+  prefilledProductId: prefilledProductIdProp,
+}: {
+  onSuccess: () => void;
+  prefilledProductId?: number;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const prefilledProductId = searchParams.get("productId");
+  const prefilledProductId =
+    prefilledProductIdProp != null ? String(prefilledProductIdProp) : searchParams.get("productId");
 
   const [products, setProducts] = useState<Product[]>([]);
   const [depots, setDepots] = useState<Depot[]>([]);
@@ -139,7 +146,7 @@ export function CreateAvailabilityForm() {
     try {
       await submitAvailability(data);
       toast.success("Availability saved");
-      router.push("/availability");
+      onSuccess();
     } catch (err) {
       toast.error("Failed to save availability", {
         description: err instanceof Error ? err.message : "Something went wrong.",

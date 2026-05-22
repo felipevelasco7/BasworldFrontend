@@ -85,7 +85,7 @@ const STATUS_OPTIONS: RadioOption<ProductStatus>[] = [
   },
 ];
 
-export function CreateProductForm() {
+export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number) => void }) {
   const router = useRouter();
   const [categories, setCategories] = React.useState<Category[]>([]);
   const [subcategories, setSubcategories] = React.useState<Subcategory[]>([]);
@@ -239,7 +239,7 @@ export function CreateProductForm() {
         subcategoryId: Number(data.subcategoryId),
       });
       toast.success("Product created");
-      router.push(`/products/create/success?productId=${created.id}`);
+      onSuccess(created.id);
     } catch (err) {
       toast.error("Failed to create product", {
         description: err instanceof Error ? err.message : "Something went wrong.",
