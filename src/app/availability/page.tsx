@@ -1,7 +1,8 @@
 "use client";
 
 import { OFFERING_MODE_LABELS } from "@/lib/types/product";
-import Link from "next/link";
+import { PageHeader } from "@/components/shared/page-header";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -85,6 +86,7 @@ const productAvailabilityColumns: Column<ProductAvailability>[] = [
 ];
 
 export default function AvailabilityPage() {
+  const router = useRouter();
   const [availability, setAvailability] = useState<ProductAvailability[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
@@ -193,21 +195,19 @@ export default function AvailabilityPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex w-full items-start justify-between">
-        <div>
-          <h1 className="text-[22px] font-bold leading-tight text-foreground">Availability</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            View where products are available, their depot, stock quantity, and offering mode.
-          </p>
-        </div>
-
-        <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold">
-          <Link href="/availability/create">
-            {" "}
-            <Plus /> Assign to Depot
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        title="Availability"
+        description="View where products are available, their depot, stock quantity, and offering mode."
+        actions={
+          <Button
+            className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
+            onClick={() => router.push("/availability/create")}
+          >
+            <Plus size={14} strokeWidth={2.5} />
+            Assign to Depot
+          </Button>
+        }
+      />
 
       <SearchFilter
         columns={columnsWithActions}

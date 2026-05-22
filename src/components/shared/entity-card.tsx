@@ -26,6 +26,8 @@ export function EntityCardNameInput({ error, className, ...inputProps }: EntityC
   return (
     <div className="flex flex-col gap-1">
       <Input
+        w
+        aria-label="Name"
         className={cn("h-9.5 text-lg font-bold", className)}
         aria-invalid={!!error}
         {...inputProps}

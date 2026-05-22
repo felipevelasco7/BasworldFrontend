@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Plus, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
@@ -13,8 +13,10 @@ import { DEPOT_STATUS_CONFIG } from "@/lib/types/depot";
 import { Badge } from "@/components/ui/badge";
 import type { Country } from "@/lib/types/country";
 import { deleteCountry, getCountries } from "@/lib/api/countries";
+import { PageHeader } from "@/components/shared/page-header";
 
 export default function DepotsPage() {
+  const router = useRouter();
   const [countries, setCountries] = useState<Country[]>([]);
   const [depots, setDepots] = useState<Depot[]>([]);
   const [expandedCountries, setExpandedCountries] = useState<Set<number>>(new Set());
@@ -136,31 +138,29 @@ export default function DepotsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Page header */}
-      <div className="flex w-full items-start justify-between">
-        <div>
-          <h1 className="text-[22px] font-bold leading-tight text-foreground">Depots</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            Organize depots by country. Configure availability and pricing for each location.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
-            onClick={() => setShowCreateCountry(true)}
-          >
-            <Plus size={14} strokeWidth={2.5} />
-            Add country
-          </Button>
-          <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold">
-            <Link href="/depots/create">
+      <PageHeader
+        title="Depots"
+        description="Organize depots by country. Configure availability and pricing for each location."
+        actions={
+          <>
+            <Button
+              type="button"
+              className="h-7.75 cursor-pointer gap-1.5 px-3 text-[13px] font-bold"
+              onClick={() => setShowCreateCountry(true)}
+            >
+              <Plus size={14} strokeWidth={2.5} />
+              Add country
+            </Button>
+            <Button
+              className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
+              onClick={() => router.push("/depots/create")}
+            >
               <Plus size={14} strokeWidth={2.5} />
               Create Depot
-            </Link>
-          </Button>
-        </div>
-      </div>
+            </Button>
+          </>
+        }
+      />
 
       {/* Country groups with collapsible depots */}
       <div className="space-y-3">

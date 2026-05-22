@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import {
   deleteProduct,
   getProductById,
 } from "@/lib/api/products";
+import { PageHeader } from "@/components/shared/page-header";
 
 const productColumns: Column<Product>[] = [
   {
@@ -75,6 +76,7 @@ const STATUS_BADGE_CONFIG: Record<
 };
 
 export default function ProductsPage() {
+  const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
@@ -194,21 +196,19 @@ export default function ProductsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex w-full items-start justify-between">
-        <div>
-          <h1 className="text-[22px] font-bold leading-tight text-foreground">Products</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            Create and manage cross-sell products. Use Availability, Pricing, and Eligibility Rules
-            to configure each product.
-          </p>
-        </div>
-        <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold">
-          <Link href="/products/create">
+      <PageHeader
+        title="Products"
+        description="Create and manage cross-sell products. Use Availability, Pricing, and Eligibility Rules to configure each product."
+        actions={
+          <Button
+            className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
+            onClick={() => router.push("/products/create")}
+          >
             <Plus size={14} strokeWidth={2.5} />
             Create Product
-          </Link>
-        </Button>
-      </div>
+          </Button>
+        }
+      />
       <SearchFilter
         columns={columnsWithActions}
         filters={filters}

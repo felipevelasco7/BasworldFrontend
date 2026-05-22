@@ -19,6 +19,7 @@ import { Plus } from "lucide-react";
 import SearchFilter from "@/components/shared/productfilter";
 import type { Column } from "@/components/shared/datatable";
 import { ProductTypeTreeSection } from "@/components/categories/product-type-tree-section";
+import { PageHeader } from "@/components/shared/page-header";
 
 export default function CategoriesPage() {
   const {
@@ -190,25 +191,22 @@ export default function CategoriesPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Header */}
-      <div className="flex w-full items-start justify-between">
-        <div>
-          <h1 className="text-[22px] font-bold leading-tight text-foreground">Categories</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            Organize products into a hierarchy of root categories and subcategories.
-          </p>
-        </div>
-        <Button
-          onClick={() => {
-            setEditingCategory(null);
-            setShowForm(true);
-          }}
-          className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
-        >
-          <Plus size={14} strokeWidth={2.5} />
-          Create Category
-        </Button>
-      </div>
+      <PageHeader
+        title="Categories"
+        description="Organize products into a hierarchy of root categories and subcategories."
+        actions={
+          <Button
+            onClick={() => {
+              setEditingCategory(null);
+              setShowForm(true);
+            }}
+            className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
+          >
+            <Plus size={14} strokeWidth={2.5} />
+            Create Category
+          </Button>
+        }
+      />
 
       {/* Search */}
       <SearchFilter

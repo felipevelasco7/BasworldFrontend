@@ -1,5 +1,6 @@
 import { FormSteps } from "@/components/shared/form-steps";
 import { AvailabilityForm } from "@/app/availability/create/_components/availability-form";
+import { PageHeader } from "@/components/shared/page-header";
 
 export default function CreateProductPage() {
   return (
@@ -17,14 +18,10 @@ export default function CreateProductPage() {
 
       {/* Page content — unaffected by the overlays, sits in the normal main area */}
       <div className="flex flex-col gap-8">
-        <div>
-          <h1 className="text-[22px] font-bold leading-tight tracking-[-0.44px] text-foreground">
-            Availability
-          </h1>
-          <p className="mt-1.5 text-[13px] text-muted-foreground">
-            Assign to depots, set price, set stock and offering mode.
-          </p>
-        </div>
+        <PageHeader
+          title="Availability"
+          description="Assign to depots, set price, set stock and offering mode."
+        />
 
         <div className="flex flex-col gap-2 lg:flex-row lg:items-start">
           <div className="lg:order-2">

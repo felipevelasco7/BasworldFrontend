@@ -1,5 +1,6 @@
 import { CreateProductForm } from "./_components/create-product-form";
 import { FormSteps } from "@/components/shared/form-steps";
+import { PageHeader } from "@/components/shared/page-header";
 
 export default function CreateProductPage() {
   return (
@@ -17,15 +18,10 @@ export default function CreateProductPage() {
 
       {/* Page content — unaffected by the overlays, sits in the normal main area */}
       <div className="flex flex-col gap-8">
-        <div>
-          <h1 className="text-[22px] font-bold leading-tight tracking-[-0.44px] text-foreground">
-            Create Product
-          </h1>
-          <p className="mt-1.5 text-[13px] text-muted-foreground">
-            Define the product identity. Availability, pricing, and rules are configured in the next
-            step.
-          </p>
-        </div>
+        <PageHeader
+          title="Create Product"
+          description="Define the product identity. Availability, pricing, and rules are configured in the next step."
+        />
 
         <div className="flex flex-col gap-2 lg:flex-row lg:items-start">
           <div className="lg:order-2">
