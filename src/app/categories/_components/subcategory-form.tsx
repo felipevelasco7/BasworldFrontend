@@ -14,7 +14,11 @@ import {
 import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardNameInput, EntityCardRow } from "@/components/shared/entity-card";
 
-type FormData = CreateSubcategoryInput | UpdateSubcategoryInput;
+type FormValues = {
+  name: string;
+  category: string;
+  isActive: boolean;
+};
 
 const STATUS_OPTIONS: RadioOption<"true" | "false">[] = [
   {
@@ -36,7 +40,7 @@ interface SubcategoryFormProps {
   defaultName?: string;
   defaultIsActive?: boolean;
   mode?: "create" | "edit";
-  onSubmit: (data: FormData) => Promise<void>;
+  onSubmit: (data: CreateSubcategoryInput | UpdateSubcategoryInput) => Promise<void>;
   onClose: () => void;
 }
 
@@ -54,39 +58,37 @@ export function SubcategoryForm({
     handleSubmit,
     control,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({
+  } = useForm<FormValues>({
     defaultValues: {
       name: defaultName,
-      categoryId: defaultCategoryId || (categories[0]?.id ?? 0),
+      category: categories.find((c) => c.id === defaultCategoryId)?.name ?? "",
       isActive: defaultIsActive,
     },
   });
 
+  async function internalSubmit(data: FormValues) {
+    const cat = categories.find((c) => c.name === data.category);
+    await onSubmit({ name: data.name, categoryId: cat?.id ?? 0, isActive: data.isActive });
+  }
+
   const categoryRow = (
-    <EntityCardRow label="Category" required error={errors.categoryId?.message}>
+    <EntityCardRow label="Category" required error={errors.category?.message}>
       <Controller
-        name="categoryId"
+        name="category"
         control={control}
         rules={{ required: "Required." }}
-        render={({ field }) => (
-          <Combobox
-            items={categories}
-            value={categories.find((c) => c.id === field.value)?.name ?? ""}
-            onValueChange={(name) => {
-              const cat = categories.find((c) => c.name === name);
-              if (cat) field.onChange(cat.id);
-            }}
-          >
+        render={({ field, fieldState }) => (
+          <Combobox items={categories} value={field.value} onValueChange={field.onChange}>
             <ComboboxInput
               placeholder="Select a category"
               className="h-8 w-full [&_input]:text-[13px]"
-              aria-invalid={!!errors.categoryId}
+              aria-invalid={fieldState.invalid}
             />
             <ComboboxContent>
               <ComboboxList>
-                {(category: { id: number; name: string }) => (
-                  <ComboboxItem key={category.id} value={category.name}>
-                    {category.name}
+                {(c: Category) => (
+                  <ComboboxItem key={c.id} value={c.name}>
+                    {c.name}
                   </ComboboxItem>
                 )}
               </ComboboxList>
@@ -130,7 +132,7 @@ export function SubcategoryForm({
             })}
           />
         }
-        onSave={handleSubmit(onSubmit)}
+        onSave={handleSubmit(internalSubmit)}
         onCancel={onClose}
         isSaving={isSubmitting}
         asModal
@@ -145,7 +147,7 @@ export function SubcategoryForm({
     <EntityCard
       mode="create"
       title="Create Subcategory"
-      onSave={handleSubmit(onSubmit)}
+      onSave={handleSubmit(internalSubmit)}
       onCancel={onClose}
       isSaving={isSubmitting}
       asModal

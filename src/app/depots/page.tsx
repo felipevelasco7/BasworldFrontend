@@ -1,12 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Plus, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { DatatableActions } from "@/components/shared/datatable-actions";
-import { DepotDetailsCard } from "@/app/depots/_components/depot-details-card";
+import { DepotForm } from "@/app/depots/_components/depot-form";
 import { CountryForm } from "@/app/depots/_components/country-form";
 import type { Depot } from "@/lib/types/depot";
 import { getAllDepots, deleteDepot, getDepotById } from "@/lib/api/depots";
@@ -17,7 +16,6 @@ import { deleteCountry, getCountries } from "@/lib/api/countries";
 import { PageHeader } from "@/components/shared/page-header";
 
 export default function DepotsPage() {
-  const router = useRouter();
   const [countries, setCountries] = useState<Country[]>([]);
   const [depots, setDepots] = useState<Depot[]>([]);
   const [selected, setSelected] = useState<{
@@ -27,9 +25,12 @@ export default function DepotsPage() {
   } | null>(null);
   const [isDepotEditing, setIsDepotEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [viewingCountry, setViewingCountry] = useState<Country | null>(null);
-  const [editingCountry, setEditingCountry] = useState<Country | null>(null);
+  const [selectedCountry, setSelectedCountry] = useState<{
+    country: Country;
+    mode: "view" | "edit";
+  } | null>(null);
   const [showCreateCountry, setShowCreateCountry] = useState(false);
+  const [showCreateDepot, setShowCreateDepot] = useState(false);
 
   useEffect(() => {
     void loadData();
@@ -126,7 +127,7 @@ export default function DepotsPage() {
             </Button>
             <Button
               className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
-              onClick={() => router.push("/depots/create")}
+              onClick={() => setShowCreateDepot(true)}
             >
               <Plus size={14} strokeWidth={2.5} />
               Create Depot
@@ -171,8 +172,8 @@ export default function DepotsPage() {
                   <div className="flex items-center gap-2">
                     <DatatableActions
                       itemName={country.name}
-                      onView={() => setViewingCountry(country)}
-                      onEdit={() => setEditingCountry(country)}
+                      onView={() => setSelectedCountry({ country, mode: "view" })}
+                      onEdit={() => setSelectedCountry({ country, mode: "edit" })}
                       onConfirm={() => handleDeleteCountry(country.id)}
                     />
                   </div>
@@ -222,15 +223,18 @@ export default function DepotsPage() {
         )}
       </div>
 
-      {viewingCountry && (
+      {selectedCountry && (
         <CountryForm
-          mode="view"
-          country={viewingCountry}
-          onEdit={() => {
-            setEditingCountry(viewingCountry);
-            setViewingCountry(null);
+          mode={selectedCountry.mode}
+          country={selectedCountry.country}
+          onUpdated={(updated) => {
+            setCountries((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+            if (selected?.country.id === updated.id) {
+              setSelected((prev) => prev && { ...prev, country: updated });
+            }
+            setSelectedCountry((prev) => prev && { ...prev, country: updated });
           }}
-          onClose={() => setViewingCountry(null)}
+          onClose={() => setSelectedCountry(null)}
         />
       )}
 
@@ -242,20 +246,12 @@ export default function DepotsPage() {
         />
       )}
 
-      {editingCountry && (
-        <CountryForm
-          mode="edit"
-          country={editingCountry}
-          onUpdated={(updatedCountry) => {
-            setCountries((prev) =>
-              prev.map((item) => (item.id === updatedCountry.id ? updatedCountry : item)),
-            );
-            if (selected?.country.id === updatedCountry.id) {
-              setSelected((prev) => prev && { ...prev, country: updatedCountry });
-            }
-            setEditingCountry(null);
-          }}
-          onClose={() => setEditingCountry(null)}
+      {showCreateDepot && (
+        <DepotForm
+          mode="create"
+          countries={countries}
+          onCreated={(depot) => setDepots((prev) => [...prev, depot])}
+          onClose={() => setShowCreateDepot(false)}
         />
       )}
 
@@ -269,16 +265,15 @@ export default function DepotsPage() {
         >
           <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="max-h-[90vh] overflow-y-auto">
-              <DepotDetailsCard
+              <DepotForm
+                mode={selected.editMode ? "edit" : "view"}
                 depot={selected.depot}
                 country={selected.country}
-                initialEditing={selected.editMode}
                 onEditingChange={setIsDepotEditing}
                 onClose={() => setSelected(null)}
                 onUpdated={(updated) => {
                   setSelected((prev) => prev && { ...prev, depot: updated });
                   setDepots((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
-                  // Background refresh to pick up server-side fields (e.g. updatedAt)
                   getDepotById(String(updated.id))
                     .then((fresh) => {
                       setSelected((prev) => prev && { ...prev, depot: fresh });

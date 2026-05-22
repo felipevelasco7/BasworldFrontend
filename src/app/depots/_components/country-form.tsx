@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { createCountry, updateCountry } from "@/lib/api/countries";
@@ -13,88 +14,57 @@ type FormValues = {
   currency: string;
 };
 
-type ViewProps = {
-  mode: "view";
-  country: Country;
-  onEdit: () => void;
-  onClose: () => void;
-};
-
-type CreateProps = {
-  mode: "create";
-  onCreated: (country: Country) => void;
-  onClose: () => void;
-};
-
-type EditProps = {
-  mode: "edit";
-  country: Country;
-  onUpdated: (country: Country) => void;
-  onClose: () => void;
-};
-
-type CountryFormProps = ViewProps | CreateProps | EditProps;
+type CountryFormProps =
+  | { mode: "view"; country: Country; onClose: () => void; onUpdated?: (c: Country) => void }
+  | { mode: "edit"; country: Country; onClose: () => void; onUpdated?: (c: Country) => void }
+  | { mode: "create"; onCreated: (c: Country) => void; onClose: () => void };
 
 export function CountryForm(props: CountryFormProps) {
-  if (props.mode === "view") {
-    return (
-      <EntityCard
-        mode="view"
-        title={props.country.name}
-        onEdit={props.onEdit}
-        onClose={props.onClose}
-        asModal
-      >
-        <EntityCardRow label="Code">{props.country.code}</EntityCardRow>
-        <EntityCardRow label="Currency" last>
-          {props.country.currency}
-        </EntityCardRow>
-      </EntityCard>
-    );
-  }
-
-  const editProps = props.mode === "edit" ? props : null;
+  const [isEditing, setIsEditing] = useState(props.mode === "edit");
+  const [currentCountry, setCurrentCountry] = useState<Country | null>(
+    props.mode !== "create" ? props.country : null,
+  );
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
-    defaultValues: editProps
-      ? {
-          name: editProps.country.name,
-          code: editProps.country.code,
-          currency: editProps.country.currency,
-        }
-      : { name: "", code: "", currency: "" },
+    defaultValues:
+      props.mode !== "create"
+        ? { name: props.country.name, code: props.country.code, currency: props.country.currency }
+        : { name: "", code: "", currency: "" },
   });
 
   async function onSubmit(data: FormValues) {
     try {
-      if (editProps) {
-        const updated = await updateCountry(String(editProps.country.id), {
-          name: data.name.trim(),
-          code: data.code.trim(),
-          currency: data.currency.trim(),
-        });
-        editProps.onUpdated(updated);
-        toast.success("Country updated");
-      } else {
+      if (props.mode === "create") {
         const created = await createCountry({
           name: data.name.trim(),
           code: data.code.trim(),
           currency: data.currency.trim(),
         });
-        (props as CreateProps).onCreated(created);
         toast.success("Country created");
+        props.onCreated(created);
+        props.onClose();
+      } else {
+        const updated = await updateCountry(String(currentCountry!.id), {
+          name: data.name.trim(),
+          code: data.code.trim(),
+          currency: data.currency.trim(),
+        });
+        toast.success("Country updated");
+        setCurrentCountry(updated);
+        setIsEditing(false);
+        props.onUpdated?.(updated);
       }
-      props.onClose();
     } catch (error) {
       toast.error(
-        editProps ? "We couldn't update this country." : "We couldn't add this country.",
-        {
-          description: error instanceof Error ? error.message : "Please try again in a moment.",
-        },
+        props.mode === "create"
+          ? "We couldn't add this country."
+          : "We couldn't update this country.",
+        { description: error instanceof Error ? error.message : "Please try again in a moment." },
       );
     }
   }
@@ -102,14 +72,11 @@ export function CountryForm(props: CountryFormProps) {
   const codeRow = (
     <EntityCardRow label="Code" required error={errors.code?.message}>
       <Input
-        className="h-8 text-[13px] uppercase"
+        className="h-8 text-[13px]"
         placeholder="e.g. NL"
+        aria-label="Code"
         aria-invalid={!!errors.code}
-        {...register("code", {
-          required: "Required.",
-          minLength: { value: 2, message: "Min 2 characters." },
-          maxLength: { value: 10, message: "Max 10 characters." },
-        })}
+        {...register("code", { required: "Code is required." })}
       />
     </EntityCardRow>
   );
@@ -119,31 +86,47 @@ export function CountryForm(props: CountryFormProps) {
       <Input
         className="h-8 text-[13px]"
         placeholder="e.g. EUR"
+        aria-label="Currency"
         aria-invalid={!!errors.currency}
-        {...register("currency", {
-          required: "Required.",
-          minLength: { value: 3, message: "Min 3 characters." },
-          maxLength: { value: 10, message: "Max 10 characters." },
-        })}
+        {...register("currency", { required: "Currency is required." })}
       />
     </EntityCardRow>
   );
 
-  if (editProps) {
+  // View mode
+  if (!isEditing && currentCountry) {
+    return (
+      <EntityCard
+        mode="view"
+        title={currentCountry.name}
+        onEdit={() => setIsEditing(true)}
+        onClose={props.onClose}
+        asModal
+      >
+        <EntityCardRow label="Code">{currentCountry.code}</EntityCardRow>
+        <EntityCardRow label="Currency" last>
+          {currentCountry.currency}
+        </EntityCardRow>
+      </EntityCard>
+    );
+  }
+
+  // Edit mode
+  if (isEditing && currentCountry) {
     return (
       <EntityCard
         mode="edit"
         header={
           <EntityCardNameInput
             error={errors.name?.message}
-            {...register("name", {
-              required: "Required.",
-              minLength: { value: 2, message: "Min 2 characters." },
-            })}
+            {...register("name", { required: "Name is required." })}
           />
         }
         onSave={handleSubmit(onSubmit)}
-        onCancel={props.onClose}
+        onCancel={() => {
+          reset();
+          setIsEditing(false);
+        }}
         isSaving={isSubmitting}
         asModal
       >
@@ -153,6 +136,7 @@ export function CountryForm(props: CountryFormProps) {
     );
   }
 
+  // Create mode
   return (
     <EntityCard
       mode="create"
@@ -166,11 +150,9 @@ export function CountryForm(props: CountryFormProps) {
         <Input
           className="h-8 text-[13px]"
           placeholder="e.g. Netherlands"
+          aria-label="Name"
           aria-invalid={!!errors.name}
-          {...register("name", {
-            required: "Required.",
-            minLength: { value: 2, message: "Min 2 characters." },
-          })}
+          {...register("name", { required: "Name is required." })}
         />
       </EntityCardRow>
       {codeRow}
