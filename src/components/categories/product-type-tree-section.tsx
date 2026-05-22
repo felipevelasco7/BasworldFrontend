@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { Category, Subcategory } from "@/lib/types";
 import { ChevronDown, ChevronRight, Package, FileText, Wrench, Plus } from "lucide-react";
 import { CategoryTreeItem } from "./category-tree-item";
+import { PRODUCT_TYPE_LABELS } from "@/lib/types/product";
+import type { ProductType } from "@/lib/types/product";
 
 interface ProductTypeTreeSectionProps {
   productType: string;
@@ -56,7 +58,9 @@ export function ProductTypeTreeSection({
             {PRODUCT_TYPE_ICONS[productType] || <Package className="w-4 h-4" />}
           </div>
           <div>
-            <p className="font-semibold text-sm text-foreground">{productType}</p>
+            <p className="font-semibold text-sm text-foreground">
+              {PRODUCT_TYPE_LABELS[productType as ProductType] ?? productType}
+            </p>
             <p className="text-xs text-muted-foreground">{categories.length} categories</p>
           </div>
         </div>

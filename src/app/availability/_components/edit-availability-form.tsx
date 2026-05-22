@@ -42,14 +42,14 @@ const OFFERING_MODE_OPTIONS: RadioOption<OfferingMode>[] = [
   {
     value: "OPT_IN",
     label: "Opt-in",
-    selectedClassName: "border-blue-300 bg-blue-100 text-blue-700",
-    indicatorClassName: "data-checked:border-blue-500 data-checked:bg-blue-500",
+    selectedClassName: "border-badge-opt-in-bg bg-badge-opt-in-bg text-badge-opt-in-fg",
+    indicatorClassName: "data-checked:border-badge-opt-in-fg data-checked:bg-badge-opt-in-fg",
   },
   {
     value: "OPT_OUT",
     label: "Opt-out",
-    selectedClassName: "border-purple-300 bg-purple-100 text-purple-700",
-    indicatorClassName: "data-checked:border-purple-500 data-checked:bg-purple-500",
+    selectedClassName: "border-badge-opt-out-bg bg-badge-opt-out-bg text-badge-opt-out-fg",
+    indicatorClassName: "data-checked:border-badge-opt-out-fg data-checked:bg-badge-opt-out-fg",
   },
 ];
 

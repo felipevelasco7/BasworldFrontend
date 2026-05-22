@@ -102,6 +102,12 @@ export const PRODUCT_STATUS_REVERSE_MAP: Record<string, ProductStatus> = {
   Archived: "ARCHIVED",
 };
 
+export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
+  PHYSICAL: "Physical",
+  DOCUMENT: "Document",
+  SERVICE: "Service",
+};
+
 export const PRODUCT_TYPE_LABEL_TO_ENUM: Record<string, ProductType> = {
   Physical: "PHYSICAL",
   Documents: "DOCUMENT",

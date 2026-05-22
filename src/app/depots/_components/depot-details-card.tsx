@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Depot } from "@/lib/types/depot";
 import type { Country } from "@/lib/types/country";
-import { DEPOT_STATUS_CONFIG } from "@/lib/types/depot";
+import { DEPOT_STATUS_CONFIG, DEPOT_STATUS_LABELS } from "@/lib/types/depot";
 import { Badge } from "@/components/ui/badge";
 import { EntityCard, EntityCardRow } from "@/components/shared/entity-card";
 import { EditDepotForm } from "./edit-depot-form";
@@ -75,7 +75,7 @@ export function DepotDetailsCard({
       title={currentDepot.name}
       badge={
         <Badge variant={statusConfig.variant} className={statusConfig.className}>
-          {currentDepot.status}
+          {DEPOT_STATUS_LABELS[currentDepot.status]}
         </Badge>
       }
       onEdit={() => setEditing(true)}

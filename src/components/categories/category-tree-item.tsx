@@ -3,8 +3,9 @@
 import { useState } from "react";
 import type { Category, Subcategory } from "@/lib/types";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { DatatableActions } from "@/components/shared/datatable-actions";
+import { Badge } from "@/components/ui/badge";
+import { PRODUCT_TYPE_LABELS } from "@/lib/types/product";
 
 interface CategoryTreeItemProps {
   category: Category;
@@ -53,7 +54,9 @@ export function CategoryTreeItem({
         <div className="flex items-center gap-3 flex-1 ml-2">
           <div>
             <p className="font-semibold text-sm text-foreground">{category.name}</p>
-            <p className="text-xs text-muted-foreground">{category.productType}</p>
+            <p className="text-xs text-muted-foreground">
+              {PRODUCT_TYPE_LABELS[category.productType]}
+            </p>
           </div>
         </div>
 
@@ -64,14 +67,9 @@ export function CategoryTreeItem({
 
         {/* Status Badge */}
         <div className="mr-4">
-          <span
-            className={cn(
-              "px-2 py-1 rounded text-xs font-medium",
-              category.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800",
-            )}
-          >
+          <Badge variant={category.isActive ? "secondary" : "outline"}>
             {category.isActive ? "Active" : "Inactive"}
-          </span>
+          </Badge>
         </div>
 
         {/* Actions */}
@@ -112,16 +110,9 @@ export function CategoryTreeItem({
 
               {/* Status Badge */}
               <div className="mr-4">
-                <span
-                  className={cn(
-                    "px-2 py-1 rounded text-xs font-medium",
-                    subcategory.isActive
-                      ? "bg-green-100 text-green-800"
-                      : "bg-gray-100 text-gray-800",
-                  )}
-                >
+                <Badge variant={subcategory.isActive ? "secondary" : "outline"}>
                   {subcategory.isActive ? "Active" : "Inactive"}
-                </span>
+                </Badge>
               </div>
 
               {/* Actions */}

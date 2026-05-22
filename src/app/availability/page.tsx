@@ -27,13 +27,13 @@ const OFFERING_MODE_BADGE_CONFIG: Record<
   }
 > = {
   MANDATORY: {
-    className: "bg-red-100 text-red-700 border-none",
+    className: "bg-badge-mandatory-bg text-badge-mandatory-fg border-none",
   },
   OPT_IN: {
-    className: "bg-blue-100 text-blue-700 border-none",
+    className: "bg-badge-opt-in-bg text-badge-opt-in-fg border-none",
   },
   OPT_OUT: {
-    className: "bg-purple-100 text-purple-700 border-none",
+    className: "bg-badge-opt-out-bg text-badge-opt-out-fg border-none",
   },
 };
 
