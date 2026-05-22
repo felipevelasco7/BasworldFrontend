@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import ViewProducts, { Column } from "@/components/shared/datatable";
 import SearchFilter from "@/components/shared/productfilter";
 import { DatatableActions } from "@/components/shared/datatable-actions";
-import { AvailabilityDetailsCard } from "./_components/availability-details-card";
+import { AvailabilityCard } from "./_components/availability-card";
 import { ProductAvailability, FilterOptions } from "@/lib/types/product";
 import {
   getProductAvailability,
@@ -215,7 +215,7 @@ export default function AvailabilityPage() {
         >
           <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="max-h-[90vh] overflow-y-auto">
-              <AvailabilityDetailsCard
+              <AvailabilityCard
                 availability={selectedAvailability}
                 initialEditing={openInEditMode}
                 onEditingChange={setIsAvailabilityEditing}

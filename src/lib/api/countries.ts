@@ -1,184 +1,54 @@
 import type { Country } from "@/lib/types/country";
+import { apiUrl, handleResponse } from "./utils";
 
-function getCountryApiErrorMessage(error: unknown, fallback: string) {
-  if (error instanceof TypeError) {
-    return "We couldn't reach the server. Please check your connection and try again.";
+// The backend may respond to either /countries or /country — try both.
+async function fetchWithFallback(paths: string[], init?: RequestInit): Promise<Response> {
+  let last: Response | null = null;
+  for (const path of paths) {
+    const res = await fetch(apiUrl(path), init);
+    if (res.ok) return res;
+    last = res;
+    if (res.status !== 404) break;
   }
-
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-
-  return fallback;
+  return last!;
 }
 
-async function getResponseErrorMessage(response: Response, fallback: string) {
-  const text = await response.text();
-
-  if (!text) {
-    return fallback;
-  }
-
-  try {
-    const parsed = JSON.parse(text) as {
-      message?: string;
-      error?: string;
-      path?: string;
-    };
-
-    if (parsed.message) {
-      return parsed.message;
-    }
-
-    if (parsed.error) {
-      return parsed.error;
-    }
-  } catch {
-    return text;
-  }
-
-  return fallback;
-}
-
-async function fetchWithCountryFallback(urls: string[], init?: RequestInit) {
-  let lastResponse: Response | null = null;
-
-  for (const url of urls) {
-    const response = await fetch(url, init);
-    if (response.ok) {
-      return response;
-    }
-
-    lastResponse = response;
-    if (response.status !== 404) {
-      break;
-    }
-  }
-
-  return lastResponse;
-}
-
-/**
- * Get all countries
- * Matches backend GET /countries
- */
 export async function getCountries(): Promise<Country[]> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const COUNTRIES_API_URLS = [`${apiUrl}/countries`, `${apiUrl}/country`];
-  try {
-    const response = await fetchWithCountryFallback(COUNTRIES_API_URLS, {
-      credentials: "include",
-    });
-
-    if (!response?.ok) {
-      throw new Error(
-        response
-          ? await getResponseErrorMessage(response, "We couldn't load the country list right now.")
-          : "We couldn't load the country list right now.",
-      );
-    }
-
-    return response.json();
-  } catch (error) {
-    throw new Error(
-      getCountryApiErrorMessage(error, "We couldn't load the country list right now."),
-    );
-  }
+  const res = await fetchWithFallback(["/countries", "/country"], { credentials: "include" });
+  return handleResponse<Country[]>(res, "Failed to load countries");
 }
 
-/**
- * Create a new country
- * Matches backend POST /countries
- */
 export async function createCountry(payload: {
   name: string;
   code: string;
   currency: string;
 }): Promise<Country> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CREATE_COUNTRY_URLS = [`${apiUrl}/countries/create`, `${apiUrl}/country/create`];
-  try {
-    const response = await fetchWithCountryFallback(CREATE_COUNTRY_URLS, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response?.ok) {
-      throw new Error(
-        response
-          ? await getResponseErrorMessage(response, "We couldn't add this country right now.")
-          : "We couldn't add this country right now.",
-      );
-    }
-
-    return response.json();
-  } catch (error) {
-    throw new Error(getCountryApiErrorMessage(error, "We couldn't add this country right now."));
-  }
+  const res = await fetchWithFallback(["/countries/create", "/country/create"], {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<Country>(res, "Failed to create country");
 }
 
-/**
- * Update a country
- * Matches backend PUT /countries/{id}
- */
 export async function updateCountry(
   id: string,
-  payload: {
-    name: string;
-    code: string;
-    currency: string;
-  },
+  payload: { name: string; code: string; currency: string },
 ): Promise<Country> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const COUNTRIES_API_URLS = [`${apiUrl}/countries/${id}`, `${apiUrl}/country/${id}`];
-  try {
-    const response = await fetchWithCountryFallback(COUNTRIES_API_URLS, {
-      method: "PUT",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response?.ok) {
-      throw new Error(
-        response
-          ? await getResponseErrorMessage(response, "We couldn't update this country right now.")
-          : "We couldn't update this country right now.",
-      );
-    }
-
-    return response.json();
-  } catch (error) {
-    throw new Error(getCountryApiErrorMessage(error, "We couldn't update this country right now."));
-  }
+  const res = await fetchWithFallback([`/countries/${id}`, `/country/${id}`], {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<Country>(res, "Failed to update country");
 }
 
-/**
- * Delete a country
- * Matches backend DELETE /countries/{id}
- */
 export async function deleteCountry(id: string): Promise<void> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const COUNTRIES_API_URLS = [`${apiUrl}/countries`, `${apiUrl}/country`];
-  try {
-    const response = await fetchWithCountryFallback(
-      COUNTRIES_API_URLS.map((url) => `${url}/${id}`),
-      {
-        method: "DELETE",
-        credentials: "include",
-      },
-    );
-
-    if (!response?.ok) {
-      throw new Error(
-        response
-          ? await getResponseErrorMessage(response, "We couldn't delete this country right now.")
-          : "We couldn't delete this country right now.",
-      );
-    }
-  } catch (error) {
-    throw new Error(getCountryApiErrorMessage(error, "We couldn't delete this country right now."));
-  }
+  const res = await fetchWithFallback([`/countries/${id}`, `/country/${id}`], {
+    method: "DELETE",
+    credentials: "include",
+  });
+  await handleResponse<void>(res, "Failed to delete country");
 }

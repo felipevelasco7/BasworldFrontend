@@ -62,12 +62,6 @@ export type ProductAvailability = {
   price?: number;
 };
 
-export interface Depot {
-  id: number;
-  name: string;
-  location: string;
-}
-
 export interface CreateProductDepotInput {
   productId: number;
   depotId: number;

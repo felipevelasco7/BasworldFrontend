@@ -39,21 +39,3 @@ export interface UpdateSubcategoryInput {
   categoryId: number;
   isActive: boolean;
 }
-
-export interface ApiResponse<T> {
-  data: T;
-  message?: string;
-  timestamp?: string;
-}
-
-export interface ApiError {
-  message: string;
-  status: number;
-  errors?: Record<string, string>;
-}
-
-export const PRODUCT_TYPES: Record<ProductType, string> = {
-  PHYSICAL: "Physical Product",
-  DOCUMENT: "Document",
-  SERVICE: "Service",
-};

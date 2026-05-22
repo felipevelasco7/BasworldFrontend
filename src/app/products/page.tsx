@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import ViewProducts, { Column } from "@/components/shared/datatable";
 import SearchFilter from "@/components/shared/productfilter";
 import { DatatableActions } from "@/components/shared/datatable-actions";
-import { ProductDetailsCard } from "@/app/products/_components/product-details-card";
+import { ProductCard } from "@/app/products/_components/product-card";
 import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
 import {
   getProducts,
@@ -232,7 +232,7 @@ export default function ProductsPage() {
         >
           <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="max-h-[90vh] overflow-y-auto">
-              <ProductDetailsCard
+              <ProductCard
                 product={selectedProduct}
                 filterOptions={filterOptions}
                 onEditingChange={setIsProductEditing}
