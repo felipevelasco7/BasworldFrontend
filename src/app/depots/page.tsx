@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
-import { Plus, ChevronDown } from "lucide-react";
+import { Plus, ChevronDown, SearchIcon } from "lucide-react";
 import { toast } from "sonner";
 import { DatatableActions } from "@/components/shared/datatable-actions";
 import { DepotForm } from "@/app/depots/_components/depot-form";
@@ -14,6 +14,17 @@ import { Badge } from "@/components/ui/badge";
 import type { Country } from "@/lib/types/country";
 import { deleteCountry, getCountries } from "@/lib/api/countries";
 import { PageHeader } from "@/components/shared/page-header";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+
+const STATUS_OPTIONS = ["Active", "Inactive"];
 
 export default function DepotsPage() {
   const [countries, setCountries] = useState<Country[]>([]);
@@ -31,6 +42,10 @@ export default function DepotsPage() {
   } | null>(null);
   const [showCreateCountry, setShowCreateCountry] = useState(false);
   const [showCreateDepot, setShowCreateDepot] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [countryFilter, setCountryFilter] = useState<string | null>(null);
+  const [openCountries, setOpenCountries] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     void loadData();
@@ -52,12 +67,25 @@ export default function DepotsPage() {
     }
   }
 
+  const isFiltering = !!searchTerm || !!statusFilter || !!countryFilter;
+
+  const filteredDepots = depots.filter((depot) => {
+    const matchesSearch =
+      !searchTerm || depot.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      !statusFilter ||
+      (statusFilter === "Active" ? depot.status === "ACTIVE" : depot.status === "INACTIVE");
+    const matchesCountry =
+      !countryFilter || countries.find((c) => c.name === countryFilter)?.id === depot.countryId;
+    return matchesSearch && matchesStatus && matchesCountry;
+  });
+
   const groupedCountries = countries
     .map((country) => ({
       ...country,
-      depots: depots.filter((depot) => depot.countryId === country.id),
+      depots: filteredDepots.filter((depot) => depot.countryId === country.id),
     }))
-    .filter((country) => country.depots.length >= 0);
+    .filter((country) => (isFiltering ? country.depots.length > 0 : country.depots.length >= 0));
 
   async function openDepot(depot: Depot, country: Country, editMode: boolean) {
     try {
@@ -136,11 +164,57 @@ export default function DepotsPage() {
         }
       />
 
+      {/* Search and filters */}
+      <div className="bg-card border border-border rounded-md p-4 flex items-center gap-4">
+        <InputGroup className="w-64">
+          <InputGroupInput
+            placeholder="Search depots..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+        </InputGroup>
+
+        <div className="flex gap-4">
+          <Combobox items={countries} value={countryFilter} onValueChange={setCountryFilter}>
+            <ComboboxInput placeholder="All countries" showClear />
+            <ComboboxContent>
+              <ComboboxList>
+                {(c: Country) => (
+                  <ComboboxItem key={c.id} value={c.name}>
+                    {c.name}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+              <ComboboxEmpty>No countries.</ComboboxEmpty>
+            </ComboboxContent>
+          </Combobox>
+
+          <Combobox items={STATUS_OPTIONS} value={statusFilter} onValueChange={setStatusFilter}>
+            <ComboboxInput placeholder="All statuses" showClear />
+            <ComboboxContent>
+              <ComboboxList>
+                {(label: string) => (
+                  <ComboboxItem key={label} value={label}>
+                    {label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+              <ComboboxEmpty>No statuses.</ComboboxEmpty>
+            </ComboboxContent>
+          </Combobox>
+        </div>
+      </div>
+
       {/* Country groups with collapsible depots */}
       <div className="space-y-3">
         {groupedCountries.length === 0 ? (
           <div className="rounded-lg border border-border bg-muted/20 p-6 text-center text-muted-foreground">
-            No depots yet. Create one to get started.
+            {isFiltering
+              ? "No depots match your filters."
+              : "No depots yet. Create one to get started."}
           </div>
         ) : (
           groupedCountries.map((country) => {
@@ -149,6 +223,10 @@ export default function DepotsPage() {
             return (
               <Collapsible
                 key={country.id}
+                open={isFiltering ? true : (openCountries[country.id] ?? false)}
+                onOpenChange={(open) =>
+                  setOpenCountries((prev) => ({ ...prev, [country.id]: open }))
+                }
                 className="rounded-lg border border-border bg-card shadow-sm overflow-hidden"
               >
                 {/* Country header — clickable to toggle depots */}
