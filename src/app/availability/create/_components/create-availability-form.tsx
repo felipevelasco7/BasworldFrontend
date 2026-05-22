@@ -89,7 +89,7 @@ const DEFAULT_VALUES: FormValues = {
   offeringMode: "MANDATORY",
 };
 
-export function AvailabilityForm() {
+export function CreateAvailabilityForm() {
   const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
   const [depots, setDepots] = useState<Depot[]>([]);

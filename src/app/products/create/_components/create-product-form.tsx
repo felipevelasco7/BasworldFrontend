@@ -190,37 +190,35 @@ export function CreateProductForm() {
 
   const handleCreateCategory = async (data: CreateCategoryInput) => {
     try {
-      await createCategory(data);
+      const result = await createCategory(data);
       toast.success("Category created");
-      setShowCreateCategory(false);
-
       const mappedType = PRODUCT_TYPE_MAP[selectedProductType!];
       const allCategories = await getCategories();
-      const filtered = allCategories.filter((cat) => cat.productType === mappedType);
-      setCategories(filtered);
+      setCategories(allCategories.filter((cat) => cat.productType === mappedType));
+      return result ?? null;
     } catch (err) {
       toast.error("Failed to create category", {
         description: err instanceof Error ? err.message : "Something went wrong.",
       });
+      return null;
     }
   };
 
   const handleCreateSubcategory = async (data: CreateSubcategoryInput) => {
     try {
-      await createSubcategoryApi(data);
+      const result = await createSubcategoryApi(data);
       toast.success("Subcategory created");
-      setShowCreateSubcategory(false);
-
       const subs = await getSubcategoriesByCategory(Number(selectedCategoryId));
       setSubcategories(subs);
-
       if (subs.length === 1) {
         setValue("subcategoryId", String(subs[0].id));
       }
+      return result ?? null;
     } catch (err) {
       toast.error("Failed to create subcategory", {
         description: err instanceof Error ? err.message : "Something went wrong.",
       });
+      return null;
     }
   };
 
@@ -520,24 +518,24 @@ export function CreateProductForm() {
       {/* Modal - Create Category */}
       {showCreateCategory && (
         <CategoryForm
-          onSubmit={handleCreateCategory}
+          mode="create"
+          initialData={{
+            name: "",
+            productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
+            isActive: true,
+          }}
+          onSave={handleCreateCategory}
           onClose={() => setShowCreateCategory(false)}
-          initialData={
-            {
-              name: "",
-              productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
-              isActive: true,
-            } as CreateCategoryInput
-          }
         />
       )}
 
       {/* Modal - Create Subcategory */}
       {showCreateSubcategory && (
         <SubcategoryForm
+          mode="create"
           categories={categories}
           defaultCategoryId={Number(selectedCategoryId) || undefined}
-          onSubmit={handleCreateSubcategory}
+          onSave={handleCreateSubcategory}
           onClose={() => setShowCreateSubcategory(false)}
         />
       )}
