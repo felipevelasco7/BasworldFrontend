@@ -5,12 +5,13 @@ import type { CreateCategoryInput } from "@/lib/types";
 import { PRODUCT_TYPES } from "@/lib/types";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardNameInput, EntityCardRow } from "@/components/shared/entity-card";
 
@@ -57,18 +58,30 @@ export function CategoryForm({
         control={control}
         rules={{ required: "Required." }}
         render={({ field }) => (
-          <Select value={field.value} onValueChange={field.onChange}>
-            <SelectTrigger className="h-8 text-[13px]" aria-invalid={!!errors.productType}>
-              <SelectValue placeholder="Select a type" />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(PRODUCT_TYPES).map(([key, label]) => (
-                <SelectItem key={key} value={key}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox
+            items={Object.entries(PRODUCT_TYPES).map(([key, label]) => ({ key, label }))}
+            value={PRODUCT_TYPES[field.value as keyof typeof PRODUCT_TYPES] ?? ""}
+            onValueChange={(label) => {
+              const entry = Object.entries(PRODUCT_TYPES).find(([, l]) => l === label);
+              if (entry) field.onChange(entry[0]);
+            }}
+          >
+            <ComboboxInput
+              placeholder="Select a type"
+              className="h-8 w-full [&_input]:text-[13px]"
+              aria-invalid={!!errors.productType}
+            />
+            <ComboboxContent>
+              <ComboboxList>
+                {(item: { key: string; label: string }) => (
+                  <ComboboxItem key={item.key} value={item.label}>
+                    {item.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+              <ComboboxEmpty>No types.</ComboboxEmpty>
+            </ComboboxContent>
+          </Combobox>
         )}
       />
     </EntityCardRow>

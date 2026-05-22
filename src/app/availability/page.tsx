@@ -19,7 +19,6 @@ import {
   deleteProductAvailability,
 } from "../../lib/api/products";
 
-
 const productAvailabilityColumns: Column<ProductAvailability>[] = [
   {
     header: "Product Name",

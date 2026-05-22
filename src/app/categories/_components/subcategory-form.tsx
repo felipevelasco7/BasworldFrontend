@@ -4,12 +4,13 @@ import { useForm, Controller } from "react-hook-form";
 import type { CreateSubcategoryInput, UpdateSubcategoryInput, Category } from "@/lib/types";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardNameInput, EntityCardRow } from "@/components/shared/entity-card";
 
@@ -68,21 +69,30 @@ export function SubcategoryForm({
         control={control}
         rules={{ required: "Required." }}
         render={({ field }) => (
-          <Select
-            value={String(field.value)}
-            onValueChange={(value) => field.onChange(Number(value))}
+          <Combobox
+            items={categories}
+            value={categories.find((c) => c.id === field.value)?.name ?? ""}
+            onValueChange={(name) => {
+              const cat = categories.find((c) => c.name === name);
+              if (cat) field.onChange(cat.id);
+            }}
           >
-            <SelectTrigger className="h-8 text-[13px]" aria-invalid={!!errors.categoryId}>
-              <SelectValue placeholder="Select a category" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map((category) => (
-                <SelectItem key={category.id} value={String(category.id)}>
-                  {category.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            <ComboboxInput
+              placeholder="Select a category"
+              className="h-8 w-full [&_input]:text-[13px]"
+              aria-invalid={!!errors.categoryId}
+            />
+            <ComboboxContent>
+              <ComboboxList>
+                {(category: { id: number; name: string }) => (
+                  <ComboboxItem key={category.id} value={category.name}>
+                    {category.name}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+              <ComboboxEmpty>No categories.</ComboboxEmpty>
+            </ComboboxContent>
+          </Combobox>
         )}
       />
     </EntityCardRow>
