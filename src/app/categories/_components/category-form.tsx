@@ -1,8 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import type { CreateCategoryInput, ProductType } from "@/lib/types";
-import { PRODUCT_TYPES } from "@/lib/types";
+import type { CreateCategoryInput, ProductType, Category } from "@/lib/types";
 import { Input } from "@/components/ui/input";
 import {
   Combobox,
@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/combobox";
 import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardNameInput, EntityCardRow } from "@/components/shared/entity-card";
+import { PRODUCT_TYPE_LABELS, PRODUCT_TYPE_LABEL_TO_ENUM } from "@/lib/types/product";
+import { Badge } from "@/components/ui/badge";
 
 type FormValues = {
   name: string;
@@ -35,40 +37,63 @@ const STATUS_OPTIONS: RadioOption<"true" | "false">[] = [
   },
 ];
 
-const PRODUCT_TYPE_LABELS = Object.values(PRODUCT_TYPES) as string[];
+const PRODUCT_TYPE_LABEL_LIST = Object.values(PRODUCT_TYPE_LABELS);
 
-interface CategoryFormProps {
-  onSubmit: (data: CreateCategoryInput) => Promise<void>;
-  onClose: () => void;
-  initialData?: CreateCategoryInput;
-  mode?: "create" | "edit";
-}
+type CategoryFormProps =
+  | {
+      mode: "view" | "edit";
+      category: Category;
+      onSave: (data: CreateCategoryInput) => Promise<Category | null>;
+      onClose: () => void;
+    }
+  | {
+      mode: "create";
+      initialData?: CreateCategoryInput;
+      onSave: (data: CreateCategoryInput) => Promise<Category | null>;
+      onClose: () => void;
+    };
 
-export function CategoryForm({
-  onSubmit,
-  onClose,
-  initialData,
-  mode = "create",
-}: CategoryFormProps) {
+export function CategoryForm(props: CategoryFormProps) {
+  const [isEditing, setIsEditing] = useState(props.mode === "edit");
+  const [currentCategory, setCurrentCategory] = useState<Category | null>(
+    props.mode !== "create" ? props.category : null,
+  );
+
   const {
     register,
     handleSubmit,
     control,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
-    defaultValues: initialData
-      ? {
-          name: initialData.name,
-          productType: PRODUCT_TYPES[initialData.productType as keyof typeof PRODUCT_TYPES] ?? "",
-          isActive: initialData.isActive,
-        }
-      : { name: "", productType: "", isActive: true },
+    defaultValues:
+      props.mode !== "create"
+        ? {
+            name: props.category.name,
+            productType: PRODUCT_TYPE_LABELS[props.category.productType] ?? "",
+            isActive: props.category.isActive,
+          }
+        : {
+            name: props.initialData?.name ?? "",
+            productType: props.initialData?.productType
+              ? (PRODUCT_TYPE_LABELS[props.initialData.productType] ?? "")
+              : "",
+            isActive: props.initialData?.isActive ?? true,
+          },
   });
 
   async function internalSubmit(data: FormValues) {
-    const entry = Object.entries(PRODUCT_TYPES).find(([, label]) => label === data.productType);
-    const productType = (entry?.[0] ?? "PHYSICAL") as ProductType;
-    await onSubmit({ name: data.name, productType, isActive: data.isActive });
+    const productType = (PRODUCT_TYPE_LABEL_TO_ENUM[data.productType] ?? "PHYSICAL") as ProductType;
+
+    const result = await props.onSave({ name: data.name, productType, isActive: data.isActive });
+    if (!result) return;
+
+    if (props.mode === "create") {
+      props.onClose();
+    } else {
+      setCurrentCategory(result);
+      setIsEditing(false);
+    }
   }
 
   const typeRow = (
@@ -78,7 +103,11 @@ export function CategoryForm({
         control={control}
         rules={{ required: "Required." }}
         render={({ field, fieldState }) => (
-          <Combobox items={PRODUCT_TYPE_LABELS} value={field.value} onValueChange={field.onChange}>
+          <Combobox
+            items={PRODUCT_TYPE_LABEL_LIST}
+            value={field.value}
+            onValueChange={field.onChange}
+          >
             <ComboboxInput
               placeholder="Select a type"
               className="h-8 w-full [&_input]:text-[13px]"
@@ -118,7 +147,32 @@ export function CategoryForm({
     </EntityCardRow>
   );
 
-  if (mode === "edit") {
+  // View mode
+  if (!isEditing && currentCategory) {
+    const typeLabel =
+      PRODUCT_TYPE_LABELS[currentCategory.productType] ?? currentCategory.productType;
+    return (
+      <EntityCard
+        mode="view"
+        title={currentCategory.name}
+        badge={
+          <Badge variant={currentCategory.isActive ? "secondary" : "outline"}>
+            {currentCategory.isActive ? "Active" : "Inactive"}
+          </Badge>
+        }
+        onEdit={() => setIsEditing(true)}
+        onClose={props.onClose}
+        asModal
+      >
+        <EntityCardRow label="Type" last>
+          {typeLabel}
+        </EntityCardRow>
+      </EntityCard>
+    );
+  }
+
+  // Edit mode
+  if (isEditing && currentCategory) {
     return (
       <EntityCard
         mode="edit"
@@ -133,7 +187,10 @@ export function CategoryForm({
           />
         }
         onSave={handleSubmit(internalSubmit)}
-        onCancel={onClose}
+        onCancel={() => {
+          reset();
+          setIsEditing(false);
+        }}
         isSaving={isSubmitting}
         asModal
       >
@@ -143,12 +200,13 @@ export function CategoryForm({
     );
   }
 
+  // Create mode
   return (
     <EntityCard
       mode="create"
       title="Create Category"
       onSave={handleSubmit(internalSubmit)}
-      onCancel={onClose}
+      onCancel={props.onClose}
       isSaving={isSubmitting}
       asModal
     >
@@ -156,6 +214,7 @@ export function CategoryForm({
         <Input
           className="h-8 text-[13px]"
           placeholder="e.g. Electronics"
+          aria-label="Name"
           aria-invalid={!!errors.name}
           {...register("name", {
             required: "Required.",

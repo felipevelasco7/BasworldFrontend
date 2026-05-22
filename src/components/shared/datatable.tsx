@@ -59,7 +59,7 @@ export default function DataTable<T>({
         <TableHeader className="bg-background">
           <TableRow>
             {columns.map((column) => (
-              <TableHead key={column.header} className="px-2">
+              <TableHead key={column.header} className="px-4">
                 {column.header}
               </TableHead>
             ))}
@@ -74,7 +74,7 @@ export default function DataTable<T>({
               onClick={() => onRowClick?.(item)}
             >
               {columns.map((column) => (
-                <TableCell key={column.header} className="px-2">
+                <TableCell key={column.header} className="px-4">
                   {renderCell(column, item)}
                 </TableCell>
               ))}

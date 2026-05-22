@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { useSubcategories } from "@/hooks/useSubcategories";
 import { CategoryForm } from "@/app/categories/_components/category-form";
@@ -9,17 +9,27 @@ import type {
   CreateCategoryInput,
   Category,
   CreateSubcategoryInput,
-  Subcategory,
   UpdateSubcategoryInput,
+  Subcategory,
 } from "@/lib/types";
-import { PRODUCT_TYPE_LABEL_TO_ENUM } from "@/lib/types/product";
-import type { FilterOptions } from "@/lib/types";
+import { PRODUCT_TYPE_LABELS, PRODUCT_TYPE_LABEL_TO_ENUM } from "@/lib/types/product";
+import type { ProductType } from "@/lib/types/product";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
-import SearchFilter from "@/components/shared/productfilter";
-import type { Column } from "@/components/shared/datatable";
+import { Plus, SearchIcon } from "lucide-react";
 import { ProductTypeTreeSection } from "@/app/categories/_components/product-type-tree-section";
 import { PageHeader } from "@/components/shared/page-header";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+
+const PRODUCT_TYPE_OPTIONS = Object.values(PRODUCT_TYPE_LABELS);
+const STATUS_OPTIONS = ["Active", "Inactive"];
 
 export default function CategoriesPage() {
   const {
@@ -38,115 +48,61 @@ export default function CategoriesPage() {
     updateSubcategory,
     deleteSubcategory,
   } = useSubcategories();
-  const [showForm, setShowForm] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+
+  // Category modal state
+  const [selectedCategory, setSelectedCategory] = useState<{
+    category: Category;
+    editMode: boolean;
+  } | null>(null);
+  const [showCreateCategory, setShowCreateCategory] = useState(false);
+  const [createCategoryInitialData, setCreateCategoryInitialData] =
+    useState<CreateCategoryInput | null>(null);
 
   // Subcategory modal state
-  const [showSubcategoryForm, setShowSubcategoryForm] = useState(false);
-  const [editingSubcategory, setEditingSubcategory] = useState<{
-    categoryId: number;
+  const [selectedSubcategory, setSelectedSubcategory] = useState<{
     subcategory: Subcategory;
+    editMode: boolean;
   } | null>(null);
-  const [creatingSubcategoryForCategoryId, setCreatingSubcategoryForCategoryId] = useState<
+  const [showCreateSubcategory, setShowCreateSubcategory] = useState(false);
+  const [createSubcategoryForCategoryId, setCreateSubcategoryForCategoryId] = useState<
     number | null
   >(null);
 
-  const [filters, setFilters] = useState<Record<string, string>>({});
-  const categoryColumns: Column<Category>[] = [
-    {
-      key: "name",
-      header: "Name",
-      filterable: false,
-    },
-    {
-      key: "productType",
-      header: "Product Type",
-      filterable: true,
-      displayType: "badge",
-    },
-    {
-      key: "isActive",
-      header: "Status",
-      filterable: true,
-      displayType: "badge",
-      getBadgeVariant: (cat) => (cat.isActive ? "default" : "secondary"),
-    },
-  ];
-  const filterOptions = {
-    productTypes: ["PHYSICAL", "DOCUMENT", "SERVICE"],
-    statuses: ["Active", "Inactive"],
-    depots: [],
-    availability: [],
-    offeringModes: [],
-  } as unknown as FilterOptions;
-
-  const filteredCategories = useMemo(() => {
-    return categories
-      .filter((cat) => {
-        if (filters.search) {
-          const searchLower = filters.search.toLowerCase();
-          const categoryMatches = cat.name.toLowerCase().includes(searchLower);
-          const subcategoryMatches = (cat.subcategories ?? []).some((sub) =>
-            sub.name.toLowerCase().includes(searchLower),
-          );
-
-          if (!categoryMatches && !subcategoryMatches) {
-            return false;
-          }
-        }
-
-        if (filters.productType) {
-          const enumValue = PRODUCT_TYPE_LABEL_TO_ENUM[filters.productType] ?? filters.productType;
-          if (enumValue !== cat.productType) return false;
-        }
-
-        if (filters.isActive) {
-          const isActive = filters.isActive === "Active";
-          if (cat.isActive !== isActive) {
-            return false;
-          }
-        }
-
-        return true;
-      })
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [categories, filters]);
+  // Filter state
+  const [searchTerm, setSearchTerm] = useState("");
+  const [productTypeFilter, setProductTypeFilter] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
 
   useEffect(() => {
     void fetchCategories();
   }, [fetchCategories]);
 
-  const [initialCategoryData, setInitialCategoryData] = useState<CreateCategoryInput | null>(null);
+  const isFiltering = !!searchTerm || !!productTypeFilter || !!statusFilter;
 
-  const handleCreateCategory = async (data: CreateCategoryInput) => {
-    const result = await createCategory(data);
-    if (!result) return;
-    setShowForm(false);
-  };
-
-  const handleCreateCategoryForProductType = (productType: string) => {
-    setEditingCategory(null);
-    setInitialCategoryData({
-      name: "",
-      productType: productType as "PHYSICAL" | "DOCUMENT" | "SERVICE",
-      isActive: true,
-    });
-    setShowForm(true);
-  };
-
-  const handleEditCategory = async (data: CreateCategoryInput) => {
-    if (!editingCategory) return;
-    const result = await updateCategory(editingCategory.id, data);
-    if (!result) return;
-    setEditingCategory(null);
-    setShowForm(false);
-    // No fetchCategories() needed — hook already updated categories state immediately
-  };
+  const filteredCategories = categories
+    .filter((cat) => {
+      if (searchTerm) {
+        const searchLower = searchTerm.toLowerCase();
+        const categoryMatches = cat.name.toLowerCase().includes(searchLower);
+        const subcategoryMatches = (cat.subcategories ?? []).some((sub) =>
+          sub.name.toLowerCase().includes(searchLower),
+        );
+        if (!categoryMatches && !subcategoryMatches) return false;
+      }
+      if (productTypeFilter) {
+        const enumValue = PRODUCT_TYPE_LABEL_TO_ENUM[productTypeFilter] ?? productTypeFilter;
+        if (enumValue !== cat.productType) return false;
+      }
+      if (statusFilter) {
+        const isActive = statusFilter === "Active";
+        if (cat.isActive !== isActive) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   const handleDeleteCategory = async (id: number) => {
-    const success = await deleteCategory(id);
-    if (!success) return;
-    // Hook already removed the category from categories state
+    await deleteCategory(id);
   };
 
   const handleDeleteSubcategory = async (categoryId: number, subcategoryId: number) => {
@@ -155,39 +111,9 @@ export default function CategoriesPage() {
     removeSubcategoryFromCategory(categoryId, subcategoryId);
   };
 
-  const handleCreateOrEditSubcategory = async (
-    data: CreateSubcategoryInput | UpdateSubcategoryInput,
-  ) => {
-    if (editingSubcategory) {
-      const updated = await updateSubcategory(
-        editingSubcategory.categoryId,
-        editingSubcategory.subcategory.id,
-        data as UpdateSubcategoryInput,
-      );
-      if (!updated) return;
-      patchSubcategory(editingSubcategory.categoryId, updated);
-    } else if (creatingSubcategoryForCategoryId) {
-      const created = await createSubcategoryApi({
-        ...data,
-        categoryId: creatingSubcategoryForCategoryId,
-      } as CreateSubcategoryInput);
-      if (!created) return;
-      addSubcategoryToCategory(creatingSubcategoryForCategoryId, created);
-    }
-    setShowSubcategoryForm(false);
-    setEditingSubcategory(null);
-    setCreatingSubcategoryForCategoryId(null);
-  };
-
-  const handleSearchChange = (searchTerm: string) => {
-    if (!searchTerm) {
-      const updatedFilters = { ...filters };
-      delete updatedFilters.search;
-      setFilters(updatedFilters);
-      return;
-    }
-    setFilters({ ...filters, search: searchTerm });
-  };
+  const productTypeGroups = Array.from(
+    new Map(filteredCategories.map((cat) => [cat.productType, cat])).entries(),
+  ).sort(([typeA], [typeB]) => typeA.localeCompare(typeB));
 
   return (
     <div className="flex flex-col gap-8">
@@ -198,8 +124,8 @@ export default function CategoriesPage() {
           <>
             <Button
               onClick={() => {
-                setEditingCategory(null);
-                setShowForm(true);
+                setCreateCategoryInitialData(null);
+                setShowCreateCategory(true);
               }}
               className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
             >
@@ -208,9 +134,8 @@ export default function CategoriesPage() {
             </Button>
             <Button
               onClick={() => {
-                setEditingSubcategory(null);
-                setCreatingSubcategoryForCategoryId(null);
-                setShowSubcategoryForm(true);
+                setCreateSubcategoryForCategoryId(null);
+                setShowCreateSubcategory(true);
               }}
               className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
             >
@@ -221,95 +146,159 @@ export default function CategoriesPage() {
         }
       />
 
-      {/* Search */}
-      <SearchFilter
-        columns={categoryColumns}
-        filters={filters}
-        filterOptions={filterOptions}
-        onFiltersChange={setFilters}
-        onSearchChange={handleSearchChange}
-      />
+      {/* Search and filters */}
+      <div className="bg-card border border-border rounded-md p-4 flex items-center gap-4">
+        <InputGroup className="w-64">
+          <InputGroupInput
+            placeholder="Search categories..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+        </InputGroup>
 
-      {/* Results Count */}
-      <div className="text-sm text-muted-foreground">
-        Showing {filteredCategories.length} of {categories.length} categories
+        <div className="flex gap-4">
+          <Combobox
+            items={PRODUCT_TYPE_OPTIONS}
+            value={productTypeFilter}
+            onValueChange={setProductTypeFilter}
+          >
+            <ComboboxInput placeholder="All types" showClear />
+            <ComboboxContent>
+              <ComboboxList>
+                {(label: string) => (
+                  <ComboboxItem key={label} value={label}>
+                    {label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+              <ComboboxEmpty>No types.</ComboboxEmpty>
+            </ComboboxContent>
+          </Combobox>
+
+          <Combobox items={STATUS_OPTIONS} value={statusFilter} onValueChange={setStatusFilter}>
+            <ComboboxInput placeholder="All statuses" showClear />
+            <ComboboxContent>
+              <ComboboxList>
+                {(label: string) => (
+                  <ComboboxItem key={label} value={label}>
+                    {label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+              <ComboboxEmpty>No statuses.</ComboboxEmpty>
+            </ComboboxContent>
+          </Combobox>
+        </div>
       </div>
 
-      {/* Category Tree */}
-      <div className="border rounded-lg overflow-hidden bg-background">
-        {loading ? (
-          <div className="p-8 text-center text-muted-foreground">Loading...</div>
-        ) : filteredCategories.length === 0 ? (
-          <div className="p-8 text-center text-muted-foreground">
-            {categories.length === 0
-              ? "No categories available"
-              : "No categories match your filters"}
-          </div>
-        ) : (
-          <div className="divide-y divide-border">
-            {Array.from(new Map(filteredCategories.map((cat) => [cat.productType, cat])).entries())
-              .sort(([typeA], [typeB]) => typeA.localeCompare(typeB))
-              .map(([productType]) => {
-                const categoriesForType = filteredCategories.filter(
-                  (cat) => cat.productType === productType,
-                );
-                return (
-                  <ProductTypeTreeSection
-                    key={productType}
-                    productType={productType}
-                    categories={categoriesForType}
-                    onEditCategory={(cat) => {
-                      setEditingCategory(cat);
-                      setShowForm(true);
-                    }}
-                    onDeleteCategory={handleDeleteCategory}
-                    onDeleteSubcategory={handleDeleteSubcategory}
-                    onCreateSubcategory={(categoryId) => {
-                      setCreatingSubcategoryForCategoryId(categoryId);
-                      setEditingSubcategory(null);
-                      setShowSubcategoryForm(true);
-                    }}
-                    onEditSubcategory={(categoryId, subcategory) => {
-                      setEditingSubcategory({ categoryId, subcategory });
-                      setCreatingSubcategoryForCategoryId(null);
-                      setShowSubcategoryForm(true);
-                    }}
-                    onCreateCategory={handleCreateCategoryForProductType}
-                  />
-                );
-              })}
-          </div>
-        )}
-      </div>
+      {/* Category tree */}
+      {loading ? (
+        <div className="flex items-center justify-center p-8 text-muted-foreground">
+          Loading categories...
+        </div>
+      ) : filteredCategories.length === 0 ? (
+        <div className="rounded-lg border border-border bg-muted/20 p-6 text-center text-muted-foreground">
+          {isFiltering ? "No categories match your filters." : "No categories yet."}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {productTypeGroups.map(([productType]) => {
+            const categoriesForType = filteredCategories.filter(
+              (cat) => cat.productType === productType,
+            );
+            return (
+              <ProductTypeTreeSection
+                key={productType}
+                productType={productType}
+                categories={categoriesForType}
+                isFiltering={isFiltering}
+                onViewCategory={(cat) => setSelectedCategory({ category: cat, editMode: false })}
+                onEditCategory={(cat) => setSelectedCategory({ category: cat, editMode: true })}
+                onDeleteCategory={handleDeleteCategory}
+                onDeleteSubcategory={handleDeleteSubcategory}
+                onCreateSubcategory={(categoryId) => {
+                  setCreateSubcategoryForCategoryId(categoryId);
+                  setShowCreateSubcategory(true);
+                }}
+                onEditSubcategory={(_, subcategory) =>
+                  setSelectedSubcategory({ subcategory, editMode: true })
+                }
+                onViewSubcategory={(_, subcategory) =>
+                  setSelectedSubcategory({ subcategory, editMode: false })
+                }
+                onCreateCategory={(pt) => {
+                  setCreateCategoryInitialData({
+                    name: "",
+                    productType: pt as ProductType,
+                    isActive: true,
+                  });
+                  setShowCreateCategory(true);
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
 
-      {/* Modal - Create/Edit Category */}
-      {showForm && (
+      {/* Modal - View/Edit Category */}
+      {selectedCategory && (
         <CategoryForm
-          mode={editingCategory ? "edit" : "create"}
-          onSubmit={editingCategory ? handleEditCategory : handleCreateCategory}
-          onClose={() => {
-            setShowForm(false);
-            setEditingCategory(null);
-          }}
-          initialData={editingCategory || initialCategoryData || undefined}
+          mode={selectedCategory.editMode ? "edit" : "view"}
+          category={selectedCategory.category}
+          onSave={(data) => updateCategory(selectedCategory.category.id, data)}
+          onClose={() => setSelectedCategory(null)}
         />
       )}
 
-      {/* Modal - Create/Edit Subcategory */}
-      {showSubcategoryForm && (
-        <SubcategoryForm
-          mode={editingSubcategory ? "edit" : "create"}
-          categories={categories}
-          defaultCategoryId={
-            editingSubcategory?.categoryId || creatingSubcategoryForCategoryId || undefined
-          }
-          defaultName={editingSubcategory?.subcategory.name || ""}
-          defaultIsActive={editingSubcategory?.subcategory.isActive ?? true}
-          onSubmit={handleCreateOrEditSubcategory}
+      {/* Modal - Create Category */}
+      {showCreateCategory && (
+        <CategoryForm
+          mode="create"
+          initialData={createCategoryInitialData ?? undefined}
+          onSave={createCategory}
           onClose={() => {
-            setShowSubcategoryForm(false);
-            setEditingSubcategory(null);
-            setCreatingSubcategoryForCategoryId(null);
+            setShowCreateCategory(false);
+            setCreateCategoryInitialData(null);
+          }}
+        />
+      )}
+
+      {/* Modal - View/Edit Subcategory */}
+      {selectedSubcategory && (
+        <SubcategoryForm
+          mode={selectedSubcategory.editMode ? "edit" : "view"}
+          subcategory={selectedSubcategory.subcategory}
+          categories={categories}
+          onSave={async (data) => {
+            const updated = await updateSubcategory(
+              selectedSubcategory.subcategory.categoryId,
+              selectedSubcategory.subcategory.id,
+              data as UpdateSubcategoryInput,
+            );
+            if (updated) patchSubcategory(selectedSubcategory.subcategory.categoryId, updated);
+            return updated;
+          }}
+          onClose={() => setSelectedSubcategory(null)}
+        />
+      )}
+
+      {/* Modal - Create Subcategory */}
+      {showCreateSubcategory && (
+        <SubcategoryForm
+          mode="create"
+          categories={categories}
+          defaultCategoryId={createSubcategoryForCategoryId ?? undefined}
+          onSave={async (data) => {
+            const created = await createSubcategoryApi(data as CreateSubcategoryInput);
+            if (created) addSubcategoryToCategory(data.categoryId, created);
+            return created;
+          }}
+          onClose={() => {
+            setShowCreateSubcategory(false);
+            setCreateSubcategoryForCategoryId(null);
           }}
         />
       )}

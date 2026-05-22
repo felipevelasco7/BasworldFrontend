@@ -1,7 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import type { CreateSubcategoryInput, UpdateSubcategoryInput, Category } from "@/lib/types";
+import type {
+  CreateSubcategoryInput,
+  UpdateSubcategoryInput,
+  Category,
+  Subcategory,
+} from "@/lib/types";
 import { Input } from "@/components/ui/input";
 import {
   Combobox,
@@ -13,6 +19,8 @@ import {
 } from "@/components/ui/combobox";
 import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardNameInput, EntityCardRow } from "@/components/shared/entity-card";
+import { Badge } from "@/components/ui/badge";
+import { PRODUCT_TYPE_LABELS } from "@/lib/types/product";
 
 type FormValues = {
   name: string;
@@ -34,41 +42,65 @@ const STATUS_OPTIONS: RadioOption<"true" | "false">[] = [
   },
 ];
 
-interface SubcategoryFormProps {
-  categories: Category[];
-  defaultCategoryId?: number;
-  defaultName?: string;
-  defaultIsActive?: boolean;
-  mode?: "create" | "edit";
-  onSubmit: (data: CreateSubcategoryInput | UpdateSubcategoryInput) => Promise<void>;
-  onClose: () => void;
-}
+type SubcategoryFormProps =
+  | {
+      mode: "view" | "edit";
+      subcategory: Subcategory;
+      categories: Category[];
+      onSave: (data: UpdateSubcategoryInput) => Promise<Subcategory | null>;
+      onClose: () => void;
+    }
+  | {
+      mode: "create";
+      categories: Category[];
+      defaultCategoryId?: number;
+      onSave: (data: CreateSubcategoryInput) => Promise<Subcategory | null>;
+      onClose: () => void;
+    };
 
-export function SubcategoryForm({
-  categories,
-  defaultCategoryId,
-  defaultName = "",
-  defaultIsActive = true,
-  mode = "create",
-  onSubmit,
-  onClose,
-}: SubcategoryFormProps) {
+export function SubcategoryForm(props: SubcategoryFormProps) {
+  const { categories } = props;
+
+  const [isEditing, setIsEditing] = useState(props.mode === "edit");
+  const [currentSubcategory, setCurrentSubcategory] = useState<Subcategory | null>(
+    props.mode !== "create" ? props.subcategory : null,
+  );
+
   const {
     register,
     handleSubmit,
     control,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
-    defaultValues: {
-      name: defaultName,
-      category: categories.find((c) => c.id === defaultCategoryId)?.name ?? "",
-      isActive: defaultIsActive,
-    },
+    defaultValues:
+      props.mode !== "create"
+        ? {
+            name: props.subcategory.name,
+            category: categories.find((c) => c.id === props.subcategory.categoryId)?.name ?? "",
+            isActive: props.subcategory.isActive,
+          }
+        : {
+            name: "",
+            category: categories.find((c) => c.id === props.defaultCategoryId)?.name ?? "",
+            isActive: true,
+          },
   });
 
   async function internalSubmit(data: FormValues) {
     const cat = categories.find((c) => c.name === data.category);
-    await onSubmit({ name: data.name, categoryId: cat?.id ?? 0, isActive: data.isActive });
+    const payload = { name: data.name, categoryId: cat?.id ?? 0, isActive: data.isActive };
+
+    if (props.mode === "create") {
+      const result = await props.onSave(payload as CreateSubcategoryInput);
+      if (!result) return;
+      props.onClose();
+    } else {
+      const result = await props.onSave(payload as UpdateSubcategoryInput);
+      if (!result) return;
+      setCurrentSubcategory(result);
+      setIsEditing(false);
+    }
   }
 
   const categoryRow = (
@@ -118,7 +150,37 @@ export function SubcategoryForm({
     </EntityCardRow>
   );
 
-  if (mode === "edit") {
+  // View mode
+  if (!isEditing && currentSubcategory) {
+    const parentCategory = categories.find((c) => c.id === currentSubcategory.categoryId);
+    const categoryName = parentCategory?.name ?? currentSubcategory.categoryName ?? "—";
+    const productTypeLabel = parentCategory
+      ? (PRODUCT_TYPE_LABELS[parentCategory.productType] ?? parentCategory.productType)
+      : "—";
+
+    return (
+      <EntityCard
+        mode="view"
+        title={currentSubcategory.name}
+        badge={
+          <Badge variant={currentSubcategory.isActive ? "secondary" : "outline"}>
+            {currentSubcategory.isActive ? "Active" : "Inactive"}
+          </Badge>
+        }
+        onEdit={() => setIsEditing(true)}
+        onClose={props.onClose}
+        asModal
+      >
+        <EntityCardRow label="Category">{categoryName}</EntityCardRow>
+        <EntityCardRow label="Type" last>
+          {productTypeLabel}
+        </EntityCardRow>
+      </EntityCard>
+    );
+  }
+
+  // Edit mode
+  if (isEditing && currentSubcategory) {
     return (
       <EntityCard
         mode="edit"
@@ -133,7 +195,10 @@ export function SubcategoryForm({
           />
         }
         onSave={handleSubmit(internalSubmit)}
-        onCancel={onClose}
+        onCancel={() => {
+          reset();
+          setIsEditing(false);
+        }}
         isSaving={isSubmitting}
         asModal
       >
@@ -143,12 +208,13 @@ export function SubcategoryForm({
     );
   }
 
+  // Create mode
   return (
     <EntityCard
       mode="create"
       title="Create Subcategory"
       onSave={handleSubmit(internalSubmit)}
-      onCancel={onClose}
+      onCancel={props.onClose}
       isSaving={isSubmitting}
       asModal
     >
@@ -158,6 +224,7 @@ export function SubcategoryForm({
           className="h-8 text-[13px]"
           placeholder="e.g. Summer Tyres"
           aria-invalid={!!errors.name}
+          aria-label="Name"
           {...register("name", {
             required: "Required.",
             minLength: { value: 2, message: "Min 2 characters." },

@@ -2,96 +2,105 @@
 
 import { useState } from "react";
 import type { Category, Subcategory } from "@/lib/types";
-import { ChevronDown, ChevronRight, Package, FileText, Wrench, Plus } from "lucide-react";
+import { ChevronDown, Package, FileText, Wrench, Plus } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { CategoryTreeItem } from "./category-tree-item";
 import { PRODUCT_TYPE_LABELS } from "@/lib/types/product";
 import type { ProductType } from "@/lib/types/product";
+import { Button } from "@/components/ui/button";
 
 interface ProductTypeTreeSectionProps {
   productType: string;
   categories: Category[];
+  isFiltering?: boolean;
   onEditCategory: (cat: Category) => void;
   onDeleteCategory: (id: number) => Promise<void>;
   onDeleteSubcategory: (categoryId: number, subcategoryId: number) => Promise<void>;
   onCreateSubcategory: (categoryId: number) => void;
   onEditSubcategory?: (categoryId: number, subcategory: Subcategory) => void;
   onCreateCategory?: (productType: string) => void;
+  onViewCategory?: (cat: Category) => void;
+  onViewSubcategory?: (categoryId: number, subcategory: Subcategory) => void;
 }
 
 const PRODUCT_TYPE_ICONS: Record<string, React.ReactNode> = {
-  PHYSICAL: <Package className="w-4 h-4" />,
-  DOCUMENT: <FileText className="w-4 h-4" />,
-  SERVICE: <Wrench className="w-4 h-4" />,
+  PHYSICAL: <Package size={15} />,
+  DOCUMENT: <FileText size={15} />,
+  SERVICE: <Wrench size={15} />,
 };
 
 export function ProductTypeTreeSection({
   productType,
   categories,
+  isFiltering,
   onEditCategory,
   onDeleteCategory,
   onDeleteSubcategory,
   onCreateSubcategory,
   onEditSubcategory,
   onCreateCategory,
+  onViewCategory,
+  onViewSubcategory,
 }: ProductTypeTreeSectionProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  return (
-    <div>
-      {/* Product Type Header */}
-      <div className="flex items-center h-15.25 border-b border-border bg-card hover:bg-secondary/50 transition-colors px-4">
-        <div className="w-6 flex justify-center">
-          <button
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            {isExpanded ? (
-              <ChevronDown className="w-4 h-4" />
-            ) : (
-              <ChevronRight className="w-4 h-4" />
-            )}
-          </button>
-        </div>
+  const [isOpen, setIsOpen] = useState(false);
 
-        {/* Icon & Name */}
-        <div className="flex items-center gap-3 flex-1 ml-2">
-          <div className="text-muted-foreground">
-            {PRODUCT_TYPE_ICONS[productType] || <Package className="w-4 h-4" />}
+  return (
+    <Collapsible
+      open={isFiltering ? true : isOpen}
+      onOpenChange={setIsOpen}
+      className="rounded-lg border border-border bg-card shadow-sm overflow-hidden"
+    >
+      <div className="group flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted/50">
+        <CollapsibleTrigger className="group flex flex-1 items-center gap-3 text-left">
+          <ChevronDown
+            size={18}
+            className="text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
+          />
+          <div className="flex items-center gap-2.5">
+            <span className="text-muted-foreground">
+              {PRODUCT_TYPE_ICONS[productType] ?? <Package size={15} />}
+            </span>
+            <div>
+              <h3 className="text-sm font-semibold text-foreground">
+                {PRODUCT_TYPE_LABELS[productType as ProductType] ?? productType}
+              </h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {categories.length} {categories.length === 1 ? "category" : "categories"}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="font-semibold text-sm text-foreground">
-              {PRODUCT_TYPE_LABELS[productType as ProductType] ?? productType}
-            </p>
-            <p className="text-xs text-muted-foreground">{categories.length} categories</p>
-          </div>
-        </div>
-        {/* Add Category Button */}
-        <button
+        </CollapsibleTrigger>
+
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="h-7 gap-1 px-2 text-[12px] text-muted-foreground"
           onClick={() => onCreateCategory?.(productType)}
-          className="p-2 hover:bg-secondary rounded-md text-muted-foreground hover:text-foreground transition-colors"
-          title="Add category"
         >
-          <Plus className="w-4 h-4" />
-        </button>
+          <Plus size={13} />
+          Add category
+        </Button>
       </div>
 
-      {/* Categories under this product type */}
-      {isExpanded && (
-        <div className="bg-secondary/10">
+      <CollapsibleContent>
+        <div className="border-t border-border divide-y divide-border">
           {categories.map((category) => (
-            <div key={category.id} className="ml-6">
-              <CategoryTreeItem
-                category={category}
-                onEdit={onEditCategory}
-                onDelete={onDeleteCategory}
-                onToggleActive={() => {}}
-                onDeleteSubcategory={onDeleteSubcategory}
-                onCreateSubcategory={onCreateSubcategory}
-                onEditSubcategory={onEditSubcategory}
-              />
-            </div>
+            <CategoryTreeItem
+              key={category.id}
+              category={category}
+              isFiltering={isFiltering}
+              onEdit={onEditCategory}
+              onDelete={onDeleteCategory}
+              onDeleteSubcategory={onDeleteSubcategory}
+              onCreateSubcategory={onCreateSubcategory}
+              onEditSubcategory={onEditSubcategory}
+              onView={onViewCategory}
+              onViewSubcategory={onViewSubcategory}
+            />
           ))}
         </div>
-      )}
-    </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

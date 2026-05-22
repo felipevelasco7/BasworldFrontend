@@ -2,123 +2,96 @@
 
 import { useState } from "react";
 import type { Category, Subcategory } from "@/lib/types";
-import { ChevronDown, ChevronRight, Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { DatatableActions } from "@/components/shared/datatable-actions";
 import { Badge } from "@/components/ui/badge";
-import { PRODUCT_TYPE_LABELS } from "@/lib/types/product";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 interface CategoryTreeItemProps {
   category: Category;
+  isFiltering?: boolean;
   onEdit: (category: Category) => void;
   onDelete: (id: number) => Promise<void>;
-  onToggleActive: (id: number, isActive: boolean) => void;
   onDeleteSubcategory: (categoryId: number, subcategoryId: number) => Promise<void>;
   onCreateSubcategory: (categoryId: number) => void;
   onEditSubcategory?: (categoryId: number, subcategory: Subcategory) => void;
+  onView?: (category: Category) => void;
+  onViewSubcategory?: (categoryId: number, subcategory: Subcategory) => void;
 }
 
 export function CategoryTreeItem({
   category,
+  isFiltering,
   onEdit,
   onDelete,
   onDeleteSubcategory,
   onCreateSubcategory,
   onEditSubcategory,
+  onView,
+  onViewSubcategory,
 }: CategoryTreeItemProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const subcategories = category.subcategories ?? [];
-  const hasSubcategories = subcategories.length > 0;
 
   return (
-    <div>
-      {/* Category Row */}
-      <div className="flex items-center h-[61px] border-b border-border bg-background hover:bg-secondary/50 transition-colors px-4">
-        <div className="w-6 flex justify-center">
-          {hasSubcategories ? (
-            <button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              {isExpanded ? (
-                <ChevronDown className="w-4 h-4" />
-              ) : (
-                <ChevronRight className="w-4 h-4" />
-              )}
-            </button>
-          ) : (
-            <div className="w-4" />
-          )}
-        </div>
-
-        {/* Category Name */}
-        <div className="flex items-center gap-3 flex-1 ml-2">
-          <div>
-            <p className="font-semibold text-sm text-foreground">{category.name}</p>
-            <p className="text-xs text-muted-foreground">
-              {PRODUCT_TYPE_LABELS[category.productType]}
+    <Collapsible open={isFiltering ? true : isOpen} onOpenChange={setIsOpen}>
+      <div className="group flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted/40">
+        <CollapsibleTrigger className="group flex flex-1 items-center gap-3 text-left">
+          <ChevronDown
+            size={16}
+            className="text-muted-foreground transition-transform group-data-[state=open]:rotate-180 shrink-0"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-foreground truncate">{category.name}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {subcategories.length} {subcategories.length === 1 ? "subcategory" : "subcategories"}
             </p>
           </div>
-        </div>
+        </CollapsibleTrigger>
 
-        {/* Product Count */}
-        <div className="px-3 py-1 bg-card border border-border rounded-full text-xs text-muted-foreground mr-4">
-          {subcategories.length} subcategories
-        </div>
-
-        {/* Status Badge */}
-        <div className="mr-4">
+        <div className="flex items-center gap-2 shrink-0">
           <Badge variant={category.isActive ? "secondary" : "outline"}>
             {category.isActive ? "Active" : "Inactive"}
           </Badge>
-        </div>
-
-        {/* Actions */}
-        <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant="ghost"
+            className="h-7 gap-1 px-2 text-[12px] text-muted-foreground"
             onClick={() => onCreateSubcategory(category.id)}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 transition cursor-pointer"
-            title="Add subcategory"
           >
-            <Plus size={14} />
-          </button>
+            <Plus size={13} />
+            Add subcategory
+          </Button>
           <DatatableActions
             itemName={category.name}
+            onView={onView ? () => onView(category) : undefined}
             onEdit={() => onEdit(category)}
             onConfirm={() => onDelete(category.id)}
           />
         </div>
       </div>
 
-      {/* Subcategories */}
-      {isExpanded && hasSubcategories && (
-        <div className="bg-primary/5 ">
+      <CollapsibleContent>
+        <div className="border-t border-border divide-y divide-border">
           {subcategories.map((subcategory) => (
             <div
               key={subcategory.id}
-              className="flex items-center h-[49px] border-b border-border/50 px-4 ml-0 hover:bg-primary/10 transition-colors transition-colors"
+              className="group flex items-center justify-between gap-4 pl-12 pr-4 py-2.5 transition-colors hover:bg-muted/30"
             >
-              {/* Vertical line connector */}
-              <div className="w-4 flex justify-center mr-2">
-                <div className="w-px h-full bg-border" />
-              </div>
-
-              {/* Subcategory Name */}
-              <div className="flex items-center gap-2 flex-1 ">
-                <div className="text-sm text-muted-foreground font-medium">{subcategory.name}</div>
-              </div>
-
-              {/* Status Badge */}
-              <div className="mr-4">
+              <p className="text-sm text-foreground flex-1 truncate">{subcategory.name}</p>
+              <div className="flex items-center gap-2 shrink-0">
                 <Badge variant={subcategory.isActive ? "secondary" : "outline"}>
                   {subcategory.isActive ? "Active" : "Inactive"}
                 </Badge>
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center gap-2">
                 <DatatableActions
                   itemName={subcategory.name}
+                  onView={
+                    onViewSubcategory
+                      ? () => onViewSubcategory(category.id, subcategory)
+                      : undefined
+                  }
                   onEdit={() => onEditSubcategory?.(category.id, subcategory)}
                   onConfirm={() => onDeleteSubcategory(category.id, subcategory.id)}
                 />
@@ -126,7 +99,7 @@ export function CategoryTreeItem({
             </div>
           ))}
         </div>
-      )}
-    </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
