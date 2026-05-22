@@ -230,7 +230,7 @@ export function CreateProductForm() {
 
     const mappedType = PRODUCT_TYPE_MAP[data.productType!];
     try {
-      await createProduct({
+      const created = await createProduct({
         name: data.name,
         description: data.description || undefined,
         status: data.status.toUpperCase() as "ACTIVE" | "DRAFT" | "ARCHIVED",
@@ -239,7 +239,7 @@ export function CreateProductForm() {
         subcategoryId: Number(data.subcategoryId),
       });
       toast.success("Product created");
-      router.push("/products");
+      router.push(`/products/create/success?productId=${created.id}`);
     } catch (err) {
       toast.error("Failed to create product", {
         description: err instanceof Error ? err.message : "Something went wrong.",

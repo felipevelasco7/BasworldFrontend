@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
@@ -91,6 +91,9 @@ const DEFAULT_VALUES: FormValues = {
 
 export function CreateAvailabilityForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const prefilledProductId = searchParams.get("productId");
+
   const [products, setProducts] = useState<Product[]>([]);
   const [depots, setDepots] = useState<Depot[]>([]);
 
@@ -108,8 +111,15 @@ export function CreateAvailabilityForm() {
     handleSubmit,
     control,
     reset,
+    setValue,
     formState: { isSubmitting, errors },
   } = useForm<FormValues>({ defaultValues: DEFAULT_VALUES });
+
+  useEffect(() => {
+    if (!prefilledProductId || products.length === 0) return;
+    const match = products.find((p) => String(p.id) === prefilledProductId);
+    if (match) setValue("productId", match.name);
+  }, [prefilledProductId, products, setValue]);
 
   async function submitAvailability(data: FormValues) {
     const productId = products.find((p) => p.name === data.productId)?.id ?? 0;

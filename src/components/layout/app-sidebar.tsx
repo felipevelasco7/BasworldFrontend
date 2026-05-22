@@ -3,14 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  CalendarDays,
-  Layers,
-  //LayoutDashboard,
-  Package,
-  //ShieldCheck,
-  Warehouse,
-} from "lucide-react";
+import { CalendarDays, Layers, LayoutDashboard, Package, Settings2, Warehouse } from "lucide-react";
 
 import {
   Sidebar,
@@ -41,10 +34,10 @@ type NavSection = {
 };
 
 const navStructure: NavSection[] = [
-  /*{
+  {
     label: "Overview",
     items: [{ label: "Dashboard", href: "/", icon: LayoutDashboard }],
-  },*/
+  },
   {
     label: "Catalogue",
     items: [
@@ -62,13 +55,13 @@ const navStructure: NavSection[] = [
         badgeKey: "availability",
         badgeVariant: "alert",
       },
-      /*{
+      {
         label: "Eligibility Rules",
         href: "/eligibility-rules",
-        icon: ShieldCheck,
+        icon: Settings2,
         badgeKey: "eligibilityRules",
         badgeVariant: "alert",
-      },*/
+      },
     ],
   },
   {
@@ -103,7 +96,7 @@ export function AppSidebar({ stats }: AppSidebarProps) {
   return (
     <Sidebar collapsible="offcanvas" className="border-r-0! border-sidebar-border">
       {/* Brand header — height matches topbar via --th token */}
-      <SidebarHeader className="h-[var(--th)] flex-row items-center gap-0 border-b border-sidebar-border p-0 px-4">
+      <SidebarHeader className="h-(--th) flex-row items-center gap-0 border-b border-sidebar-border p-0 px-4">
         <Link href="/">
           <Image
             src="/Full-BAS-World-Logo.avif"
