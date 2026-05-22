@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Plus, ChevronDown } from "lucide-react";
@@ -19,18 +20,19 @@ export default function DepotsPage() {
   const router = useRouter();
   const [countries, setCountries] = useState<Country[]>([]);
   const [depots, setDepots] = useState<Depot[]>([]);
-  const [expandedCountries, setExpandedCountries] = useState<Set<number>>(new Set());
-  const [selectedDepot, setSelectedDepot] = useState<Depot | null>(null);
-  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
-  const [openInEditMode, setOpenInEditMode] = useState(false);
-  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+  const [selected, setSelected] = useState<{
+    depot: Depot;
+    country: Country;
+    editMode: boolean;
+  } | null>(null);
   const [isDepotEditing, setIsDepotEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [viewingCountry, setViewingCountry] = useState<Country | null>(null);
   const [editingCountry, setEditingCountry] = useState<Country | null>(null);
   const [showCreateCountry, setShowCreateCountry] = useState(false);
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, []);
 
   async function loadData() {
@@ -49,44 +51,21 @@ export default function DepotsPage() {
     }
   }
 
-  const groupedCountries = useMemo(
-    () =>
-      countries
-        .map((country) => ({
-          ...country,
-          depots: depots.filter((depot) => depot.countryId === country.id),
-        }))
-        .filter((country) => country.depots.length > 0),
-    [countries, depots],
-  );
-
-  function getDepotBadgeConfig(status: Depot["status"]) {
-    return DEPOT_STATUS_CONFIG[status] ?? { variant: "outline" as const, className: "" };
-  }
-
-  function toggleCountryExpand(countryId: number) {
-    const newExpanded = new Set(expandedCountries);
-    if (newExpanded.has(countryId)) {
-      newExpanded.delete(countryId);
-    } else {
-      newExpanded.add(countryId);
-    }
-    setExpandedCountries(newExpanded);
-  }
+  const groupedCountries = countries
+    .map((country) => ({
+      ...country,
+      depots: depots.filter((depot) => depot.countryId === country.id),
+    }))
+    .filter((country) => country.depots.length >= 0);
 
   async function openDepot(depot: Depot, country: Country, editMode: boolean) {
     try {
-      setIsLoadingDetails(true);
-      setOpenInEditMode(editMode);
       setIsDepotEditing(editMode);
       const fullDepot = await getDepotById(String(depot.id));
-      setSelectedDepot(fullDepot);
-      setSelectedCountry(country);
+      setSelected({ depot: fullDepot, country, editMode });
     } catch (error) {
       toast.error("We couldn't load this depot. Please try again.");
       console.error(error);
-    } finally {
-      setIsLoadingDetails(false);
     }
   }
 
@@ -95,7 +74,7 @@ export default function DepotsPage() {
       await deleteDepot(String(id));
       setDepots((prev) => prev.filter((depot) => depot.id !== id));
       toast.success("Depot deleted");
-      setSelectedDepot(null);
+      setSelected(null);
     } catch (error) {
       toast.error("We couldn't delete the depot.", {
         description: error instanceof Error ? error.message : "Please try again in a moment.",
@@ -108,15 +87,9 @@ export default function DepotsPage() {
       await deleteCountry(String(countryId));
       setCountries((prev) => prev.filter((country) => country.id !== countryId));
       setDepots((prev) => prev.filter((depot) => depot.countryId !== countryId));
-      setExpandedCountries((prev) => {
-        const next = new Set(prev);
-        next.delete(countryId);
-        return next;
-      });
 
-      if (selectedCountry?.id === countryId || selectedDepot?.countryId === countryId) {
-        setSelectedCountry(null);
-        setSelectedDepot(null);
+      if (selected?.country.id === countryId || selected?.depot.countryId === countryId) {
+        setSelected(null);
         setIsDepotEditing(false);
       }
 
@@ -170,43 +143,35 @@ export default function DepotsPage() {
           </div>
         ) : (
           groupedCountries.map((country) => {
-            const isExpanded = expandedCountries.has(country.id);
-            const depots = country.depots ?? [];
-            const depotCount = depots.length;
+            const depotCount = country.depots.length;
 
             return (
-              <div
+              <Collapsible
                 key={country.id}
                 className="rounded-lg border border-border bg-card shadow-sm overflow-hidden"
               >
                 {/* Country header — clickable to toggle depots */}
                 <div className="group flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted/50">
-                  <button
-                    type="button"
-                    onClick={() => toggleCountryExpand(country.id)}
-                    className="flex flex-1 items-center gap-3 text-left"
-                  >
+                  <CollapsibleTrigger className="group flex flex-1 items-center gap-3 text-left">
                     <ChevronDown
                       size={18}
-                      className={`text-muted-foreground transition-transform ${
-                        isExpanded ? "rotate-180" : ""
-                      }`}
+                      className="text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
                     />
                     <div>
-                      <h3 className="text-sm font-semibold text-foreground">{country.name}</h3>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-sm font-semibold text-foreground">{country.name}</h3>
+                        <Badge variant="secondary">Active</Badge>
+                      </div>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {depotCount} {depotCount === 1 ? "depot" : "depots"}
                       </p>
                     </div>
-                  </button>
+                  </CollapsibleTrigger>
 
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-xs">
-                      {depotCount}
-                    </Badge>
                     <DatatableActions
                       itemName={country.name}
-                      description={`This will also delete ${depotCount} ${depotCount === 1 ? "depot" : "depots"} in this country and cannot be undone.`}
+                      onView={() => setViewingCountry(country)}
                       onEdit={() => setEditingCountry(country)}
                       onConfirm={() => handleDeleteCountry(country.id)}
                     />
@@ -214,50 +179,60 @@ export default function DepotsPage() {
                 </div>
 
                 {/* Depots list — visible when country is expanded */}
-                {isExpanded && (
-                  <div className="border-t border-border divide-y divide-border bg-muted/20">
-                    {depots.map((depot) => (
-                      <div
-                        key={depot.id}
-                        className="group flex w-full items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted/40"
-                      >
-                        <div className="flex min-w-0 flex-1 items-start gap-4">
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-foreground truncate">
-                              {depot.name}
-                            </p>
-                            {depot.description && (
-                              <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                                {depot.description}
+                <CollapsibleContent>
+                  <div className="border-t border-border divide-y divide-border">
+                    {country.depots.map((depot) => {
+                      const badgeConfig = DEPOT_STATUS_CONFIG[depot.status] ?? {
+                        variant: "outline" as const,
+                        className: "",
+                      };
+                      return (
+                        <div
+                          key={depot.id}
+                          className="group flex w-full items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted/40"
+                        >
+                          <div className="flex min-w-0 flex-1 items-start gap-4">
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-medium text-foreground truncate">
+                                {depot.name}
                               </p>
-                            )}
+                            </div>
+
+                            <Badge variant={badgeConfig.variant} className={badgeConfig.className}>
+                              {depot.status === "ACTIVE" ? "Active" : "Inactive"}
+                            </Badge>
                           </div>
 
-                          <Badge
-                            variant={getDepotBadgeConfig(depot.status).variant}
-                            className={getDepotBadgeConfig(depot.status).className}
-                          >
-                            {depot.status === "ACTIVE" ? "Active" : "Inactive"}
-                          </Badge>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <DatatableActions
+                              itemName={depot.name}
+                              onView={() => openDepot(depot, country, false)}
+                              onEdit={() => openDepot(depot, country, true)}
+                              onConfirm={() => handleDeleteDepot(depot.id)}
+                            />
+                          </div>
                         </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          <DatatableActions
-                            itemName={depot.name}
-                            onView={() => openDepot(depot, country, false)}
-                            onEdit={() => openDepot(depot, country, true)}
-                            onConfirm={() => handleDeleteDepot(depot.id)}
-                          />
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
-                )}
-              </div>
+                </CollapsibleContent>
+              </Collapsible>
             );
           })
         )}
       </div>
+
+      {viewingCountry && (
+        <CountryForm
+          mode="view"
+          country={viewingCountry}
+          onEdit={() => {
+            setEditingCountry(viewingCountry);
+            setViewingCountry(null);
+          }}
+          onClose={() => setViewingCountry(null)}
+        />
+      )}
 
       {showCreateCountry && (
         <CountryForm
@@ -275,8 +250,8 @@ export default function DepotsPage() {
             setCountries((prev) =>
               prev.map((item) => (item.id === updatedCountry.id ? updatedCountry : item)),
             );
-            if (selectedCountry?.id === updatedCountry.id) {
-              setSelectedCountry(updatedCountry);
+            if (selected?.country.id === updatedCountry.id) {
+              setSelected((prev) => prev && { ...prev, country: updatedCountry });
             }
             setEditingCountry(null);
           }}
@@ -285,37 +260,33 @@ export default function DepotsPage() {
       )}
 
       {/* Details modal — visible when a depot is selected */}
-      {selectedDepot && (
+      {selected && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
           onClick={() => {
-            if (!isDepotEditing) setSelectedDepot(null);
+            if (!isDepotEditing) setSelected(null);
           }}
         >
           <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="max-h-[90vh] overflow-y-auto">
-              {isLoadingDetails ? (
-                <div className="text-center text-muted-foreground">Loading...</div>
-              ) : (
-                <DepotDetailsCard
-                  depot={selectedDepot}
-                  country={selectedCountry!}
-                  initialEditing={openInEditMode}
-                  onEditingChange={setIsDepotEditing}
-                  onClose={() => setSelectedDepot(null)}
-                  onUpdated={(updated) => {
-                    setSelectedDepot(updated);
-                    setDepots((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
-                    // Background refresh to pick up server-side fields (e.g. updatedAt)
-                    getDepotById(String(updated.id))
-                      .then((fresh) => {
-                        setSelectedDepot(fresh);
-                        setDepots((prev) => prev.map((d) => (d.id === fresh.id ? fresh : d)));
-                      })
-                      .catch(console.error);
-                  }}
-                />
-              )}
+              <DepotDetailsCard
+                depot={selected.depot}
+                country={selected.country}
+                initialEditing={selected.editMode}
+                onEditingChange={setIsDepotEditing}
+                onClose={() => setSelected(null)}
+                onUpdated={(updated) => {
+                  setSelected((prev) => prev && { ...prev, depot: updated });
+                  setDepots((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+                  // Background refresh to pick up server-side fields (e.g. updatedAt)
+                  getDepotById(String(updated.id))
+                    .then((fresh) => {
+                      setSelected((prev) => prev && { ...prev, depot: fresh });
+                      setDepots((prev) => prev.map((d) => (d.id === fresh.id ? fresh : d)));
+                    })
+                    .catch(console.error);
+                }}
+              />
             </div>
           </div>
         </div>

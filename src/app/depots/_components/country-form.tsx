@@ -13,6 +13,13 @@ type FormValues = {
   currency: string;
 };
 
+type ViewProps = {
+  mode: "view";
+  country: Country;
+  onEdit: () => void;
+  onClose: () => void;
+};
+
 type CreateProps = {
   mode: "create";
   onCreated: (country: Country) => void;
@@ -26,30 +33,51 @@ type EditProps = {
   onClose: () => void;
 };
 
-type CountryFormProps = CreateProps | EditProps;
+type CountryFormProps = ViewProps | CreateProps | EditProps;
 
 export function CountryForm(props: CountryFormProps) {
-  const isEdit = props.mode === "edit";
+  if (props.mode === "view") {
+    return (
+      <EntityCard
+        mode="view"
+        title={props.country.name}
+        onEdit={props.onEdit}
+        onClose={props.onClose}
+        asModal
+      >
+        <EntityCardRow label="Code">{props.country.code}</EntityCardRow>
+        <EntityCardRow label="Currency" last>
+          {props.country.currency}
+        </EntityCardRow>
+      </EntityCard>
+    );
+  }
+
+  const editProps = props.mode === "edit" ? props : null;
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
-    defaultValues: isEdit
-      ? { name: props.country.name, code: props.country.code, currency: props.country.currency }
+    defaultValues: editProps
+      ? {
+          name: editProps.country.name,
+          code: editProps.country.code,
+          currency: editProps.country.currency,
+        }
       : { name: "", code: "", currency: "" },
   });
 
   async function onSubmit(data: FormValues) {
     try {
-      if (isEdit) {
-        const updated = await updateCountry(String(props.country.id), {
+      if (editProps) {
+        const updated = await updateCountry(String(editProps.country.id), {
           name: data.name.trim(),
           code: data.code.trim(),
           currency: data.currency.trim(),
         });
-        props.onUpdated(updated);
+        editProps.onUpdated(updated);
         toast.success("Country updated");
       } else {
         const created = await createCountry({
@@ -57,14 +85,17 @@ export function CountryForm(props: CountryFormProps) {
           code: data.code.trim(),
           currency: data.currency.trim(),
         });
-        props.onCreated(created);
+        (props as CreateProps).onCreated(created);
         toast.success("Country created");
       }
       props.onClose();
     } catch (error) {
-      toast.error(isEdit ? "We couldn't update this country." : "We couldn't add this country.", {
-        description: error instanceof Error ? error.message : "Please try again in a moment.",
-      });
+      toast.error(
+        editProps ? "We couldn't update this country." : "We couldn't add this country.",
+        {
+          description: error instanceof Error ? error.message : "Please try again in a moment.",
+        },
+      );
     }
   }
 
@@ -98,7 +129,7 @@ export function CountryForm(props: CountryFormProps) {
     </EntityCardRow>
   );
 
-  if (isEdit) {
+  if (editProps) {
     return (
       <EntityCard
         mode="edit"

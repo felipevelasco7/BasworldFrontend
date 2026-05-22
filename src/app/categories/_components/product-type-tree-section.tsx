@@ -19,9 +19,9 @@ interface ProductTypeTreeSectionProps {
 }
 
 const PRODUCT_TYPE_ICONS: Record<string, React.ReactNode> = {
-  PHYSICAL: <Package className="w-4 h-4 bg-green-100" />,
-  DOCUMENT: <FileText className="w-4 h-4 bg-green-100" />,
-  SERVICE: <Wrench className="w-4 h-4 bg-green-100" />,
+  PHYSICAL: <Package className="w-4 h-4" />,
+  DOCUMENT: <FileText className="w-4 h-4" />,
+  SERVICE: <Wrench className="w-4 h-4" />,
 };
 
 export function ProductTypeTreeSection({
@@ -38,7 +38,7 @@ export function ProductTypeTreeSection({
   return (
     <div>
       {/* Product Type Header */}
-      <div className="flex items-center h-[61px] border-b border-border bg-card hover:bg-secondary/50 transition-colors px-4">
+      <div className="flex items-center h-15.25 border-b border-border bg-card hover:bg-secondary/50 transition-colors px-4">
         <div className="w-6 flex justify-center">
           <button
             onClick={() => setIsExpanded(!isExpanded)}

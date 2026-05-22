@@ -87,7 +87,6 @@ export default function ProductsPage() {
     offeringModes: [],
   });
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [isProductEditing, setIsProductEditing] = useState(false);
   const [openInEditMode, setOpenInEditMode] = useState(false);
 
@@ -110,7 +109,6 @@ export default function ProductsPage() {
 
   const handleViewProduct = async (product: Product) => {
     try {
-      setIsLoadingDetails(true);
       setOpenInEditMode(false);
       setIsProductEditing(false);
       const fullProduct = await getProductById(String(product.id));
@@ -118,14 +116,11 @@ export default function ProductsPage() {
     } catch (error) {
       toast.error("Failed to load product details");
       console.error(error);
-    } finally {
-      setIsLoadingDetails(false);
     }
   };
 
   const handleEditProduct = async (product: Product) => {
     try {
-      setIsLoadingDetails(true);
       setOpenInEditMode(true);
       setIsProductEditing(true);
       const fullProduct = await getProductById(String(product.id));
@@ -133,8 +128,6 @@ export default function ProductsPage() {
     } catch (error) {
       toast.error("Failed to load product details");
       console.error(error);
-    } finally {
-      setIsLoadingDetails(false);
     }
   };
 
@@ -239,23 +232,19 @@ export default function ProductsPage() {
         >
           <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="max-h-[90vh] overflow-y-auto">
-              {isLoadingDetails ? (
-                <div className="text-center text-muted-foreground">Loading...</div>
-              ) : (
-                <ProductDetailsCard
-                  product={selectedProduct}
-                  filterOptions={filterOptions}
-                  onEditingChange={setIsProductEditing}
-                  initialEditing={openInEditMode}
-                  onClose={() => setSelectedProduct(null)}
-                  onUpdated={() => {
-                    getProducts().then(setProducts).catch(console.error);
-                    getProductById(String(selectedProduct.id))
-                      .then(setSelectedProduct)
-                      .catch(console.error);
-                  }}
-                />
-              )}
+              <ProductDetailsCard
+                product={selectedProduct}
+                filterOptions={filterOptions}
+                onEditingChange={setIsProductEditing}
+                initialEditing={openInEditMode}
+                onClose={() => setSelectedProduct(null)}
+                onUpdated={() => {
+                  getProducts().then(setProducts).catch(console.error);
+                  getProductById(String(selectedProduct.id))
+                    .then(setSelectedProduct)
+                    .catch(console.error);
+                }}
+              />
             </div>
           </div>
         </div>

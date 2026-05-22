@@ -101,10 +101,17 @@ export async function getDepotById(id: string): Promise<Depot> {
 export async function createDepot(input: CreateDepotInput): Promise<Depot> {
   try {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+    const payload = {
+      name: input.name,
+      location: input.location,
+      description: input.description,
+      active: input.status === "ACTIVE",
+      countryId: input.countryId,
+    };
     const res = await fetch(`${apiUrl}/depots/create`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
+      body: JSON.stringify(payload),
       credentials: "include",
     });
 

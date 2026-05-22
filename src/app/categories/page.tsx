@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import SearchFilter from "@/components/shared/productfilter";
 import type { Column } from "@/components/shared/datatable";
-import { ProductTypeTreeSection } from "@/components/categories/product-type-tree-section";
+import { ProductTypeTreeSection } from "@/app/categories/_components/product-type-tree-section";
 import { PageHeader } from "@/components/shared/page-header";
 
 export default function CategoriesPage() {
