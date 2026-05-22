@@ -8,8 +8,8 @@ import type {
   Depot,
 } from "@/lib/types";
 import {
-  OFFERING_MODE_REVERSE_MAP,
-  PRODUCT_STATUS_REVERSE_MAP,
+  OFFERING_MODE_LABEL_TO_ENUM,
+  PRODUCT_STATUS_LABEL_TO_ENUM,
   PRODUCT_TYPE_LABEL_TO_ENUM,
 } from "@/lib/types/product";
 
@@ -41,7 +41,7 @@ export async function getFilteredProducts(filters: Record<string, string>) {
     if (value) {
       const paramKey = key === "search" ? "name" : key;
       let paramValue = value;
-      if (key === "status") paramValue = PRODUCT_STATUS_REVERSE_MAP[value] ?? value;
+      if (key === "status") paramValue = PRODUCT_STATUS_LABEL_TO_ENUM[value] ?? value;
       if (key === "productType") paramValue = PRODUCT_TYPE_LABEL_TO_ENUM[value] ?? value;
       params.append(paramKey, paramValue);
     }
@@ -68,7 +68,7 @@ export async function getFilteredProductAvailability(
     available:
       filters.available === "Available" ? true : filters.available === "Unavailable" ? false : null,
     offeringMode: filters.offeringMode
-      ? (OFFERING_MODE_REVERSE_MAP[filters.offeringMode] ?? filters.offeringMode)
+      ? (OFFERING_MODE_LABEL_TO_ENUM[filters.offeringMode] ?? filters.offeringMode)
       : null,
   };
 

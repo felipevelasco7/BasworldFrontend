@@ -9,7 +9,7 @@ import { DepotDetailsCard } from "@/app/depots/_components/depot-details-card";
 import { CountryForm } from "@/app/depots/_components/country-form";
 import type { Depot } from "@/lib/types/depot";
 import { getAllDepots, deleteDepot, getDepotById } from "@/lib/api/depots";
-import { DEPOT_STATUS_CONFIG, DEPOT_STATUS_LABELS } from "@/lib/types/depot";
+import { DEPOT_STATUS_CONFIG } from "@/lib/types/depot";
 import { Badge } from "@/components/ui/badge";
 import type { Country } from "@/lib/types/country";
 import { deleteCountry, getCountries } from "@/lib/api/countries";
@@ -237,7 +237,7 @@ export default function DepotsPage() {
                             variant={getDepotBadgeConfig(depot.status).variant}
                             className={getDepotBadgeConfig(depot.status).className}
                           >
-                            {DEPOT_STATUS_LABELS[depot.status]}
+                            {depot.status === "ACTIVE" ? "Active" : "Inactive"}
                           </Badge>
                         </div>
 

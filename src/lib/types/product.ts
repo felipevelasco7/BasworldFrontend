@@ -78,10 +78,17 @@ export interface CreateProductDepotInput {
   offeringMode: OfferingMode;
 }
 
-export const PRODUCT_TYPE_REVERSE_MAP: Record<ProductType, string> = {
+// Forward maps: enum to display label
+export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
   PHYSICAL: "Physical",
   DOCUMENT: "Documents",
   SERVICE: "Services",
+};
+
+export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
+  ACTIVE: "Active",
+  DRAFT: "Draft",
+  ARCHIVED: "Archived",
 };
 
 export const OFFERING_MODE_LABELS: Record<OfferingMode, string> = {
@@ -90,34 +97,33 @@ export const OFFERING_MODE_LABELS: Record<OfferingMode, string> = {
   OPT_OUT: "Opt-out",
 };
 
-export const OFFERING_MODE_REVERSE_MAP: Record<string, OfferingMode> = {
-  Mandatory: "MANDATORY",
-  "Opt-in": "OPT_IN",
-  "Opt-out": "OPT_OUT",
-};
-
-export const PRODUCT_STATUS_REVERSE_MAP: Record<string, ProductStatus> = {
-  Active: "ACTIVE",
-  Draft: "DRAFT",
-  Archived: "ARCHIVED",
-};
-
-export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
-  PHYSICAL: "Physical",
-  DOCUMENT: "Document",
-  SERVICE: "Service",
-};
-
+// Reverse maps: display label to enum (used for filter params)
 export const PRODUCT_TYPE_LABEL_TO_ENUM: Record<string, ProductType> = {
   Physical: "PHYSICAL",
   Documents: "DOCUMENT",
   Services: "SERVICE",
 };
 
-export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
-  ACTIVE: "Active",
-  DRAFT: "Draft",
-  ARCHIVED: "Archived",
+export const PRODUCT_STATUS_LABEL_TO_ENUM: Record<string, ProductStatus> = {
+  Active: "ACTIVE",
+  Draft: "DRAFT",
+  Archived: "ARCHIVED",
+};
+
+export const OFFERING_MODE_LABEL_TO_ENUM: Record<string, OfferingMode> = {
+  Mandatory: "MANDATORY",
+  "Opt-in": "OPT_IN",
+  "Opt-out": "OPT_OUT",
+};
+
+// Badge display config
+export const OFFERING_MODE_BADGE_CONFIG: Record<
+  OfferingMode,
+  { variant?: "default" | "secondary" | "destructive" | "outline"; className?: string }
+> = {
+  MANDATORY: { className: "bg-badge-mandatory-bg text-badge-mandatory-fg border-none" },
+  OPT_IN: { className: "bg-badge-opt-in-bg text-badge-opt-in-fg border-none" },
+  OPT_OUT: { className: "bg-badge-opt-out-bg text-badge-opt-out-fg border-none" },
 };
 
 export interface UpdateProductAvailabilityInput {

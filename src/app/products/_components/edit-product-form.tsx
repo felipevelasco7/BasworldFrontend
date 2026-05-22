@@ -12,7 +12,7 @@ import type {
   CreateCategoryInput,
   Subcategory,
 } from "@/lib/types/category";
-import { PRODUCT_TYPE_REVERSE_MAP } from "@/lib/types/product";
+import { PRODUCT_TYPE_LABELS } from "@/lib/types/product";
 import { useCategories } from "@/hooks/useCategories";
 import { useSubcategories } from "@/hooks/useSubcategories";
 import { CategoryForm } from "@/app/categories/_components/category-form";
@@ -120,7 +120,7 @@ export function EditProductForm({
   const [showCreateSubcategory, setShowCreateSubcategory] = useState(false);
 
   const prevProductTypeRef = useRef<string | null>(
-    PRODUCT_TYPE_REVERSE_MAP[product.productType] ?? null,
+    PRODUCT_TYPE_LABELS[product.productType] ?? null,
   );
 
   const { createCategory } = useCategories();
@@ -137,7 +137,7 @@ export function EditProductForm({
     defaultValues: {
       name: product.name,
       description: product.description ?? "",
-      productType: PRODUCT_TYPE_REVERSE_MAP[product.productType] ?? null,
+      productType: PRODUCT_TYPE_LABELS[product.productType] ?? null,
       categoryId: String(product.categoryId) || null,
       subcategoryId: String(product.subcategoryId) || null,
       status: (product.status.toLowerCase() as FormStatus) ?? "draft",
@@ -207,7 +207,7 @@ export function EditProductForm({
     [subcategories],
   );
 
-  const productTypeItems = filterOptions.productTypes.map((t) => PRODUCT_TYPE_REVERSE_MAP[t] ?? t);
+  const productTypeItems = filterOptions.productTypes.map((t) => PRODUCT_TYPE_LABELS[t] ?? t);
 
   async function onSubmit(data: FormValues) {
     if (!data.subcategoryId) {

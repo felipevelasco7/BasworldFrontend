@@ -1,6 +1,6 @@
 "use client";
 
-import { OFFERING_MODE_LABELS } from "@/lib/types/product";
+import { OFFERING_MODE_LABELS, OFFERING_MODE_BADGE_CONFIG } from "@/lib/types/product";
 import { PageHeader } from "@/components/shared/page-header";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import ViewProducts, { Column } from "@/components/shared/datatable";
 import SearchFilter from "@/components/shared/productfilter";
 import { DatatableActions } from "@/components/shared/datatable-actions";
 import { AvailabilityDetailsCard } from "./_components/availability-details-card";
-import { ProductAvailability, FilterOptions, OfferingMode } from "@/lib/types/product";
+import { ProductAvailability, FilterOptions } from "@/lib/types/product";
 import {
   getProductAvailability,
   getFilterOptions,
@@ -19,23 +19,6 @@ import {
   deleteProductAvailability,
 } from "../../lib/api/products";
 
-const OFFERING_MODE_BADGE_CONFIG: Record<
-  OfferingMode,
-  {
-    variant?: "default" | "secondary" | "destructive" | "outline";
-    className?: string;
-  }
-> = {
-  MANDATORY: {
-    className: "bg-badge-mandatory-bg text-badge-mandatory-fg border-none",
-  },
-  OPT_IN: {
-    className: "bg-badge-opt-in-bg text-badge-opt-in-fg border-none",
-  },
-  OPT_OUT: {
-    className: "bg-badge-opt-out-bg text-badge-opt-out-fg border-none",
-  },
-};
 
 const productAvailabilityColumns: Column<ProductAvailability>[] = [
   {

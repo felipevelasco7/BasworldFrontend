@@ -16,7 +16,7 @@ import {
   FilterOptions,
   OFFERING_MODE_LABELS,
   PRODUCT_STATUS_LABELS,
-  PRODUCT_TYPE_REVERSE_MAP,
+  PRODUCT_TYPE_LABELS,
 } from "@/lib/types";
 
 //I really wanted for these pieces to be reusable, so this is the code that makes something "Generic". I used help
@@ -68,8 +68,8 @@ export default function SearchFilter<T>({
             }));
           } else if (filterKey === "productType") {
             options = filterOptions.productTypes.map((type) => ({
-              label: PRODUCT_TYPE_REVERSE_MAP[type] ?? type,
-              value: PRODUCT_TYPE_REVERSE_MAP[type] ?? type,
+              label: PRODUCT_TYPE_LABELS[type] ?? type,
+              value: PRODUCT_TYPE_LABELS[type] ?? type,
             }));
           } else if (filterKey === "depotName") {
             options = filterOptions.depots.map((depot) => ({

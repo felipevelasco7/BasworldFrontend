@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Product, ProductStatus, FilterOptions } from "@/lib/types/product";
-import { PRODUCT_TYPE_REVERSE_MAP, PRODUCT_STATUS_LABELS } from "@/lib/types/product";
+import { PRODUCT_TYPE_LABELS, PRODUCT_STATUS_LABELS } from "@/lib/types/product";
 import { Badge } from "@/components/ui/badge";
 import { EntityCard, EntityCardRow } from "@/components/shared/entity-card";
 import { EditProductForm } from "./edit-product-form";
@@ -94,7 +94,7 @@ export function ProductDetailsCard({
       <EntityCardRow label="Category">{product.categoryName ?? "—"}</EntityCardRow>
       <EntityCardRow label="Subcategory">{product.subcategoryName ?? "—"}</EntityCardRow>
       <EntityCardRow label="Product type">
-        {PRODUCT_TYPE_REVERSE_MAP[product.productType] ?? product.productType ?? "—"}
+        {PRODUCT_TYPE_LABELS[product.productType] ?? product.productType ?? "—"}
       </EntityCardRow>
       <EntityCardRow label="Created at">{formatDate(product.createdAt)}</EntityCardRow>
       <EntityCardRow label="Updated at" last>

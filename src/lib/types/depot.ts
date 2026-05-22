@@ -41,11 +41,6 @@ export type DepotFilterOptions = {
   statuses: DepotStatus[];
 };
 
-export const DEPOT_STATUS_LABELS: Record<DepotStatus, string> = {
-  ACTIVE: "Active",
-  INACTIVE: "Inactive",
-};
-
 export const DEPOT_STATUS_CONFIG: Record<
   DepotStatus,
   {
