@@ -54,7 +54,7 @@ export default function DataTable<T>({
   onRowClick,
 }: ViewProductsProps<T>) {
   return (
-    <div className="border rounded-md bg-white">
+    <div className="border rounded-md bg-card">
       <Table>
         <TableHeader className="bg-background">
           <TableRow>

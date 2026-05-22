@@ -44,7 +44,7 @@ export default function SearchFilter<T>({
   };
 
   return (
-    <div className="bg-white border rounded-md p-4 flex items-center gap-4">
+    <div className="bg-card border rounded-md p-4 flex items-center gap-4">
       <InputGroup className="w-64">
         <InputGroupInput
           placeholder="Search..."

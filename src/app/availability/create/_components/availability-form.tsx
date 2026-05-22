@@ -29,8 +29,10 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { getProducts, getDepots, createProductDepot } from "@/lib/api";
-import type { Product, Depot, OfferingMode } from "@/lib/types";
+import { getProducts, createProductDepot } from "@/lib/api";
+import { getAllDepots } from "@/lib/api/depots";
+import type { Product, OfferingMode } from "@/lib/types";
+import type { Depot } from "@/lib/types/depot";
 
 type FormValues = {
   productId: string | null;
@@ -96,7 +98,7 @@ export function AvailabilityForm() {
     getProducts()
       .then(setProducts)
       .catch(() => toast.error("Failed to load products"));
-    getDepots()
+    getAllDepots()
       .then(setDepots)
       .catch(() => toast.error("Failed to load depots"));
   }, []);

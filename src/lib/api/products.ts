@@ -167,16 +167,6 @@ export async function getProductAvailability(): Promise<ProductAvailability[]> {
   return response.json();
 }
 
-export async function getDepots(): Promise<Depot[]> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const response = await fetch(`${apiUrl}/depots`);
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch depots");
-  }
-
-  return response.json();
-}
 
 export async function deleteProductAvailability(productId: string, depotId: string): Promise<void> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";

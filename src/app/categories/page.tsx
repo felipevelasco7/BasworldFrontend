@@ -195,16 +195,29 @@ export default function CategoriesPage() {
         title="Categories"
         description="Organize products into a hierarchy of root categories and subcategories."
         actions={
-          <Button
-            onClick={() => {
-              setEditingCategory(null);
-              setShowForm(true);
-            }}
-            className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
-          >
-            <Plus size={14} strokeWidth={2.5} />
-            Create Category
-          </Button>
+          <>
+            <Button
+              onClick={() => {
+                setEditingCategory(null);
+                setShowForm(true);
+              }}
+              className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
+            >
+              <Plus size={14} strokeWidth={2.5} />
+              Create Category
+            </Button>
+            <Button
+              onClick={() => {
+                setEditingSubcategory(null);
+                setCreatingSubcategoryForCategoryId(null);
+                setShowSubcategoryForm(true);
+              }}
+              className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
+            >
+              <Plus size={14} strokeWidth={2.5} />
+              Create Subcategory
+            </Button>
+          </>
         }
       />
 

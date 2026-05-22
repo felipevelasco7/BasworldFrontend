@@ -38,7 +38,7 @@ export function ProductTypeTreeSection({
   return (
     <div>
       {/* Product Type Header */}
-      <div className="flex items-center h-[61px] border-b border-border bg-white hover:bg-secondary/50 transition-colors px-4">
+      <div className="flex items-center h-[61px] border-b border-border bg-card hover:bg-secondary/50 transition-colors px-4">
         <div className="w-6 flex justify-center">
           <button
             onClick={() => setIsExpanded(!isExpanded)}
