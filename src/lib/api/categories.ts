@@ -48,20 +48,20 @@ export async function deleteCategory(id: number): Promise<void> {
   await handleResponse<void>(res, "Failed to delete category");
 }
 
-export async function activateCategory(id: number): Promise<Category> {
+export async function activateCategory(id: number): Promise<void> {
   const res = await fetch(apiUrl(`/categories/${id}/activate`), {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
   });
-  return handleResponse<Category>(res, "Failed to activate category");
+  await handleResponse<void>(res, "Failed to activate category");
 }
 
-export async function deactivateCategory(id: number): Promise<Category> {
+export async function deactivateCategory(id: number): Promise<void> {
   const res = await fetch(apiUrl(`/categories/${id}/deactivate`), {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
   });
-  return handleResponse<Category>(res, "Failed to deactivate category");
+  await handleResponse<void>(res, "Failed to deactivate category");
 }
 
 export async function getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {

@@ -71,21 +71,25 @@ export function CategoryForm(props: CategoryFormProps) {
         ? {
             name: props.category.name,
             productType: PRODUCT_TYPE_LABELS[props.category.productType] ?? "",
-            isActive: props.category.isActive,
+            isActive: props.category.status === "ACTIVE",
           }
         : {
             name: props.initialData?.name ?? "",
             productType: props.initialData?.productType
               ? (PRODUCT_TYPE_LABELS[props.initialData.productType] ?? "")
               : "",
-            isActive: props.initialData?.isActive ?? true,
+            isActive: (props.initialData?.status ?? "ACTIVE") === "ACTIVE",
           },
   });
 
   async function internalSubmit(data: FormValues) {
     const productType = (PRODUCT_TYPE_LABEL_TO_ENUM[data.productType] ?? "PHYSICAL") as ProductType;
 
-    const result = await props.onSave({ name: data.name, productType, isActive: data.isActive });
+    const result = await props.onSave({
+      name: data.name,
+      productType,
+      status: data.isActive ? "ACTIVE" : "ARCHIVED",
+    });
     if (!result) return;
 
     if (props.mode === "create") {
@@ -156,8 +160,8 @@ export function CategoryForm(props: CategoryFormProps) {
         mode="view"
         title={currentCategory.name}
         badge={
-          <Badge variant={currentCategory.isActive ? "secondary" : "outline"}>
-            {currentCategory.isActive ? "Active" : "Inactive"}
+          <Badge variant={currentCategory.status === "ACTIVE" ? "secondary" : "outline"}>
+            {currentCategory.status === "ACTIVE" ? "Active" : "Inactive"}
           </Badge>
         }
         onEdit={() => setIsEditing(true)}

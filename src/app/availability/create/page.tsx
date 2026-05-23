@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { CreateAvailabilityForm } from "@/app/availability/create/_components/create-availability-form";
 import { AvailabilityConfiguredPanel } from "@/app/availability/create/_components/availability-configured-panel";
 import { CreateFormLayout } from "@/components/shared/create-form-layout";
@@ -24,7 +24,9 @@ export default function CreateAvailabilityPage() {
       description="Assign to depots, set price, set stock and offering mode."
       currentStep={2}
     >
-      <CreateAvailabilityForm onSuccess={() => setShowSuccess(true)} />
+      <Suspense>
+        <CreateAvailabilityForm onSuccess={() => setShowSuccess(true)} />
+      </Suspense>
     </CreateFormLayout>
   );
 }

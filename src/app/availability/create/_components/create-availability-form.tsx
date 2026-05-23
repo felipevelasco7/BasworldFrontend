@@ -138,7 +138,6 @@ export function CreateAvailabilityForm({
       cost: Number(data.cost),
       price: Number(data.price),
       available: data.available,
-      offeringMode: data.offeringMode,
     });
   }
 

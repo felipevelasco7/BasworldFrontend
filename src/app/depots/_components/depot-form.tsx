@@ -36,8 +36,8 @@ const STATUS_OPTIONS: RadioOption<DepotStatus>[] = [
     selectedClassName: "border-primary bg-secondary text-secondary-foreground",
   },
   {
-    value: "INACTIVE",
-    label: "Inactive",
+    value: "ARCHIVED",
+    label: "Archived",
     selectedClassName: "border-muted-foreground bg-muted text-foreground",
     indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
   },
@@ -101,7 +101,13 @@ export function DepotForm(props: DepotFormProps) {
             status: props.depot.status,
             country: null,
           }
-        : { name: "", description: "", location: "", status: "ACTIVE", country: null },
+        : {
+            name: "",
+            description: "",
+            location: "",
+            status: "ACTIVE" as DepotStatus,
+            country: null,
+          },
   });
 
   async function onSubmit(data: FormValues) {
@@ -292,7 +298,11 @@ export function DepotForm(props: DepotFormProps) {
       title={currentDepot!.name}
       badge={
         <Badge variant={statusConfig.variant} className={statusConfig.className}>
-          {currentDepot!.status === "ACTIVE" ? "Active" : "Inactive"}
+          {currentDepot!.status === "ACTIVE"
+            ? "Active"
+            : currentDepot!.status === "ARCHIVED"
+              ? "Archived"
+              : "Draft"}
         </Badge>
       }
       onEdit={() => setEditing(true)}

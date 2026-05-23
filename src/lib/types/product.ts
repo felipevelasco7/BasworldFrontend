@@ -12,8 +12,6 @@ export interface Product {
   subcategoryName?: string;
   status: ProductStatus;
   productType: ProductType;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface CreateProductInput {
@@ -69,7 +67,6 @@ export interface CreateProductDepotInput {
   cost: number;
   price: number;
   available: boolean;
-  offeringMode: OfferingMode;
 }
 
 // Forward maps: enum to display label

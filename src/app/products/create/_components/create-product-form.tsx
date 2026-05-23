@@ -38,9 +38,11 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { createProduct } from "@/lib/api/products";
-import { getCategories, getSubcategoriesByCategory } from "@/lib/api/categories";
-import { useCategories } from "@/hooks/useCategories";
-import { useSubcategories } from "@/hooks/useSubcategories";
+import {
+  getCategories,
+  createCategory as apiCreateCategory,
+  createSubcategory as apiCreateSubcategory,
+} from "@/lib/api/categories";
 import { CategoryForm } from "@/app/categories/_components/category-form";
 import { SubcategoryForm } from "@/app/categories/_components/subcategory-form";
 import type { ProductType, Category, Subcategory } from "@/lib/types";
@@ -89,16 +91,12 @@ export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number
   const router = useRouter();
   const [categories, setCategories] = React.useState<Category[]>([]);
   const [subcategories, setSubcategories] = React.useState<Subcategory[]>([]);
-  const [loadingSubcategories, setLoadingSubcategories] = React.useState(false);
 
   const [showCreateCategory, setShowCreateCategory] = React.useState(false);
   const [showCreateSubcategory, setShowCreateSubcategory] = React.useState(false);
 
   const [displayCategoryName, setDisplayCategoryName] = React.useState<string>("");
   const [displaySubcategoryName, setDisplaySubcategoryName] = React.useState<string>("");
-
-  const { createCategory } = useCategories();
-  const { createSubcategory: createSubcategoryApi } = useSubcategories();
 
   const {
     register,
@@ -154,21 +152,10 @@ export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number
       setSubcategories([]);
       return;
     }
-
-    setLoadingSubcategories(true);
-    getSubcategoriesByCategory(Number(selectedCategoryId))
-      .then((subs) => {
-        setSubcategories(subs);
-        setDisplaySubcategoryName("");
-      })
-      .catch((err) => {
-        console.error("Failed to fetch subcategories:", err);
-        toast.error("Failed to load subcategories");
-      })
-      .finally(() => {
-        setLoadingSubcategories(false);
-      });
-  }, [selectedCategoryId]);
+    const category = categories.find((cat) => String(cat.id) === selectedCategoryId);
+    setSubcategories(category?.subcategories ?? []);
+    setDisplaySubcategoryName("");
+  }, [selectedCategoryId, categories]);
 
   const categoryOptions = useMemo(
     () =>
@@ -190,7 +177,7 @@ export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number
 
   const handleCreateCategory = async (data: CreateCategoryInput) => {
     try {
-      const result = await createCategory(data);
+      const result = await apiCreateCategory(data);
       toast.success("Category created");
       const mappedType = PRODUCT_TYPE_MAP[selectedProductType!];
       const allCategories = await getCategories();
@@ -206,14 +193,14 @@ export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number
 
   const handleCreateSubcategory = async (data: CreateSubcategoryInput) => {
     try {
-      const result = await createSubcategoryApi(data);
+      const result = await apiCreateSubcategory(data.categoryId, data);
       toast.success("Subcategory created");
-      const subs = await getSubcategoriesByCategory(Number(selectedCategoryId));
-      setSubcategories(subs);
-      if (subs.length === 1) {
-        setValue("subcategoryId", String(subs[0].id));
-      }
-      return result ?? null;
+      setSubcategories((prev) => {
+        const updated = [...prev, result];
+        if (updated.length === 1) setValue("subcategoryId", String(result.id));
+        return updated;
+      });
+      return result;
     } catch (err) {
       toast.error("Failed to create subcategory", {
         description: err instanceof Error ? err.message : "Something went wrong.",
@@ -415,7 +402,7 @@ export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number
                           placeholder="Select a subcategory"
                           className="h-9.5 w-full [&_input]:text-[13.5px]"
                           aria-invalid={!!errors.subcategoryId}
-                          disabled={!selectedCategoryId || loadingSubcategories}
+                          disabled={!selectedCategoryId}
                           readOnly
                         />
                         <ComboboxContent>
@@ -427,11 +414,9 @@ export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number
                             )}
                           </ComboboxList>
                           <ComboboxEmpty>
-                            {loadingSubcategories
-                              ? "Loading..."
-                              : !selectedCategoryId
-                                ? "Select a category first"
-                                : "No subcategories for this category"}
+                            {!selectedCategoryId
+                              ? "Select a category first"
+                              : "No subcategories for this category"}
                           </ComboboxEmpty>
                         </ComboboxContent>
                       </Combobox>
@@ -522,7 +507,7 @@ export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number
           initialData={{
             name: "",
             productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
-            isActive: true,
+            status: "ACTIVE" as const,
           }}
           onSave={handleCreateCategory}
           onClose={() => setShowCreateCategory(false)}

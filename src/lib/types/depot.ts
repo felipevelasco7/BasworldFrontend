@@ -1,4 +1,4 @@
-export type DepotStatus = "ACTIVE" | "INACTIVE";
+export type DepotStatus = "ACTIVE" | "ARCHIVED" | "DRAFT";
 
 export interface Depot {
   id: number;
@@ -6,6 +6,7 @@ export interface Depot {
   countryId: number;
   description?: string;
   location?: string;
+  address?: string;
   status: DepotStatus;
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -51,7 +52,10 @@ export const DEPOT_STATUS_CONFIG: Record<
   ACTIVE: {
     variant: "secondary",
   },
-  INACTIVE: {
+  ARCHIVED: {
+    variant: "outline",
+  },
+  DRAFT: {
     variant: "outline",
   },
 };

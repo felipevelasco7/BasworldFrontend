@@ -78,7 +78,7 @@ export function SubcategoryForm(props: SubcategoryFormProps) {
         ? {
             name: props.subcategory.name,
             category: categories.find((c) => c.id === props.subcategory.categoryId)?.name ?? "",
-            isActive: props.subcategory.isActive,
+            isActive: props.subcategory.status === "ACTIVE",
           }
         : {
             name: "",
@@ -89,7 +89,11 @@ export function SubcategoryForm(props: SubcategoryFormProps) {
 
   async function internalSubmit(data: FormValues) {
     const cat = categories.find((c) => c.name === data.category);
-    const payload = { name: data.name, categoryId: cat?.id ?? 0, isActive: data.isActive };
+    const payload = {
+      name: data.name,
+      categoryId: cat?.id ?? 0,
+      status: data.isActive ? "ACTIVE" : "ARCHIVED",
+    };
 
     if (props.mode === "create") {
       const result = await props.onSave(payload as CreateSubcategoryInput);
@@ -163,8 +167,8 @@ export function SubcategoryForm(props: SubcategoryFormProps) {
         mode="view"
         title={currentSubcategory.name}
         badge={
-          <Badge variant={currentSubcategory.isActive ? "secondary" : "outline"}>
-            {currentSubcategory.isActive ? "Active" : "Inactive"}
+          <Badge variant={currentSubcategory.status === "ACTIVE" ? "secondary" : "outline"}>
+            {currentSubcategory.status === "ACTIVE" ? "Active" : "Inactive"}
           </Badge>
         }
         onEdit={() => setIsEditing(true)}

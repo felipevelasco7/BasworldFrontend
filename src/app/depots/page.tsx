@@ -74,7 +74,7 @@ export default function DepotsPage() {
       !searchTerm || depot.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus =
       !statusFilter ||
-      (statusFilter === "Active" ? depot.status === "ACTIVE" : depot.status === "INACTIVE");
+      (statusFilter === "Active" ? depot.status === "ACTIVE" : depot.status !== "ACTIVE");
     const matchesCountry =
       !countryFilter || countries.find((c) => c.name === countryFilter)?.id === depot.countryId;
     return matchesSearch && matchesStatus && matchesCountry;
@@ -278,7 +278,11 @@ export default function DepotsPage() {
                             </div>
 
                             <Badge variant={badgeConfig.variant} className={badgeConfig.className}>
-                              {depot.status === "ACTIVE" ? "Active" : "Inactive"}
+                              {depot.status === "ACTIVE"
+                                ? "Active"
+                                : depot.status === "ARCHIVED"
+                                  ? "Archived"
+                                  : "Draft"}
                             </Badge>
                           </div>
 

@@ -13,12 +13,14 @@ import type {
   CreateSubcategoryInput,
 } from "@/lib/types/category";
 import { PRODUCT_TYPE_LABELS, PRODUCT_STATUS_LABELS } from "@/lib/types/product";
-import { useCategories } from "@/hooks/useCategories";
-import { useSubcategories } from "@/hooks/useSubcategories";
 import { CategoryForm } from "@/app/categories/_components/category-form";
 import { SubcategoryForm } from "@/app/categories/_components/subcategory-form";
 import { updateProduct } from "@/lib/api/products";
-import { getCategories, getSubcategoriesByCategory } from "@/lib/api/categories";
+import {
+  getCategories,
+  createCategory as apiCreateCategory,
+  createSubcategory as apiCreateSubcategory,
+} from "@/lib/api/categories";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -128,7 +130,7 @@ export function ProductCard({
             id: product.categoryId,
             name: product.categoryName,
             productType: product.productType,
-            isActive: true,
+            status: "ACTIVE" as const,
           },
         ]
       : [],
@@ -140,7 +142,7 @@ export function ProductCard({
             id: product.subcategoryId,
             name: product.subcategoryName,
             categoryId: product.categoryId ?? 0,
-            isActive: true,
+            status: "ACTIVE" as const,
           },
         ]
       : [],
@@ -154,9 +156,6 @@ export function ProductCard({
   const prevProductTypeRef = useRef<string | null>(
     PRODUCT_TYPE_LABELS[product.productType] ?? null,
   );
-
-  const { createCategory } = useCategories();
-  const { createSubcategory: createSubcategoryApi } = useSubcategories();
 
   function setEditing(value: boolean) {
     setIsEditing(value);
@@ -217,13 +216,9 @@ export function ProductCard({
       setSubcategories([]);
       return;
     }
-
-    setLoadingSubcategories(true);
-    getSubcategoriesByCategory(Number(selectedCategoryId))
-      .then((subs) => setSubcategories(subs))
-      .catch(() => toast.error("Failed to load subcategories"))
-      .finally(() => setLoadingSubcategories(false));
-  }, [selectedCategoryId]);
+    const category = categories.find((cat) => String(cat.id) === selectedCategoryId);
+    setSubcategories(category?.subcategories ?? []);
+  }, [selectedCategoryId, categories]);
 
   const categoryOptions = useMemo(
     () => categories.map((cat) => ({ label: cat.name, value: String(cat.id) })),
@@ -265,7 +260,7 @@ export function ProductCard({
 
   const handleCreateCategory = async (data: CreateCategoryInput) => {
     try {
-      const result = await createCategory(data);
+      const result = await apiCreateCategory(data);
       toast.success("Category created");
       setShowCreateCategory(false);
       const mappedType = PRODUCT_TYPE_MAP[selectedProductType!];
@@ -280,12 +275,11 @@ export function ProductCard({
 
   const handleCreateSubcategory = async (data: CreateSubcategoryInput) => {
     try {
-      const result = await createSubcategoryApi(data);
+      const result = await apiCreateSubcategory(data.categoryId, data);
       toast.success("Subcategory created");
       setShowCreateSubcategory(false);
-      const subs = await getSubcategoriesByCategory(Number(selectedCategoryId));
-      setSubcategories(subs);
-      return result ?? null;
+      setSubcategories((prev) => [...prev, result]);
+      return result;
     } catch {
       toast.error("Failed to create subcategory");
       return null;
@@ -520,12 +514,8 @@ export function ProductCard({
       <EntityCardRow label="Description">{product.description || "—"}</EntityCardRow>
       <EntityCardRow label="Category">{product.categoryName ?? "—"}</EntityCardRow>
       <EntityCardRow label="Subcategory">{product.subcategoryName ?? "—"}</EntityCardRow>
-      <EntityCardRow label="Product type">
+      <EntityCardRow label="Product type" last>
         {PRODUCT_TYPE_LABELS[product.productType] ?? product.productType ?? "—"}
-      </EntityCardRow>
-      <EntityCardRow label="Created at">{formatDate(product.createdAt)}</EntityCardRow>
-      <EntityCardRow label="Updated at" last>
-        {formatDate(product.updatedAt)}
       </EntityCardRow>
     </EntityCard>
   );

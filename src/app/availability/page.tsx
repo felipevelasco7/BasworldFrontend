@@ -59,11 +59,14 @@ const productAvailabilityColumns: Column<ProductAvailability>[] = [
   {
     header: "Offering Mode",
     key: "offeringMode",
-    render: (item) => OFFERING_MODE_LABELS[item.offeringMode],
+    render: (item) =>
+      item.offeringMode ? (OFFERING_MODE_LABELS[item.offeringMode] ?? item.offeringMode) : "—",
     filterable: true,
     displayType: "badge",
-    getBadgeClassName: (item) => OFFERING_MODE_BADGE_CONFIG[item.offeringMode].className ?? "",
-    getBadgeVariant: (item) => OFFERING_MODE_BADGE_CONFIG[item.offeringMode].variant,
+    getBadgeClassName: (item) =>
+      item.offeringMode ? (OFFERING_MODE_BADGE_CONFIG[item.offeringMode]?.className ?? "") : "",
+    getBadgeVariant: (item) =>
+      item.offeringMode ? OFFERING_MODE_BADGE_CONFIG[item.offeringMode]?.variant : undefined,
   },
 ];
 
@@ -86,11 +89,18 @@ export default function AvailabilityPage() {
 
   useEffect(() => {
     async function loadData() {
-      const availabilityData = await getProductAvailability();
-      setAvailability(availabilityData);
-
-      const options = await getFilterOptions();
-      setFilterOptions(options);
+      try {
+        const [availabilityData, options] = await Promise.all([
+          getProductAvailability(),
+          getFilterOptions(),
+        ]);
+        setAvailability(availabilityData);
+        setFilterOptions(options);
+      } catch (error) {
+        toast.error("Failed to load availability", {
+          description: error instanceof Error ? error.message : "Something went wrong.",
+        });
+      }
     }
 
     loadData();

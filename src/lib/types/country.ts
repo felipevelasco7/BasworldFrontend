@@ -3,4 +3,5 @@ export interface Country {
   name: string;
   code: string;
   currency: string;
+  status?: "ACTIVE" | "ARCHIVED" | "DRAFT";
 }

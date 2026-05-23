@@ -5,6 +5,7 @@ import type {
   ProductAvailability,
   CreateProductDepotInput,
   UpdateProductAvailabilityInput,
+  FilterOptions,
 } from "@/lib/types/product";
 import {
   OFFERING_MODE_LABEL_TO_ENUM,
@@ -23,9 +24,9 @@ export async function getProductById(id: string): Promise<Product> {
   return handleResponse<Product>(res, "Failed to fetch product");
 }
 
-export async function getFilterOptions() {
+export async function getFilterOptions(): Promise<FilterOptions> {
   const res = await fetch(apiUrl("/products/filteroptions"));
-  return handleResponse(res, "Failed to fetch filter options");
+  return handleResponse<FilterOptions>(res, "Failed to fetch filter options");
 }
 
 export async function getFilteredProducts(filters: Record<string, string>): Promise<Product[]> {
@@ -44,7 +45,7 @@ export async function getFilteredProducts(filters: Record<string, string>): Prom
 }
 
 export async function createProduct(input: CreateProductInput): Promise<Product> {
-  const res = await fetch(apiUrl("/products/create"), {
+  const res = await fetch(apiUrl("/products"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -67,11 +68,7 @@ export async function deleteProduct(id: string): Promise<void> {
 }
 
 export async function getProductAvailability(): Promise<ProductAvailability[]> {
-  const res = await fetch(apiUrl("/product-depots/filter"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({}),
-  });
+  const res = await fetch(apiUrl("/product-depots"));
   return handleResponse<ProductAvailability[]>(res, "Failed to fetch product availability");
 }
 

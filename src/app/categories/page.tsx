@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useCategories } from "@/hooks/useCategories";
-import { useSubcategories } from "@/hooks/useSubcategories";
+import { toast } from "sonner";
+import {
+  getCategories,
+  createCategory as apiCreateCategory,
+  updateCategory as apiUpdateCategory,
+  deleteCategory as apiDeleteCategory,
+  createSubcategory as apiCreateSubcategory,
+  updateSubcategory as apiUpdateSubcategory,
+  deleteSubcategory as apiDeleteSubcategory,
+} from "@/lib/api/categories";
 import { CategoryForm } from "@/app/categories/_components/category-form";
 import { SubcategoryForm } from "@/app/categories/_components/subcategory-form";
-import type {
-  CreateCategoryInput,
-  Category,
-  CreateSubcategoryInput,
-  UpdateSubcategoryInput,
-  Subcategory,
-} from "@/lib/types";
+import type { CreateCategoryInput, Category, Subcategory } from "@/lib/types";
 import { PRODUCT_TYPE_LABELS, PRODUCT_TYPE_LABEL_TO_ENUM } from "@/lib/types/product";
 import type { ProductType } from "@/lib/types/product";
 import { Button } from "@/components/ui/button";
@@ -32,22 +34,8 @@ const PRODUCT_TYPE_OPTIONS = Object.values(PRODUCT_TYPE_LABELS);
 const STATUS_OPTIONS = ["Active", "Inactive"];
 
 export default function CategoriesPage() {
-  const {
-    categories,
-    loading,
-    fetchCategories,
-    createCategory,
-    deleteCategory,
-    updateCategory,
-    patchSubcategory,
-    addSubcategoryToCategory,
-    removeSubcategoryFromCategory,
-  } = useCategories();
-  const {
-    createSubcategory: createSubcategoryApi,
-    updateSubcategory,
-    deleteSubcategory,
-  } = useSubcategories();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
 
   // Category modal state
   const [selectedCategory, setSelectedCategory] = useState<{
@@ -74,8 +62,73 @@ export default function CategoriesPage() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
 
   useEffect(() => {
-    void fetchCategories();
-  }, [fetchCategories]);
+    void loadCategories();
+  }, []);
+
+  async function loadCategories() {
+    try {
+      setLoading(true);
+      const data = await getCategories();
+      setCategories(data);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load categories");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCreateCategory(input: CreateCategoryInput): Promise<Category | null> {
+    try {
+      const created = await apiCreateCategory(input);
+      setCategories((prev) => [...prev, created]);
+      toast.success("Category created");
+      return created;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create category");
+      return null;
+    }
+  }
+
+  async function handleUpdateCategory(
+    id: number,
+    input: CreateCategoryInput,
+  ): Promise<Category | null> {
+    try {
+      const updated = await apiUpdateCategory(id, input);
+      setCategories((prev) => prev.map((c) => (c.id === id ? updated : c)));
+      toast.success("Category updated");
+      return updated;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update category");
+      return null;
+    }
+  }
+
+  async function handleDeleteCategory(id: number) {
+    try {
+      await apiDeleteCategory(id);
+      setCategories((prev) => prev.filter((c) => c.id !== id));
+      toast.success("Category deleted");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete category");
+    }
+  }
+
+  async function handleDeleteSubcategory(categoryId: number, subcategoryId: number) {
+    try {
+      await apiDeleteSubcategory(categoryId, subcategoryId);
+      setCategories((prev) =>
+        prev.map((c) =>
+          c.id === categoryId
+            ? { ...c, subcategories: (c.subcategories ?? []).filter((s) => s.id !== subcategoryId) }
+            : c,
+        ),
+      );
+      toast.success("Subcategory deleted");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete subcategory");
+    }
+  }
 
   const isFiltering = !!searchTerm || !!productTypeFilter || !!statusFilter;
 
@@ -95,21 +148,11 @@ export default function CategoriesPage() {
       }
       if (statusFilter) {
         const isActive = statusFilter === "Active";
-        if (cat.isActive !== isActive) return false;
+        if ((cat.status === "ACTIVE") !== isActive) return false;
       }
       return true;
     })
     .sort((a, b) => a.name.localeCompare(b.name));
-
-  const handleDeleteCategory = async (id: number) => {
-    await deleteCategory(id);
-  };
-
-  const handleDeleteSubcategory = async (categoryId: number, subcategoryId: number) => {
-    const success = await deleteSubcategory(categoryId, subcategoryId);
-    if (!success) return;
-    removeSubcategoryFromCategory(categoryId, subcategoryId);
-  };
 
   const productTypeGroups = Array.from(
     new Map(filteredCategories.map((cat) => [cat.productType, cat])).entries(),
@@ -233,7 +276,7 @@ export default function CategoriesPage() {
                   setCreateCategoryInitialData({
                     name: "",
                     productType: pt as ProductType,
-                    isActive: true,
+                    status: "ACTIVE",
                   });
                   setShowCreateCategory(true);
                 }}
@@ -248,7 +291,7 @@ export default function CategoriesPage() {
         <CategoryForm
           mode={selectedCategory.editMode ? "edit" : "view"}
           category={selectedCategory.category}
-          onSave={(data) => updateCategory(selectedCategory.category.id, data)}
+          onSave={(data) => handleUpdateCategory(selectedCategory.category.id, data)}
           onClose={() => setSelectedCategory(null)}
         />
       )}
@@ -258,7 +301,7 @@ export default function CategoriesPage() {
         <CategoryForm
           mode="create"
           initialData={createCategoryInitialData ?? undefined}
-          onSave={createCategory}
+          onSave={handleCreateCategory}
           onClose={() => {
             setShowCreateCategory(false);
             setCreateCategoryInitialData(null);
@@ -273,13 +316,30 @@ export default function CategoriesPage() {
           subcategory={selectedSubcategory.subcategory}
           categories={categories}
           onSave={async (data) => {
-            const updated = await updateSubcategory(
-              selectedSubcategory.subcategory.categoryId,
-              selectedSubcategory.subcategory.id,
-              data as UpdateSubcategoryInput,
-            );
-            if (updated) patchSubcategory(selectedSubcategory.subcategory.categoryId, updated);
-            return updated;
+            try {
+              const updated = await apiUpdateSubcategory(
+                selectedSubcategory.subcategory.categoryId,
+                selectedSubcategory.subcategory.id,
+                data,
+              );
+              setCategories((prev) =>
+                prev.map((c) =>
+                  c.id === selectedSubcategory.subcategory.categoryId
+                    ? {
+                        ...c,
+                        subcategories: (c.subcategories ?? []).map((s) =>
+                          s.id === updated.id ? updated : s,
+                        ),
+                      }
+                    : c,
+                ),
+              );
+              toast.success("Subcategory updated");
+              return updated;
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "Failed to update subcategory");
+              return null;
+            }
           }}
           onClose={() => setSelectedSubcategory(null)}
         />
@@ -292,9 +352,21 @@ export default function CategoriesPage() {
           categories={categories}
           defaultCategoryId={createSubcategoryForCategoryId ?? undefined}
           onSave={async (data) => {
-            const created = await createSubcategoryApi(data as CreateSubcategoryInput);
-            if (created) addSubcategoryToCategory(data.categoryId, created);
-            return created;
+            try {
+              const created = await apiCreateSubcategory(data.categoryId, data);
+              setCategories((prev) =>
+                prev.map((c) =>
+                  c.id === data.categoryId
+                    ? { ...c, subcategories: [...(c.subcategories ?? []), created] }
+                    : c,
+                ),
+              );
+              toast.success("Subcategory created");
+              return created;
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "Failed to create subcategory");
+              return null;
+            }
           }}
           onClose={() => {
             setShowCreateSubcategory(false);

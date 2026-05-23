@@ -1,20 +1,8 @@
 import type { Country } from "@/lib/types/country";
 import { apiUrl, handleResponse } from "./utils";
 
-// The backend may respond to either /countries or /country — try both.
-async function fetchWithFallback(paths: string[], init?: RequestInit): Promise<Response> {
-  let last: Response | null = null;
-  for (const path of paths) {
-    const res = await fetch(apiUrl(path), init);
-    if (res.ok) return res;
-    last = res;
-    if (res.status !== 404) break;
-  }
-  return last!;
-}
-
 export async function getCountries(): Promise<Country[]> {
-  const res = await fetchWithFallback(["/countries", "/country"], { credentials: "include" });
+  const res = await fetch(apiUrl("/countries"), { credentials: "include" });
   return handleResponse<Country[]>(res, "Failed to load countries");
 }
 
@@ -23,7 +11,7 @@ export async function createCountry(payload: {
   code: string;
   currency: string;
 }): Promise<Country> {
-  const res = await fetchWithFallback(["/countries/create", "/country/create"], {
+  const res = await fetch(apiUrl("/countries"), {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -36,7 +24,7 @@ export async function updateCountry(
   id: string,
   payload: { name: string; code: string; currency: string },
 ): Promise<Country> {
-  const res = await fetchWithFallback([`/countries/${id}`, `/country/${id}`], {
+  const res = await fetch(apiUrl(`/countries/${id}`), {
     method: "PUT",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -46,7 +34,7 @@ export async function updateCountry(
 }
 
 export async function deleteCountry(id: string): Promise<void> {
-  const res = await fetchWithFallback([`/countries/${id}`, `/country/${id}`], {
+  const res = await fetch(apiUrl(`/countries/${id}`), {
     method: "DELETE",
     credentials: "include",
   });
