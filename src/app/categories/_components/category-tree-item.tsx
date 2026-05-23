@@ -51,8 +51,19 @@ export function CategoryTreeItem({
         </CollapsibleTrigger>
 
         <div className="flex items-center gap-2 shrink-0">
-          <Badge variant={category.status === "ACTIVE" ? "secondary" : "outline"}>
-            {category.status === "ACTIVE" ? "Active" : "Inactive"}
+          <Badge
+            variant={category.status === "ACTIVE" ? "secondary" : "outline"}
+            className={
+              category.status === "DRAFT"
+                ? "border-none bg-status-draft-subtle text-status-draft"
+                : undefined
+            }
+          >
+            {category.status === "ACTIVE"
+              ? "Active"
+              : category.status === "DRAFT"
+                ? "Draft"
+                : "Archived"}
           </Badge>
           <Button
             type="button"
@@ -82,8 +93,19 @@ export function CategoryTreeItem({
             >
               <p className="text-sm text-foreground flex-1 truncate">{subcategory.name}</p>
               <div className="flex items-center gap-2 shrink-0">
-                <Badge variant={subcategory.status === "ACTIVE" ? "secondary" : "outline"}>
-                  {subcategory.status === "ACTIVE" ? "Active" : "Inactive"}
+                <Badge
+                  variant={subcategory.status === "ACTIVE" ? "secondary" : "outline"}
+                  className={
+                    subcategory.status === "DRAFT"
+                      ? "border-none bg-status-draft-subtle text-status-draft"
+                      : undefined
+                  }
+                >
+                  {subcategory.status === "ACTIVE"
+                    ? "Active"
+                    : subcategory.status === "DRAFT"
+                      ? "Draft"
+                      : "Archived"}
                 </Badge>
                 <DatatableActions
                   itemName={subcategory.name}

@@ -12,6 +12,7 @@ import { getAllDepots, deleteDepot, getDepotById } from "@/lib/api/depots";
 import { DEPOT_STATUS_CONFIG } from "@/lib/types/depot";
 import { Badge } from "@/components/ui/badge";
 import type { Country } from "@/lib/types/country";
+import { COUNTRY_STATUS_CONFIG } from "@/lib/types/country";
 import { deleteCountry, getCountries } from "@/lib/api/countries";
 import { PageHeader } from "@/components/shared/page-header";
 import {
@@ -24,7 +25,7 @@ import {
 } from "@/components/ui/combobox";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 
-const STATUS_OPTIONS = ["Active", "Inactive"];
+const STATUS_OPTIONS = ["Active", "Draft", "Archived"];
 
 export default function DepotsPage() {
   const [countries, setCountries] = useState<Country[]>([]);
@@ -74,7 +75,8 @@ export default function DepotsPage() {
       !searchTerm || depot.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus =
       !statusFilter ||
-      (statusFilter === "Active" ? depot.status === "ACTIVE" : depot.status !== "ACTIVE");
+      depot.status ===
+        (statusFilter === "Active" ? "ACTIVE" : statusFilter === "Draft" ? "DRAFT" : "ARCHIVED");
     const matchesCountry =
       !countryFilter || countries.find((c) => c.name === countryFilter)?.id === depot.countryId;
     return matchesSearch && matchesStatus && matchesCountry;
@@ -239,7 +241,17 @@ export default function DepotsPage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="text-sm font-semibold text-foreground">{country.name}</h3>
-                        <Badge variant="secondary">Active</Badge>
+                        {(() => {
+                          const s = country.status ?? "ACTIVE";
+                          const cfg = COUNTRY_STATUS_CONFIG[s];
+                          const label =
+                            s === "ACTIVE" ? "Active" : s === "DRAFT" ? "Draft" : "Archived";
+                          return (
+                            <Badge variant={cfg.variant} className={cfg.className}>
+                              {label}
+                            </Badge>
+                          );
+                        })()}
                       </div>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {depotCount} {depotCount === 1 ? "depot" : "depots"}

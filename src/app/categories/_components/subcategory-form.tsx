@@ -7,6 +7,7 @@ import type {
   UpdateSubcategoryInput,
   Category,
   Subcategory,
+  CategoryStatus,
 } from "@/lib/types";
 import { Input } from "@/components/ui/input";
 import {
@@ -25,18 +26,24 @@ import { PRODUCT_TYPE_LABELS } from "@/lib/types/product";
 type FormValues = {
   name: string;
   category: string;
-  isActive: boolean;
+  status: CategoryStatus;
 };
 
-const STATUS_OPTIONS: RadioOption<"true" | "false">[] = [
+const STATUS_OPTIONS: RadioOption<CategoryStatus>[] = [
   {
-    value: "true",
+    value: "ACTIVE",
     label: "Active",
     selectedClassName: "border-primary bg-secondary text-secondary-foreground",
   },
   {
-    value: "false",
-    label: "Inactive",
+    value: "DRAFT",
+    label: "Draft",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
+  {
+    value: "ARCHIVED",
+    label: "Archived",
     selectedClassName: "border-muted-foreground bg-muted text-foreground",
     indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
   },
@@ -78,12 +85,12 @@ export function SubcategoryForm(props: SubcategoryFormProps) {
         ? {
             name: props.subcategory.name,
             category: categories.find((c) => c.id === props.subcategory.categoryId)?.name ?? "",
-            isActive: props.subcategory.status === "ACTIVE",
+            status: props.subcategory.status ?? "ACTIVE",
           }
         : {
             name: "",
             category: categories.find((c) => c.id === props.defaultCategoryId)?.name ?? "",
-            isActive: true,
+            status: "ACTIVE" as CategoryStatus,
           },
   });
 
@@ -92,7 +99,7 @@ export function SubcategoryForm(props: SubcategoryFormProps) {
     const payload = {
       name: data.name,
       categoryId: cat?.id ?? 0,
-      status: data.isActive ? "ACTIVE" : "ARCHIVED",
+      status: data.status,
     };
 
     if (props.mode === "create") {
@@ -139,13 +146,13 @@ export function SubcategoryForm(props: SubcategoryFormProps) {
   const statusRow = (
     <EntityCardRow label="Status" last>
       <Controller
-        name="isActive"
+        name="status"
         control={control}
         render={({ field }) => (
           <RadioOptionGroup
             options={STATUS_OPTIONS}
-            value={field.value ? "true" : "false"}
-            onChange={(v) => field.onChange(v === "true")}
+            value={field.value}
+            onChange={field.onChange}
             idPrefix="subcategory-status"
             size="sm"
           />
@@ -167,8 +174,19 @@ export function SubcategoryForm(props: SubcategoryFormProps) {
         mode="view"
         title={currentSubcategory.name}
         badge={
-          <Badge variant={currentSubcategory.status === "ACTIVE" ? "secondary" : "outline"}>
-            {currentSubcategory.status === "ACTIVE" ? "Active" : "Inactive"}
+          <Badge
+            variant={currentSubcategory.status === "ACTIVE" ? "secondary" : "outline"}
+            className={
+              currentSubcategory.status === "DRAFT"
+                ? "border-none bg-status-draft-subtle text-status-draft"
+                : undefined
+            }
+          >
+            {currentSubcategory.status === "ACTIVE"
+              ? "Active"
+              : currentSubcategory.status === "DRAFT"
+                ? "Draft"
+                : "Archived"}
           </Badge>
         }
         onEdit={() => setIsEditing(true)}

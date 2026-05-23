@@ -36,6 +36,12 @@ const STATUS_OPTIONS: RadioOption<DepotStatus>[] = [
     selectedClassName: "border-primary bg-secondary text-secondary-foreground",
   },
   {
+    value: "DRAFT",
+    label: "Draft",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
+  {
     value: "ARCHIVED",
     label: "Archived",
     selectedClassName: "border-muted-foreground bg-muted text-foreground",

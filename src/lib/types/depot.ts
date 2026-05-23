@@ -49,13 +49,7 @@ export const DEPOT_STATUS_CONFIG: Record<
     className?: string;
   }
 > = {
-  ACTIVE: {
-    variant: "secondary",
-  },
-  ARCHIVED: {
-    variant: "outline",
-  },
-  DRAFT: {
-    variant: "outline",
-  },
+  ACTIVE: { variant: "secondary" },
+  DRAFT: { variant: "outline", className: "border-none bg-status-draft-subtle text-status-draft" },
+  ARCHIVED: { variant: "outline" },
 };

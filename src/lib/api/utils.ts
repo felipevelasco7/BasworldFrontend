@@ -5,7 +5,12 @@ export function apiUrl(path: string): string {
 }
 
 export async function handleResponse<T>(res: Response, fallback: string): Promise<T> {
-  if (res.ok) return res.json() as Promise<T>;
+  if (res.ok) {
+    if (res.status === 204 || res.headers.get("content-length") === "0") {
+      return undefined as T;
+    }
+    return res.json() as Promise<T>;
+  }
   const text = await res.text().catch(() => "");
   let message = fallback;
   if (text) {

@@ -8,7 +8,14 @@ import ViewProducts, { Column } from "@/components/shared/datatable";
 import SearchFilter from "@/components/shared/productfilter";
 import { DatatableActions } from "@/components/shared/datatable-actions";
 import { ProductCard } from "@/app/products/_components/product-card";
-import { Product, ProductStatus, ProductType, FilterOptions } from "@/lib/types/product";
+import {
+  Product,
+  ProductStatus,
+  ProductType,
+  FilterOptions,
+  PRODUCT_TYPE_LABELS,
+  PRODUCT_STATUS_LABELS,
+} from "@/lib/types/product";
 import {
   getProducts,
   getFilteredProducts,
@@ -28,7 +35,7 @@ const productColumns: Column<Product>[] = [
   {
     header: "Type",
     key: "productType",
-    render: (item: Product) => item.productType,
+    render: (item: Product) => PRODUCT_TYPE_LABELS[item.productType] ?? item.productType,
     filterable: true,
     displayType: "badge",
     getBadgeClassName: (item) => TYPE_BADGE_CONFIG[item.productType].className ?? "",
@@ -37,7 +44,7 @@ const productColumns: Column<Product>[] = [
   {
     header: "Status",
     key: "status",
-    render: (item: Product) => item.status,
+    render: (item: Product) => PRODUCT_STATUS_LABELS[item.status] ?? item.status,
     filterable: true,
     displayType: "badge",
     getBadgeClassName: (item) => STATUS_BADGE_CONFIG[item.status].className ?? "",

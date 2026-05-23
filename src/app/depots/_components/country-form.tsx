@@ -1,18 +1,42 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
 import { createCountry, updateCountry } from "@/lib/api/countries";
-import type { Country } from "@/lib/types/country";
+import type { Country, CountryStatus } from "@/lib/types/country";
+import { COUNTRY_STATUS_CONFIG } from "@/lib/types/country";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardNameInput, EntityCardRow } from "@/components/shared/entity-card";
 
 type FormValues = {
   name: string;
   code: string;
   currency: string;
+  status: CountryStatus;
 };
+
+const STATUS_OPTIONS: RadioOption<CountryStatus>[] = [
+  {
+    value: "ACTIVE",
+    label: "Active",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "DRAFT",
+    label: "Draft",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
+  {
+    value: "ARCHIVED",
+    label: "Archived",
+    selectedClassName: "border-muted-foreground bg-muted text-foreground",
+    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
+  },
+];
 
 type CountryFormProps =
   | { mode: "view"; country: Country; onClose: () => void; onUpdated?: (c: Country) => void }
@@ -28,13 +52,19 @@ export function CountryForm(props: CountryFormProps) {
   const {
     register,
     handleSubmit,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     defaultValues:
       props.mode !== "create"
-        ? { name: props.country.name, code: props.country.code, currency: props.country.currency }
-        : { name: "", code: "", currency: "" },
+        ? {
+            name: props.country.name,
+            code: props.country.code,
+            currency: props.country.currency,
+            status: props.country.status ?? "ACTIVE",
+          }
+        : { name: "", code: "", currency: "", status: "ACTIVE" as CountryStatus },
   });
 
   async function onSubmit(data: FormValues) {
@@ -44,6 +74,7 @@ export function CountryForm(props: CountryFormProps) {
           name: data.name.trim(),
           code: data.code.trim(),
           currency: data.currency.trim(),
+          status: data.status,
         });
         toast.success("Country created");
         props.onCreated(created);
@@ -53,9 +84,16 @@ export function CountryForm(props: CountryFormProps) {
           name: data.name.trim(),
           code: data.code.trim(),
           currency: data.currency.trim(),
+          status: data.status,
         });
         toast.success("Country updated");
         setCurrentCountry(updated);
+        reset({
+          name: updated.name,
+          code: updated.code,
+          currency: updated.currency,
+          status: updated.status ?? "ACTIVE",
+        });
         setIsEditing(false);
         props.onUpdated?.(updated);
       }
@@ -82,7 +120,7 @@ export function CountryForm(props: CountryFormProps) {
   );
 
   const currencyRow = (
-    <EntityCardRow label="Currency" required error={errors.currency?.message} last>
+    <EntityCardRow label="Currency" required error={errors.currency?.message}>
       <Input
         className="h-8 text-[13px]"
         placeholder="e.g. EUR"
@@ -93,12 +131,38 @@ export function CountryForm(props: CountryFormProps) {
     </EntityCardRow>
   );
 
+  const statusRow = (
+    <EntityCardRow label="Status" last>
+      <Controller
+        name="status"
+        control={control}
+        render={({ field }) => (
+          <RadioOptionGroup
+            options={STATUS_OPTIONS}
+            value={field.value}
+            onChange={field.onChange}
+            idPrefix="country-status"
+            size="sm"
+          />
+        )}
+      />
+    </EntityCardRow>
+  );
+
   // View mode
   if (!isEditing && currentCountry) {
+    const status = currentCountry.status ?? "ACTIVE";
+    const statusConfig = COUNTRY_STATUS_CONFIG[status];
+    const statusLabel = status === "ACTIVE" ? "Active" : status === "DRAFT" ? "Draft" : "Archived";
     return (
       <EntityCard
         mode="view"
         title={currentCountry.name}
+        badge={
+          <Badge variant={statusConfig.variant} className={statusConfig.className}>
+            {statusLabel}
+          </Badge>
+        }
         onEdit={() => setIsEditing(true)}
         onClose={props.onClose}
         asModal
@@ -132,6 +196,7 @@ export function CountryForm(props: CountryFormProps) {
       >
         {codeRow}
         {currencyRow}
+        {statusRow}
       </EntityCard>
     );
   }
@@ -157,6 +222,7 @@ export function CountryForm(props: CountryFormProps) {
       </EntityCardRow>
       {codeRow}
       {currencyRow}
+      {statusRow}
     </EntityCard>
   );
 }

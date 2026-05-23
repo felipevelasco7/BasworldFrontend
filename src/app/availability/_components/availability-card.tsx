@@ -89,7 +89,7 @@ export function AvailabilityCard({
       cost: availability.cost !== undefined ? String(availability.cost) : "",
       price: availability.price !== undefined ? String(availability.price) : "",
       available: availability.available,
-      offeringMode: availability.offeringMode,
+      offeringMode: availability.offeringMode ?? "MANDATORY",
     },
   });
 
@@ -223,7 +223,9 @@ export function AvailabilityCard({
         {PRODUCT_STATUS_LABELS[availability.productStatus]}
       </EntityCardRow>
       <EntityCardRow label="Offering mode">
-        {OFFERING_MODE_LABELS[availability.offeringMode]}
+        {availability.offeringMode
+          ? (OFFERING_MODE_LABELS[availability.offeringMode] ?? availability.offeringMode)
+          : "—"}
       </EntityCardRow>
       <EntityCardRow label="Depot location">{availability.depotLocation || "—"}</EntityCardRow>
       <EntityCardRow label="Depot">{availability.depotName}</EntityCardRow>

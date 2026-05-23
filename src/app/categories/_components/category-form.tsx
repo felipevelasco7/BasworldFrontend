@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import type { CreateCategoryInput, ProductType, Category } from "@/lib/types";
+import type { CreateCategoryInput, ProductType, Category, CategoryStatus } from "@/lib/types";
 import { Input } from "@/components/ui/input";
 import {
   Combobox,
@@ -20,18 +20,24 @@ import { Badge } from "@/components/ui/badge";
 type FormValues = {
   name: string;
   productType: string;
-  isActive: boolean;
+  status: CategoryStatus;
 };
 
-const STATUS_OPTIONS: RadioOption<"true" | "false">[] = [
+const STATUS_OPTIONS: RadioOption<CategoryStatus>[] = [
   {
-    value: "true",
+    value: "ACTIVE",
     label: "Active",
     selectedClassName: "border-primary bg-secondary text-secondary-foreground",
   },
   {
-    value: "false",
-    label: "Inactive",
+    value: "DRAFT",
+    label: "Draft",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
+  {
+    value: "ARCHIVED",
+    label: "Archived",
     selectedClassName: "border-muted-foreground bg-muted text-foreground",
     indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
   },
@@ -71,14 +77,14 @@ export function CategoryForm(props: CategoryFormProps) {
         ? {
             name: props.category.name,
             productType: PRODUCT_TYPE_LABELS[props.category.productType] ?? "",
-            isActive: props.category.status === "ACTIVE",
+            status: props.category.status ?? "ACTIVE",
           }
         : {
             name: props.initialData?.name ?? "",
             productType: props.initialData?.productType
               ? (PRODUCT_TYPE_LABELS[props.initialData.productType] ?? "")
               : "",
-            isActive: (props.initialData?.status ?? "ACTIVE") === "ACTIVE",
+            status: props.initialData?.status ?? "ACTIVE",
           },
   });
 
@@ -88,7 +94,7 @@ export function CategoryForm(props: CategoryFormProps) {
     const result = await props.onSave({
       name: data.name,
       productType,
-      status: data.isActive ? "ACTIVE" : "ARCHIVED",
+      status: data.status,
     });
     if (!result) return;
 
@@ -136,13 +142,13 @@ export function CategoryForm(props: CategoryFormProps) {
   const statusRow = (
     <EntityCardRow label="Status" last>
       <Controller
-        name="isActive"
+        name="status"
         control={control}
         render={({ field }) => (
           <RadioOptionGroup
             options={STATUS_OPTIONS}
-            value={field.value ? "true" : "false"}
-            onChange={(v) => field.onChange(v === "true")}
+            value={field.value}
+            onChange={field.onChange}
             idPrefix="category-status"
             size="sm"
           />
@@ -160,8 +166,19 @@ export function CategoryForm(props: CategoryFormProps) {
         mode="view"
         title={currentCategory.name}
         badge={
-          <Badge variant={currentCategory.status === "ACTIVE" ? "secondary" : "outline"}>
-            {currentCategory.status === "ACTIVE" ? "Active" : "Inactive"}
+          <Badge
+            variant={currentCategory.status === "ACTIVE" ? "secondary" : "outline"}
+            className={
+              currentCategory.status === "DRAFT"
+                ? "border-none bg-status-draft-subtle text-status-draft"
+                : undefined
+            }
+          >
+            {currentCategory.status === "ACTIVE"
+              ? "Active"
+              : currentCategory.status === "DRAFT"
+                ? "Draft"
+                : "Archived"}
           </Badge>
         }
         onEdit={() => setIsEditing(true)}

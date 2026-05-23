@@ -1,4 +1,4 @@
-import type { Country } from "@/lib/types/country";
+import type { Country, CountryStatus } from "@/lib/types/country";
 import { apiUrl, handleResponse } from "./utils";
 
 export async function getCountries(): Promise<Country[]> {
@@ -10,6 +10,7 @@ export async function createCountry(payload: {
   name: string;
   code: string;
   currency: string;
+  status: CountryStatus;
 }): Promise<Country> {
   const res = await fetch(apiUrl("/countries"), {
     method: "POST",
@@ -22,7 +23,7 @@ export async function createCountry(payload: {
 
 export async function updateCountry(
   id: string,
-  payload: { name: string; code: string; currency: string },
+  payload: { name: string; code: string; currency: string; status: CountryStatus },
 ): Promise<Country> {
   const res = await fetch(apiUrl(`/countries/${id}`), {
     method: "PUT",

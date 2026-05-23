@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/combobox";
 
 const PRODUCT_TYPE_OPTIONS = Object.values(PRODUCT_TYPE_LABELS);
-const STATUS_OPTIONS = ["Active", "Inactive"];
+const STATUS_OPTIONS = ["Active", "Draft", "Archived"];
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -147,8 +147,9 @@ export default function CategoriesPage() {
         if (enumValue !== cat.productType) return false;
       }
       if (statusFilter) {
-        const isActive = statusFilter === "Active";
-        if ((cat.status === "ACTIVE") !== isActive) return false;
+        const enumValue =
+          statusFilter === "Active" ? "ACTIVE" : statusFilter === "Draft" ? "DRAFT" : "ARCHIVED";
+        if (cat.status !== enumValue) return false;
       }
       return true;
     })

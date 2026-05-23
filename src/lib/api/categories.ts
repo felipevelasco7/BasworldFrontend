@@ -65,27 +65,28 @@ export async function deactivateCategory(id: number): Promise<void> {
 }
 
 export async function getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
-  const res = await fetch(apiUrl(`/categories/${categoryId}/subcategories`), {
+  const res = await fetch(apiUrl(`/subcategories`), {
     headers: { "Content-Type": "application/json" },
   });
-  return handleResponse<Subcategory[]>(res, "Failed to fetch subcategories");
+  const all = await handleResponse<Subcategory[]>(res, "Failed to fetch subcategories");
+  return all.filter((s) => s.categoryId === categoryId);
 }
 
 export async function getSubcategoryById(
-  categoryId: number,
+  _categoryId: number,
   subcategoryId: number,
 ): Promise<Subcategory> {
-  const res = await fetch(apiUrl(`/categories/${categoryId}/subcategories/${subcategoryId}`), {
+  const res = await fetch(apiUrl(`/subcategories/${subcategoryId}`), {
     headers: { "Content-Type": "application/json" },
   });
   return handleResponse<Subcategory>(res, "Failed to fetch subcategory");
 }
 
 export async function createSubcategory(
-  categoryId: number,
+  _categoryId: number,
   input: CreateSubcategoryInput,
 ): Promise<Subcategory> {
-  const res = await fetch(apiUrl(`/categories/${categoryId}/subcategories`), {
+  const res = await fetch(apiUrl(`/subcategories`), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -94,11 +95,11 @@ export async function createSubcategory(
 }
 
 export async function updateSubcategory(
-  categoryId: number,
+  _categoryId: number,
   subcategoryId: number,
   input: UpdateSubcategoryInput,
 ): Promise<Subcategory> {
-  const res = await fetch(apiUrl(`/categories/${categoryId}/subcategories/${subcategoryId}`), {
+  const res = await fetch(apiUrl(`/subcategories/${subcategoryId}`), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -106,8 +107,8 @@ export async function updateSubcategory(
   return handleResponse<Subcategory>(res, "Failed to update subcategory");
 }
 
-export async function deleteSubcategory(categoryId: number, subcategoryId: number): Promise<void> {
-  const res = await fetch(apiUrl(`/categories/${categoryId}/subcategories/${subcategoryId}`), {
+export async function deleteSubcategory(_categoryId: number, subcategoryId: number): Promise<void> {
+  const res = await fetch(apiUrl(`/subcategories/${subcategoryId}`), {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
   });
