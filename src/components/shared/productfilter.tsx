@@ -1,5 +1,42 @@
 "use client";
 
+/**
+ * SearchFilter
+ *
+ * Search + filter bar rendered above DataTable on list pages.
+ * Automatically generates a Combobox dropdown for every Column with filterable=true,
+ * mapping the column key to the appropriate FilterOptions bucket.
+ *
+ * Props:
+ *   columns         — same Column<T>[] passed to DataTable; filterable columns drive dropdowns
+ *   filters         — current active filters as Record<columnKey, displayLabel>
+ *   filterOptions   — FilterOptions from the API (statuses, productTypes, depots, etc.)
+ *   onFiltersChange — called with the full updated filters map when a dropdown changes
+ *   onSearchChange  — called with the raw search string as the user types
+ *
+ * Supported column keys (mapped to FilterOptions fields):
+ *   "status"          → filterOptions.statuses       (PRODUCT_STATUS_LABELS)
+ *   "productType"     → filterOptions.productTypes   (PRODUCT_TYPE_LABELS)
+ *   "depotName"       → filterOptions.depots
+ *   "available"       → filterOptions.availability
+ *   "offeringMode"    → filterOptions.offeringModes  (OFFERING_MODE_LABELS)
+ *   "categoryName"    → filterOptions.categoryNames
+ *   "subcategoryName" → filterOptions.subcategoryNames
+ *
+ * Usage:
+ *   <SearchFilter
+ *     columns={columnsWithActions}
+ *     filters={filters}
+ *     filterOptions={filterOptions}
+ *     onFiltersChange={handleFiltersChange}
+ *     onSearchChange={(term) => { ... }}
+ *   />
+ *
+ * Used by:
+ *   - src/app/products/page.tsx
+ *   - src/app/availability/page.tsx
+ */
+
 import { useState } from "react";
 import {
   Combobox,

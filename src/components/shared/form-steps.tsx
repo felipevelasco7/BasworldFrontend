@@ -1,3 +1,21 @@
+/**
+ * FormSteps
+ *
+ * Sidebar "What happens next" card shown alongside create forms.
+ * Displays the three setup steps (Product details → Availability → Eligibility Rules)
+ * with the current step highlighted in primary color.
+ *
+ * Props:
+ *   currentStep — 1-based index of the active step; highlights that step's number bubble
+ *
+ * Usage:
+ *   <FormSteps currentStep={1} />
+ *
+ * Note: rendered via CreateFormLayout, not used directly in page components.
+ *
+ * Used by:
+ *   - src/components/shared/create-form-layout.tsx
+ */
 import { InfoIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";

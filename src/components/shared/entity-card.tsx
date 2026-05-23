@@ -73,29 +73,57 @@ export function EntityCardRow({
   );
 }
 
-// The single reusable card shell for all entity view/edit/create
-// mode="view"
-//   • title (required) — entity name rendered in the header.
-//   • badge (optional) — status badge next to the title.
-//   • onEdit / onClose — icon buttons in the header.
-//   • Used by: ProductDetailsCard, DepotDetailsCard, AvailabilityDetailsCard.
-//
-// mode="create"
-//   • title (required) — static label, e.g. "Create Category".
-//   • onSave — triggers form submission.
-//   • Used ONLY for small supporting entities: Category, Subcategory, Country.
-//   • Large entities have dedicated create pages instead.
-//
-// mode="edit"
-//   • header (required) — custom editable slot. Always use EntityCardNameInput:
-//       header={<EntityCardNameInput error={errors.name?.message} {...register("name")} />}
-//   • onSave — triggers form submission.
-//   • Used by ALL entities in edit mode.
-//
-// asModal
-//   Wraps the card in a centered backdrop overlay (fixed inset-0, max-w-2xl).
-//   • Always true for small entities (category, subcategory, country).
-//   • Optional for large entity details cards; if false, the page controls the overlay.
+/**
+ * EntityCard / EntityCardRow / EntityCardNameInput
+ *
+ * The single reusable card shell for all entity view, edit, and create panels.
+ *
+ * ── mode="view" ──────────────────────────────────────────────────────────────
+ *   title   — entity name shown in the header (required)
+ *   badge   — status Badge next to the title (optional)
+ *   onEdit  — renders a pen icon button; opens edit mode
+ *   onClose — renders an X icon button; closes the panel
+ *
+ * ── mode="edit" ──────────────────────────────────────────────────────────────
+ *   header  — editable slot in the header (required). Use EntityCardNameInput for
+ *             the entity name, compose freely for richer headers:
+ *               header={<EntityCardNameInput error={errors.name?.message} {...register("name")} />}
+ *   onSave  — called when the user clicks "Save changes"; pass handleSubmit(onSubmit)
+ *   onCancel — called after the discard confirmation; should reset() and exit edit mode
+ *
+ * ── mode="create" ────────────────────────────────────────────────────────────
+ *   title   — static label shown in the header, e.g. "Add country" (required)
+ *   onSave  — called when the user clicks "Create"; pass handleSubmit(onSubmit)
+ *   onCancel — closes the form without saving
+ *   Used ONLY for small supporting entities (Category, Subcategory, Country).
+ *   Large entities have dedicated /create pages instead.
+ *
+ * ── asModal ──────────────────────────────────────────────────────────────────
+ *   When true, wraps the card in a fixed full-screen overlay (max-w-2xl).
+ *   Always true for small entities rendered inline on a list page.
+ *   False (default) for large entity panels where the parent page owns the overlay.
+ *
+ * ── EntityCardRow ─────────────────────────────────────────────────────────────
+ *   label     — row label on the left (required)
+ *   required  — shows a red asterisk after the label
+ *   error     — validation error shown below the right slot
+ *   last      — omits the bottom border (use on the final row)
+ *   align     — "center" (default) | "start" (for tall inputs like Textarea)
+ *   children  — right-side content: plain text in view mode, Input/Combobox/etc. in edit mode
+ *
+ * ── EntityCardNameInput ───────────────────────────────────────────────────────
+ *   Styled large Input for the entity name in edit/create headers.
+ *   Spread register("name") directly: {...register("name", { required: "..." })}
+ *   Pass error={errors.name?.message} for inline validation display.
+ *
+ * Used by:
+ *   - src/app/products/_components/product-card.tsx
+ *   - src/app/availability/_components/availability-card.tsx
+ *   - src/app/depots/_components/depot-form.tsx
+ *   - src/app/depots/_components/country-form.tsx
+ *   - src/app/categories/_components/category-form.tsx
+ *   - src/app/categories/_components/subcategory-form.tsx
+ */
 
 type ViewProps = {
   mode: "view";

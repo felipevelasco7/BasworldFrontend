@@ -1,3 +1,25 @@
+/**
+ * CreateFormLayout
+ *
+ * Full-page shell for multi-step create flows.
+ * Renders a PageHeader, dimming overlays over the sidebar and top bar,
+ * and a two-column layout: form on the left, FormSteps sidebar on the right.
+ *
+ * Props:
+ *   title       — PageHeader title, e.g. "Create Product"
+ *   description — PageHeader subtitle
+ *   currentStep — passed through to FormSteps to highlight the active step (1–3)
+ *   children    — the create form component
+ *
+ * Usage:
+ *   <CreateFormLayout title="Create Product" description="..." currentStep={1}>
+ *     <CreateProductForm onSuccess={...} />
+ *   </CreateFormLayout>
+ *
+ * Used by:
+ *   - src/app/products/create/page.tsx  (stage="form")
+ *   - src/app/availability/create/page.tsx
+ */
 import { FormSteps } from "@/components/shared/form-steps";
 import { PageHeader } from "@/components/shared/page-header";
 

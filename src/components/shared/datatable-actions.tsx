@@ -1,5 +1,40 @@
 "use client";
 
+/**
+ * DatatableActions
+ *
+ * Row-level action buttons for data tables: view (eye), edit (pen), delete (trash).
+ * Delete shows a confirmation AlertDialog before calling onConfirm.
+ * View and edit buttons are optional — omit the prop to hide the button.
+ *
+ * Props:
+ *   itemName    — entity name shown in the delete dialog ("Are you sure you want to delete X?")
+ *   description — optional extra sentence in the delete dialog body
+ *   onConfirm   — async delete handler; button shows "Deleting..." while pending
+ *   onView      — optional; renders the eye icon button when provided
+ *   onEdit      — optional; renders the pen icon button when provided
+ *
+ * Usage (inside a Column render):
+ *   {
+ *     header: "",
+ *     key: "id",
+ *     render: (item) => (
+ *       <DatatableActions
+ *         itemName={item.name}
+ *         onConfirm={() => handleDelete(item.id)}
+ *         onView={() => handleView(item)}
+ *         onEdit={() => handleEdit(item)}
+ *       />
+ *     ),
+ *   }
+ *
+ * Used by:
+ *   - src/app/products/page.tsx
+ *   - src/app/availability/page.tsx
+ *   - src/app/depots/page.tsx
+ *   - src/app/categories/page.tsx
+ */
+
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { PenLine } from "lucide-react";

@@ -1,5 +1,28 @@
 import type { ReactNode } from "react";
 
+/**
+ * PageHeader
+ *
+ * Top-of-page title block used on every list/management page.
+ *
+ * Props:
+ *   title       — bold h1 page title (required)
+ *   description — subtitle shown below the title (optional)
+ *   actions     — right-aligned slot, typically a "Create X" Button (optional)
+ *
+ * Usage:
+ *   <PageHeader
+ *     title="Products"
+ *     description="Create and manage cross-sell products."
+ *     actions={<Button onClick={...}>Create Product</Button>}
+ *   />
+ *
+ * Used by:
+ *   - src/app/products/page.tsx
+ *   - src/app/availability/page.tsx
+ *   - src/app/depots/page.tsx
+ *   - src/components/shared/step-completed-panel.tsx
+ */
 interface PageHeaderProps {
   title: string;
   description?: string;

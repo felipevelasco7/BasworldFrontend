@@ -1,5 +1,49 @@
 "use client";
 
+/**
+ * RadioOptionGroup
+ *
+ * Styled radio pill group — each option is a bordered label with a color when selected.
+ * Used anywhere a small set of mutually exclusive values needs to be chosen visually.
+ *
+ * Props:
+ *   options   — array of RadioOption<T> defining value, label, and selected colors
+ *   value     — currently selected value (controlled)
+ *   onChange  — called with the new value when selection changes
+ *   idPrefix  — unique string prefix for input ids; prevents id collisions when
+ *               multiple groups appear on the same page (e.g. "edit-product-status")
+ *   size      — "md" (default, 33.5px tall) for create forms | "sm" (32px) for entity cards
+ *
+ * RadioOption<T> shape:
+ *   value             — the enum/string value submitted to the form
+ *   label             — display text inside the pill
+ *   selectedClassName — Tailwind classes applied to the label when this option is active
+ *   indicatorClassName — optional classes applied to the radio dot (override its checked color)
+ *
+ * Usage (react-hook-form Controller):
+ *   <Controller
+ *     name="status"
+ *     control={control}
+ *     render={({ field }) => (
+ *       <RadioOptionGroup
+ *         options={STATUS_OPTIONS}
+ *         value={field.value}
+ *         onChange={field.onChange}
+ *         idPrefix="edit-product-status"
+ *         size="sm"
+ *       />
+ *     )}
+ *   />
+ *
+ * Used by:
+ *   - src/app/products/_components/product-card.tsx          (status, size="sm")
+ *   - src/app/products/create/_components/create-product-form.tsx (status, size="md")
+ *   - src/app/availability/_components/availability-card.tsx  (available + status, size="sm")
+ *   - src/app/availability/create/_components/create-availability-form.tsx (available + status)
+ *   - src/app/depots/_components/country-form.tsx             (status, size="sm")
+ *   - src/app/depots/_components/depot-form.tsx               (status, size="sm")
+ */
+
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 

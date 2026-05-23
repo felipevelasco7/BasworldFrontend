@@ -1,5 +1,41 @@
 "use client";
 
+/**
+ * StepCompletedPanel
+ *
+ * Post-create success screen for multi-step entity setup (Product → Availability → Rules).
+ * Shows a progress tracker and clickable action cards for the next setup steps.
+ *
+ * Props:
+ *   currentStep              — step just completed (1 = product created, 2 = availability set)
+ *                              Steps up to and including currentStep show as "Completed".
+ *                              currentStep + 1 is the next active action card.
+ *   title                    — PageHeader title (e.g. "Product Created")
+ *   description              — PageHeader subtitle
+ *   productId                — when provided, appended as ?productId=X to the availability href
+ *   onConfigureAvailability  — when provided, called instead of router.push for the
+ *                              "Configure Availability" card; used for inline flows where
+ *                              the create page manages its own stage state
+ *
+ * Card states:
+ *   "active"     — currentStep + 1; clickable, shows "Not configured" badge
+ *   "configured" — step < currentStep + 1; shows "Configured" badge, not clickable
+ *   "locked"     — step > currentStep + 1; disabled with lock icon
+ *
+ * Usage (inline flow — no route change):
+ *   <StepCompletedPanel
+ *     currentStep={1}
+ *     title="Product Created"
+ *     description="Your product has been saved."
+ *     productId={createdProductId}
+ *     onConfigureAvailability={() => setStage({ step: "configuringAvailability", productId })}
+ *   />
+ *
+ * Used by:
+ *   - src/app/products/create/_components/product-created-panel.tsx
+ *   - src/app/availability/create/_components/availability-configured-panel.tsx
+ */
+
 import { useRouter } from "next/navigation";
 import { Check, ChevronRight, Lock, CalendarDays, Settings2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
