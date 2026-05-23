@@ -31,8 +31,9 @@ import {
 } from "@/components/ui/combobox";
 import { getProducts, createProductDepot } from "@/lib/api";
 import { getAllDepots } from "@/lib/api/depots";
-import type { Product, OfferingMode } from "@/lib/types";
+import type { Product } from "@/lib/types";
 import type { Depot } from "@/lib/types/depot";
+import type { AvailabilityStatus } from "@/lib/types/product";
 
 type FormValues = {
   productId: string | null;
@@ -41,7 +42,7 @@ type FormValues = {
   cost: string;
   price: string;
   available: boolean;
-  offeringMode: OfferingMode;
+  status: AvailabilityStatus;
 };
 
 const AVAILABLE_OPTIONS: RadioOption<"true" | "false">[] = [
@@ -58,24 +59,23 @@ const AVAILABLE_OPTIONS: RadioOption<"true" | "false">[] = [
   },
 ];
 
-const OFFERING_MODE_OPTIONS: RadioOption<OfferingMode>[] = [
+const STATUS_OPTIONS: RadioOption<AvailabilityStatus>[] = [
   {
-    value: "MANDATORY",
-    label: "Mandatory",
-    selectedClassName: "border-destructive bg-destructive/10 text-destructive",
-    indicatorClassName: "data-checked:border-destructive data-checked:bg-destructive",
+    value: "ACTIVE",
+    label: "Active",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
   },
   {
-    value: "OPT_IN",
-    label: "Opt-in",
-    selectedClassName: "border-badge-opt-in-bg bg-badge-opt-in-bg text-badge-opt-in-fg",
-    indicatorClassName: "data-checked:border-badge-opt-in-fg data-checked:bg-badge-opt-in-fg",
+    value: "DRAFT",
+    label: "Draft",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
   },
   {
-    value: "OPT_OUT",
-    label: "Opt-out",
-    selectedClassName: "border-badge-opt-out-bg bg-badge-opt-out-bg text-badge-opt-out-fg",
-    indicatorClassName: "data-checked:border-badge-opt-out-fg data-checked:bg-badge-opt-out-fg",
+    value: "ARCHIVED",
+    label: "Archived",
+    selectedClassName: "border-muted-foreground bg-muted text-foreground",
+    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
   },
 ];
 
@@ -86,7 +86,7 @@ const DEFAULT_VALUES: FormValues = {
   cost: "",
   price: "",
   available: true,
-  offeringMode: "MANDATORY",
+  status: "ACTIVE",
 };
 
 export function CreateAvailabilityForm({
@@ -138,6 +138,7 @@ export function CreateAvailabilityForm({
       cost: Number(data.cost),
       price: Number(data.price),
       available: data.available,
+      status: data.status,
     });
   }
 
@@ -308,20 +309,20 @@ export function CreateAvailabilityForm({
           />
         </div>
 
-        {/* Offering mode */}
+        {/* Status */}
         <div className="flex flex-col gap-2 px-6 py-3">
           <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
-            Offering mode <span className="text-destructive">*</span>
+            Status <span className="text-destructive">*</span>
           </label>
           <Controller
-            name="offeringMode"
+            name="status"
             control={control}
             render={({ field }) => (
               <RadioOptionGroup
-                options={OFFERING_MODE_OPTIONS}
+                options={STATUS_OPTIONS}
                 value={field.value}
                 onChange={field.onChange}
-                idPrefix="create-availability-offeringMode"
+                idPrefix="create-availability-status"
               />
             )}
           />

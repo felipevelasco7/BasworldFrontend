@@ -4,8 +4,12 @@ import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
 
-import type { ProductAvailability, OfferingMode } from "@/lib/types/product";
-import { PRODUCT_STATUS_LABELS, OFFERING_MODE_LABELS } from "@/lib/types/product";
+import type { ProductAvailability, AvailabilityStatus } from "@/lib/types/product";
+import {
+  OFFERING_MODE_LABELS,
+  AVAILABILITY_STATUS_LABELS,
+  AVAILABILITY_STATUS_CONFIG,
+} from "@/lib/types/product";
 import { updateProductAvailability } from "@/lib/api/products";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -17,7 +21,7 @@ type FormValues = {
   cost: string;
   price: string;
   available: boolean;
-  offeringMode: OfferingMode;
+  status: AvailabilityStatus;
 };
 
 const AVAILABLE_OPTIONS: RadioOption<"true" | "false">[] = [
@@ -34,24 +38,23 @@ const AVAILABLE_OPTIONS: RadioOption<"true" | "false">[] = [
   },
 ];
 
-const OFFERING_MODE_OPTIONS: RadioOption<OfferingMode>[] = [
+const STATUS_OPTIONS: RadioOption<AvailabilityStatus>[] = [
   {
-    value: "MANDATORY",
-    label: "Mandatory",
-    selectedClassName: "border-destructive bg-destructive/10 text-destructive",
-    indicatorClassName: "data-checked:border-destructive data-checked:bg-destructive",
+    value: "ACTIVE",
+    label: "Active",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
   },
   {
-    value: "OPT_IN",
-    label: "Opt-in",
-    selectedClassName: "border-badge-opt-in-bg bg-badge-opt-in-bg text-badge-opt-in-fg",
-    indicatorClassName: "data-checked:border-badge-opt-in-fg data-checked:bg-badge-opt-in-fg",
+    value: "DRAFT",
+    label: "Draft",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
   },
   {
-    value: "OPT_OUT",
-    label: "Opt-out",
-    selectedClassName: "border-badge-opt-out-bg bg-badge-opt-out-bg text-badge-opt-out-fg",
-    indicatorClassName: "data-checked:border-badge-opt-out-fg data-checked:bg-badge-opt-out-fg",
+    value: "ARCHIVED",
+    label: "Archived",
+    selectedClassName: "border-muted-foreground bg-muted text-foreground",
+    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
   },
 ];
 
@@ -89,7 +92,7 @@ export function AvailabilityCard({
       cost: availability.cost !== undefined ? String(availability.cost) : "",
       price: availability.price !== undefined ? String(availability.price) : "",
       available: availability.available,
-      offeringMode: availability.offeringMode ?? "MANDATORY",
+      status: availability.status ?? "ACTIVE",
     },
   });
 
@@ -103,7 +106,7 @@ export function AvailabilityCard({
           cost: Number(data.cost),
           price: Number(data.price),
           available: data.available,
-          offeringMode: data.offeringMode,
+          status: data.status,
         },
       );
       toast.success("Availability updated");
@@ -192,16 +195,16 @@ export function AvailabilityCard({
           />
         </EntityCardRow>
 
-        <EntityCardRow label="Offering mode" last>
+        <EntityCardRow label="Status" last>
           <Controller
-            name="offeringMode"
+            name="status"
             control={control}
             render={({ field }) => (
               <RadioOptionGroup
-                options={OFFERING_MODE_OPTIONS}
+                options={STATUS_OPTIONS}
                 value={field.value}
                 onChange={field.onChange}
-                idPrefix="edit-availability-offeringMode"
+                idPrefix="edit-availability-status"
                 size="sm"
               />
             )}
@@ -219,8 +222,16 @@ export function AvailabilityCard({
       onEdit={() => setEditing(true)}
       onClose={onClose}
     >
-      <EntityCardRow label="Product status">
-        {PRODUCT_STATUS_LABELS[availability.productStatus]}
+      <EntityCardRow label="Status">
+        {(() => {
+          const s = availability.status ?? "ACTIVE";
+          const cfg = AVAILABILITY_STATUS_CONFIG[s];
+          return (
+            <Badge variant={cfg.variant} className={cfg.className}>
+              {AVAILABILITY_STATUS_LABELS[s]}
+            </Badge>
+          );
+        })()}
       </EntityCardRow>
       <EntityCardRow label="Offering mode">
         {availability.offeringMode

@@ -86,16 +86,17 @@ export function CountryForm(props: CountryFormProps) {
           currency: data.currency.trim(),
           status: data.status,
         });
+        const withStatus: Country = { ...updated, status: updated.status ?? data.status };
         toast.success("Country updated");
-        setCurrentCountry(updated);
+        setCurrentCountry(withStatus);
         reset({
-          name: updated.name,
-          code: updated.code,
-          currency: updated.currency,
-          status: updated.status ?? "ACTIVE",
+          name: withStatus.name,
+          code: withStatus.code,
+          currency: withStatus.currency,
+          status: withStatus.status,
         });
         setIsEditing(false);
-        props.onUpdated?.(updated);
+        props.onUpdated?.(withStatus);
       }
     } catch (error) {
       toast.error(

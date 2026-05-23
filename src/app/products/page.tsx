@@ -10,11 +10,11 @@ import { DatatableActions } from "@/components/shared/datatable-actions";
 import { ProductCard } from "@/app/products/_components/product-card";
 import {
   Product,
-  ProductStatus,
-  ProductType,
   FilterOptions,
   PRODUCT_TYPE_LABELS,
   PRODUCT_STATUS_LABELS,
+  PRODUCT_TYPE_CONFIG,
+  PRODUCT_STATUS_CONFIG,
 } from "@/lib/types/product";
 import {
   getProducts,
@@ -38,8 +38,8 @@ const productColumns: Column<Product>[] = [
     render: (item: Product) => PRODUCT_TYPE_LABELS[item.productType] ?? item.productType,
     filterable: true,
     displayType: "badge",
-    getBadgeClassName: (item) => TYPE_BADGE_CONFIG[item.productType].className ?? "",
-    getBadgeVariant: (item) => TYPE_BADGE_CONFIG[item.productType].variant,
+    getBadgeClassName: (item) => PRODUCT_TYPE_CONFIG[item.productType].className ?? "",
+    getBadgeVariant: (item) => PRODUCT_TYPE_CONFIG[item.productType].variant,
   },
   {
     header: "Status",
@@ -47,40 +47,10 @@ const productColumns: Column<Product>[] = [
     render: (item: Product) => PRODUCT_STATUS_LABELS[item.status] ?? item.status,
     filterable: true,
     displayType: "badge",
-    getBadgeClassName: (item) => STATUS_BADGE_CONFIG[item.status].className ?? "",
-    getBadgeVariant: (item) => STATUS_BADGE_CONFIG[item.status].variant,
+    getBadgeClassName: (item) => PRODUCT_STATUS_CONFIG[item.status].className ?? "",
+    getBadgeVariant: (item) => PRODUCT_STATUS_CONFIG[item.status].variant,
   },
 ];
-
-const TYPE_BADGE_CONFIG: Record<
-  ProductType,
-  {
-    variant?: "default" | "secondary" | "destructive" | "outline";
-    className?: string;
-  }
-> = {
-  PHYSICAL: { variant: "outline" },
-  SERVICE: { variant: "outline" },
-  DOCUMENT: { variant: "outline" },
-};
-
-const STATUS_BADGE_CONFIG: Record<
-  ProductStatus,
-  {
-    variant?: "default" | "secondary" | "destructive" | "outline";
-    className?: string;
-  }
-> = {
-  ACTIVE: {
-    variant: "secondary",
-  },
-  DRAFT: {
-    className: "border-none bg-status-draft-subtle text-status-draft",
-  },
-  ARCHIVED: {
-    variant: "outline",
-  },
-};
 
 export default function ProductsPage() {
   const router = useRouter();

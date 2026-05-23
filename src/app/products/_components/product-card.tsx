@@ -12,7 +12,11 @@ import type {
   CreateCategoryInput,
   CreateSubcategoryInput,
 } from "@/lib/types/category";
-import { PRODUCT_TYPE_LABELS, PRODUCT_STATUS_LABELS } from "@/lib/types/product";
+import {
+  PRODUCT_TYPE_LABELS,
+  PRODUCT_STATUS_LABELS,
+  PRODUCT_STATUS_CONFIG,
+} from "@/lib/types/product";
 import { CategoryForm } from "@/app/categories/_components/category-form";
 import { SubcategoryForm } from "@/app/categories/_components/subcategory-form";
 import { updateProduct } from "@/lib/api/products";
@@ -71,21 +75,6 @@ const STATUS_OPTIONS: RadioOption<FormStatus>[] = [
     indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
   },
 ];
-
-const STATUS_BADGE_VARIANT: Record<
-  ProductStatus,
-  "default" | "secondary" | "destructive" | "outline" | undefined
-> = {
-  ACTIVE: "secondary",
-  DRAFT: "outline",
-  ARCHIVED: "outline",
-};
-
-const STATUS_BADGE_CLASSES: Record<ProductStatus, string> = {
-  ACTIVE: "",
-  DRAFT: "border-none bg-status-draft-subtle text-status-draft",
-  ARCHIVED: "",
-};
 
 function formatDate(date: string | number) {
   if (!date) return "—";
@@ -502,8 +491,8 @@ export function ProductCard({
       title={product.name}
       badge={
         <Badge
-          variant={STATUS_BADGE_VARIANT[product.status]}
-          className={STATUS_BADGE_CLASSES[product.status]}
+          variant={PRODUCT_STATUS_CONFIG[product.status].variant}
+          className={PRODUCT_STATUS_CONFIG[product.status].className}
         >
           {PRODUCT_STATUS_LABELS[product.status]}
         </Badge>
