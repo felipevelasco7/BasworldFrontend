@@ -83,7 +83,11 @@ export async function getFilteredProductAvailability(
     throw new Error("Failed to fetch filtered product availability");
   }
 
-  return response.json();
+  const data = await response.json();
+  return data.map((depot: any) => ({
+    ...depot,
+    id: depot.depotId,
+  }));
 }
 /**
  * Get a single product by ID
@@ -164,7 +168,11 @@ export async function getProductAvailability(): Promise<ProductAvailability[]> {
     throw new Error("Failed to fetch product availability");
   }
 
-  return response.json();
+  const data = await response.json();
+  return data.map((depot: any) => ({
+    ...depot,
+    id: depot.depotId, 
+  }));
 }
 
 export async function getDepots(): Promise<Depot[]> {
@@ -226,4 +234,26 @@ export async function createProductDepot(
   }
 
   return res.json() as Promise<ProductAvailability>;
+}
+
+export async function getActiveBrands(): Promise<{ id: number; name: string }[]> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/brands/active`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch active brands");
+  }
+
+  return response.json();
+}
+
+export async function getActiveSuppliers(): Promise<{ id: number; name: string }[]> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/suppliers/active`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch active suppliers");
+  }
+
+  return response.json();
 }

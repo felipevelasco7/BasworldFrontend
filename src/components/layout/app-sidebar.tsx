@@ -8,6 +8,7 @@ import {
   Layers,
   //LayoutDashboard,
   Package,
+  Ruler,
   //ShieldCheck,
   Warehouse,
 } from "lucide-react";
@@ -62,13 +63,13 @@ const navStructure: NavSection[] = [
         badgeKey: "availability",
         badgeVariant: "alert",
       },
-      /*{
+      {
         label: "Eligibility Rules",
         href: "/eligibility-rules",
-        icon: ShieldCheck,
+        icon: Ruler,
         badgeKey: "eligibilityRules",
         badgeVariant: "alert",
-      },*/
+      },
     ],
   },
   {

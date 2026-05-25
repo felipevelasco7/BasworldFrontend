@@ -64,6 +64,7 @@ export type FilterOptions = {
 };
 
 export type ProductAvailability = {
+  id: number;
   productId: number;
   productName: string;
   productStatus: ProductStatus;
