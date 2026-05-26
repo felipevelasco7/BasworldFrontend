@@ -4,7 +4,7 @@ import React, { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,7 +29,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { cn } from "@/lib/utils";
 import {
   Combobox,
   ComboboxContent,
@@ -39,11 +38,13 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { createProduct } from "@/lib/api/products";
-import { getCategories, getSubcategoriesByCategory } from "@/lib/api/categories";
-import { useCategories } from "@/hooks/useCategories";
-import { useSubcategories } from "@/hooks/useSubcategories";
-import { CategoryForm } from "@/components/categories/category-form";
-import { SubcategoryForm } from "@/components/categories/subcategory-form";
+import {
+  getCategories,
+  createCategory as apiCreateCategory,
+  createSubcategory as apiCreateSubcategory,
+} from "@/lib/api/categories";
+import { CategoryForm } from "@/app/categories/_components/category-form";
+import { SubcategoryForm } from "@/app/categories/_components/subcategory-form";
 import type { ProductType, Category, Subcategory } from "@/lib/types";
 import type { CreateCategoryInput, CreateSubcategoryInput } from "@/lib/types";
 
@@ -66,40 +67,36 @@ const PRODUCT_TYPE_MAP: Record<string, ProductType> = {
   Services: "SERVICE",
 };
 
-const STATUS_OPTIONS: { value: ProductStatus; label: string }[] = [
-  { value: "active", label: "Active" },
-  { value: "draft", label: "Draft" },
-  { value: "archived", label: "Archived" },
+const STATUS_OPTIONS: RadioOption<ProductStatus>[] = [
+  {
+    value: "active",
+    label: "Active",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "draft",
+    label: "Draft",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
+  {
+    value: "archived",
+    label: "Archived",
+    selectedClassName: "border-muted-foreground bg-muted text-foreground",
+    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
+  },
 ];
 
-const STATUS_SELECTED_CLASSES: Record<ProductStatus, string> = {
-  active: "border-primary bg-secondary text-secondary-foreground",
-  draft: "border-status-draft bg-status-draft-subtle text-status-draft",
-  archived: "border-muted-foreground bg-muted text-foreground",
-};
-
-const STATUS_UNSELECTED = "border-border bg-card text-muted-foreground";
-
-const STATUS_INDICATOR_CLASSES: Record<ProductStatus, string> = {
-  active: "",
-  draft: "data-checked:border-status-draft data-checked:bg-status-draft",
-  archived: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
-};
-
-export function CreateProductForm() {
+export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number) => void }) {
   const router = useRouter();
   const [categories, setCategories] = React.useState<Category[]>([]);
   const [subcategories, setSubcategories] = React.useState<Subcategory[]>([]);
-  const [loadingSubcategories, setLoadingSubcategories] = React.useState(false);
 
   const [showCreateCategory, setShowCreateCategory] = React.useState(false);
   const [showCreateSubcategory, setShowCreateSubcategory] = React.useState(false);
 
   const [displayCategoryName, setDisplayCategoryName] = React.useState<string>("");
   const [displaySubcategoryName, setDisplaySubcategoryName] = React.useState<string>("");
-
-  const { createCategory } = useCategories();
-  const { createSubcategory: createSubcategoryApi } = useSubcategories();
 
   const {
     register,
@@ -155,21 +152,10 @@ export function CreateProductForm() {
       setSubcategories([]);
       return;
     }
-
-    setLoadingSubcategories(true);
-    getSubcategoriesByCategory(Number(selectedCategoryId))
-      .then((subs) => {
-        setSubcategories(subs);
-        setDisplaySubcategoryName("");
-      })
-      .catch((err) => {
-        console.error("Failed to fetch subcategories:", err);
-        toast.error("Failed to load subcategories");
-      })
-      .finally(() => {
-        setLoadingSubcategories(false);
-      });
-  }, [selectedCategoryId]);
+    const category = categories.find((cat) => String(cat.id) === selectedCategoryId);
+    setSubcategories(category?.subcategories ?? []);
+    setDisplaySubcategoryName("");
+  }, [selectedCategoryId, categories]);
 
   const categoryOptions = useMemo(
     () =>
@@ -191,33 +177,35 @@ export function CreateProductForm() {
 
   const handleCreateCategory = async (data: CreateCategoryInput) => {
     try {
-      await createCategory(data);
+      const result = await apiCreateCategory(data);
       toast.success("Category created");
-      setShowCreateCategory(false);
-
       const mappedType = PRODUCT_TYPE_MAP[selectedProductType!];
       const allCategories = await getCategories();
-      const filtered = allCategories.filter((cat) => cat.productType === mappedType);
-      setCategories(filtered);
+      setCategories(allCategories.filter((cat) => cat.productType === mappedType));
+      return result ?? null;
     } catch (err) {
-      toast.error("Failed to create category" + err);
+      toast.error("Failed to create category", {
+        description: err instanceof Error ? err.message : "Something went wrong.",
+      });
+      return null;
     }
   };
 
   const handleCreateSubcategory = async (data: CreateSubcategoryInput) => {
     try {
-      await createSubcategoryApi(data);
+      const result = await apiCreateSubcategory(data.categoryId, data);
       toast.success("Subcategory created");
-      setShowCreateSubcategory(false);
-
-      const subs = await getSubcategoriesByCategory(Number(selectedCategoryId));
-      setSubcategories(subs);
-
-      if (subs.length === 1) {
-        setValue("subcategoryId", String(subs[0].id));
-      }
+      setSubcategories((prev) => {
+        const updated = [...prev, result];
+        if (updated.length === 1) setValue("subcategoryId", String(result.id));
+        return updated;
+      });
+      return result;
     } catch (err) {
-      toast.error("Failed to create subcategory" + err);
+      toast.error("Failed to create subcategory", {
+        description: err instanceof Error ? err.message : "Something went wrong.",
+      });
+      return null;
     }
   };
 
@@ -229,7 +217,7 @@ export function CreateProductForm() {
 
     const mappedType = PRODUCT_TYPE_MAP[data.productType!];
     try {
-      await createProduct({
+      const created = await createProduct({
         name: data.name,
         description: data.description || undefined,
         status: data.status.toUpperCase() as "ACTIVE" | "DRAFT" | "ARCHIVED",
@@ -238,7 +226,7 @@ export function CreateProductForm() {
         subcategoryId: Number(data.subcategoryId),
       });
       toast.success("Product created");
-      router.push("/products");
+      onSuccess(created.id);
     } catch (err) {
       toast.error("Failed to create product", {
         description: err instanceof Error ? err.message : "Something went wrong.",
@@ -414,7 +402,7 @@ export function CreateProductForm() {
                           placeholder="Select a subcategory"
                           className="h-9.5 w-full [&_input]:text-[13.5px]"
                           aria-invalid={!!errors.subcategoryId}
-                          disabled={!selectedCategoryId || loadingSubcategories}
+                          disabled={!selectedCategoryId}
                           readOnly
                         />
                         <ComboboxContent>
@@ -426,11 +414,9 @@ export function CreateProductForm() {
                             )}
                           </ComboboxList>
                           <ComboboxEmpty>
-                            {loadingSubcategories
-                              ? "Loading..."
-                              : !selectedCategoryId
-                                ? "Select a category first"
-                                : "No subcategories for this category"}
+                            {!selectedCategoryId
+                              ? "Select a category first"
+                              : "No subcategories for this category"}
                           </ComboboxEmpty>
                         </ComboboxContent>
                       </Combobox>
@@ -464,29 +450,12 @@ export function CreateProductForm() {
               name="status"
               control={control}
               render={({ field }) => (
-                <RadioGroup
+                <RadioOptionGroup
+                  options={STATUS_OPTIONS}
                   value={field.value}
-                  onValueChange={field.onChange}
-                  className="flex flex-wrap gap-2"
-                >
-                  {STATUS_OPTIONS.map(({ value, label }) => (
-                    <div
-                      key={value}
-                      onClick={() => field.onChange(value)}
-                      className={cn(
-                        "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
-                        field.value === value ? STATUS_SELECTED_CLASSES[value] : STATUS_UNSELECTED,
-                      )}
-                    >
-                      <RadioGroupItem
-                        value={value}
-                        id={`status-${value}`}
-                        className={cn("pointer-events-none", STATUS_INDICATOR_CLASSES[value])}
-                      />
-                      {label}
-                    </div>
-                  ))}
-                </RadioGroup>
+                  onChange={field.onChange}
+                  idPrefix="create-product-status"
+                />
               )}
             />
             <p className="text-[11.5px] text-muted-foreground">
@@ -533,57 +502,27 @@ export function CreateProductForm() {
 
       {/* Modal - Create Category */}
       {showCreateCategory && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg p-6 w-96 shadow-lg border border-border">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold">Create Category</h2>
-              <button
-                onClick={() => setShowCreateCategory(false)}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <CategoryForm
-              onSubmit={handleCreateCategory}
-              isLoading={false}
-              initialData={
-                {
-                  name: "",
-                  productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
-                  isActive: true,
-                } as CreateCategoryInput
-              }
-            />
-          </div>
-        </div>
+        <CategoryForm
+          mode="create"
+          initialData={{
+            name: "",
+            productType: PRODUCT_TYPE_MAP[selectedProductType!] as ProductType,
+            status: "ACTIVE" as const,
+          }}
+          onSave={handleCreateCategory}
+          onClose={() => setShowCreateCategory(false)}
+        />
       )}
 
       {/* Modal - Create Subcategory */}
       {showCreateSubcategory && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg p-6 w-96 shadow-lg border border-border">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold">Create Subcategory</h2>
-              <button
-                onClick={() => setShowCreateSubcategory(false)}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <SubcategoryForm
-              categories={categories}
-              defaultCategoryId={Number(selectedCategoryId) || undefined}
-              defaultName=""
-              defaultIsActive={true}
-              onSubmit={handleCreateSubcategory}
-              onCancel={() => setShowCreateSubcategory(false)}
-              isLoading={false}
-              isEditing={false}
-            />
-          </div>
-        </div>
+        <SubcategoryForm
+          mode="create"
+          categories={categories}
+          defaultCategoryId={Number(selectedCategoryId) || undefined}
+          onSave={handleCreateSubcategory}
+          onClose={() => setShowCreateSubcategory(false)}
+        />
       )}
     </>
   );

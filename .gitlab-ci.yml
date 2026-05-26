@@ -18,9 +18,6 @@ frontend-test:
     - pnpm install --frozen-lockfile --ignore-scripts
     - pnpm run format:check
     - pnpm run lint
-  only:
-    - docker
-    - main
 
 frontend-build-and-push:
   stage: build-and-push
@@ -31,7 +28,6 @@ frontend-build-and-push:
     - docker push $FRONTEND_IMAGE
     - echo "✅ Frontend image pushed to private registry"
   only:
-    - docker
     - main
 
 deploy:
@@ -50,3 +46,5 @@ deploy:
         docker image prune -f
       EOF
     - echo "✅ Deployed"
+  only:
+    - main

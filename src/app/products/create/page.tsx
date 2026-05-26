@@ -1,41 +1,70 @@
+"use client";
+
+import { useState } from "react";
 import { CreateProductForm } from "./_components/create-product-form";
-import { FormSteps } from "@/components/shared/form-steps";
+import { ProductCreatedPanel } from "./_components/product-created-panel";
+import { AvailabilityConfiguredPanel } from "@/app/availability/create/_components/availability-configured-panel";
+import { CreateAvailabilityForm } from "@/app/availability/create/_components/create-availability-form";
+import { CreateFormLayout } from "@/components/shared/create-form-layout";
+
+type Stage =
+  | { step: "form" }
+  | { step: "productCreated"; productId: number }
+  | { step: "configuringAvailability"; productId: number }
+  | { step: "availabilityConfigured" };
 
 export default function CreateProductPage() {
+  const [stage, setStage] = useState<Stage>({ step: "form" });
+
+  if (stage.step === "productCreated") {
+    return (
+      <>
+        <div className="fixed inset-y-0 left-0 z-40 hidden w-(--sw) bg-black/40 md:block" />
+        <div className="fixed left-0 right-0 top-0 z-40 h-(--th) bg-black/40 md:left-(--sw)" />
+        <ProductCreatedPanel
+          productId={stage.productId}
+          onConfigureAvailability={() =>
+            setStage({ step: "configuringAvailability", productId: stage.productId })
+          }
+        />
+      </>
+    );
+  }
+
+  if (stage.step === "configuringAvailability") {
+    return (
+      <CreateFormLayout
+        title="Availability"
+        description="Assign to depots, set price, set stock and offering mode."
+        currentStep={2}
+      >
+        <CreateAvailabilityForm
+          prefilledProductId={stage.productId}
+          onSuccess={() => setStage({ step: "availabilityConfigured" })}
+        />
+      </CreateFormLayout>
+    );
+  }
+
+  if (stage.step === "availabilityConfigured") {
+    return (
+      <>
+        <div className="fixed inset-y-0 left-0 z-40 hidden w-(--sw) bg-black/40 md:block" />
+        <div className="fixed left-0 right-0 top-0 z-40 h-(--th) bg-black/40 md:left-(--sw)" />
+        <AvailabilityConfiguredPanel />
+      </>
+    );
+  }
+
   return (
-    <>
-      {/*
-        Targeted dim overlays — cover only the sidebar and top bar using
-        the layout tokens --sw (sidebar width) and --th (topbar height).
-        Only the exit path via Cancel remains available.
-      */}
-      {/* Sidebar overlay — md+: sidebar is visible in layout from md breakpoint */}
-      <div className="fixed inset-y-0 left-0 z-40 hidden w-(--sw) bg-black/40 md:block" />
-      {/* Top bar overlay — mobile: full width (blocks hamburger);
-          md+: starts after the sidebar to align with the sidebar overlay */}
-      <div className="fixed left-0 right-0 top-0 z-40 h-(--th) bg-black/40 md:left-(--sw)" />
-
-      {/* Page content — unaffected by the overlays, sits in the normal main area */}
-      <div className="flex flex-col gap-8">
-        <div>
-          <h1 className="text-[22px] font-bold leading-tight tracking-[-0.44px] text-foreground">
-            Create Product
-          </h1>
-          <p className="mt-1.5 text-[13px] text-muted-foreground">
-            Define the product identity. Availability, pricing, and rules are configured in the next
-            step.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-start">
-          <div className="lg:order-2">
-            <FormSteps currentStep={1} />
-          </div>
-          <div className="min-w-0 flex-1 lg:order-1">
-            <CreateProductForm />
-          </div>
-        </div>
-      </div>
-    </>
+    <CreateFormLayout
+      title="Create Product"
+      description="Define the product identity. Availability, pricing, and rules are configured in the next step."
+      currentStep={1}
+    >
+      <CreateProductForm
+        onSuccess={(productId) => setStage({ step: "productCreated", productId })}
+      />
+    </CreateFormLayout>
   );
 }
