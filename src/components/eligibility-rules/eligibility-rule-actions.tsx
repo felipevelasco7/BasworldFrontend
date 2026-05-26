@@ -36,9 +36,7 @@ export function EligibilityRuleActions({
       toast.success("Eligibility rule deleted successfully");
       onActionComplete?.();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to delete eligibility rule",
-      );
+      toast.error(error instanceof Error ? error.message : "Failed to delete eligibility rule");
     }
   };
 
@@ -53,9 +51,7 @@ export function EligibilityRuleActions({
       }
       onActionComplete?.();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to update eligibility rule",
-      );
+      toast.error(error instanceof Error ? error.message : "Failed to update eligibility rule");
     }
   };
 
@@ -67,11 +63,7 @@ export function EligibilityRuleActions({
         onClick={handleToggleActive}
         title={isActive ? "Deactivate" : "Activate"}
       >
-        {isActive ? (
-          <PowerOff className="w-4 h-4" />
-        ) : (
-          <Power className="w-4 h-4" />
-        )}
+        {isActive ? <PowerOff className="w-4 h-4" /> : <Power className="w-4 h-4" />}
       </Button>
 
       <AlertDialog>
@@ -84,13 +76,15 @@ export function EligibilityRuleActions({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Eligibility Rule</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this eligibility rule? This action cannot be
-              undone.
+              Are you sure you want to delete this eligibility rule? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="flex gap-2">
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive hover:bg-destructive/90"
+            >
               Delete
             </AlertDialogAction>
           </div>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -35,14 +35,6 @@ interface EligibilityRuleFormProps {
   isSubmitting?: boolean;
 }
 
-/**
- * EligibilityRuleForm Component
- * 
- * SOLID Principles:
- * - Single Responsibility: Handles form state and validation
- * - Open/Closed: Extensible through props
- * - Dependency Inversion: Receives callbacks instead of managing API directly
- */
 export function EligibilityRuleForm({
   productId,
   productName,
@@ -65,9 +57,6 @@ export function EligibilityRuleForm({
   const [suppliers, setSuppliers] = useState<{ id: number; name: string }[]>([]);
   const [isLoadingDropdowns, setIsLoadingDropdowns] = useState(true);
 
-  /**
-   * Load brands and suppliers on component mount
-   */
   useEffect(() => {
     const loadDropdownData = async () => {
       try {
@@ -89,9 +78,6 @@ export function EligibilityRuleForm({
     loadDropdownData();
   }, []);
 
-  /**
-   * Validate form data
-   */
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
@@ -103,9 +89,6 @@ export function EligibilityRuleForm({
     return Object.keys(newErrors).length === 0;
   };
 
-  /**
-   * Add a new condition to the list
-   */
   const handleAddCondition = () => {
     if (!currentCondition.conditionType || !currentCondition.value) {
       toast.error("Please fill in all condition fields");
@@ -123,17 +106,11 @@ export function EligibilityRuleForm({
     toast.success("Condition added");
   };
 
-  /**
-   * Remove a condition from the list
-   */
   const handleRemoveCondition = (index: number) => {
     setConditions(conditions.filter((_, i) => i !== index));
     toast.success("Condition removed");
   };
 
-  /**
-   * Handle form submission
-   */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -150,7 +127,6 @@ export function EligibilityRuleForm({
         conditions,
         active: true,
       });
-      toast.success("Eligibility rule created successfully");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to create rule");
     }
@@ -166,9 +142,6 @@ export function EligibilityRuleForm({
     label,
   }));
 
-  /**
-   * Render the appropriate value input based on condition type
-   */
   const renderValueInput = () => {
     const conditionType = currentCondition.conditionType as ConditionType;
 
@@ -177,11 +150,9 @@ export function EligibilityRuleForm({
         return (
           <Select
             value={currentCondition.value || ""}
-            onValueChange={(value) =>
-              setCurrentCondition({ ...currentCondition, value })
-            }
+            onValueChange={(value) => setCurrentCondition({ ...currentCondition, value })}
           >
-            <SelectTrigger>
+            <SelectTrigger className="border-slate-200 bg-slate-50">
               <SelectValue placeholder="Select a vehicle type" />
             </SelectTrigger>
             <SelectContent>
@@ -198,16 +169,12 @@ export function EligibilityRuleForm({
         return (
           <Select
             value={currentCondition.value || ""}
-            onValueChange={(value) =>
-              setCurrentCondition({ ...currentCondition, value })
-            }
+            onValueChange={(value) => setCurrentCondition({ ...currentCondition, value })}
             disabled={isLoadingDropdowns}
           >
-            <SelectTrigger>
+            <SelectTrigger className="border-slate-200 bg-slate-50">
               <SelectValue
-                placeholder={
-                  isLoadingDropdowns ? "Loading brands..." : "Select a brand"
-                }
+                placeholder={isLoadingDropdowns ? "Loading brands..." : "Select a brand"}
               />
             </SelectTrigger>
             <SelectContent>
@@ -224,16 +191,12 @@ export function EligibilityRuleForm({
         return (
           <Select
             value={currentCondition.value || ""}
-            onValueChange={(value) =>
-              setCurrentCondition({ ...currentCondition, value })
-            }
+            onValueChange={(value) => setCurrentCondition({ ...currentCondition, value })}
             disabled={isLoadingDropdowns}
           >
-            <SelectTrigger>
+            <SelectTrigger className="border-slate-200 bg-slate-50">
               <SelectValue
-                placeholder={
-                  isLoadingDropdowns ? "Loading suppliers..." : "Select a supplier"
-                }
+                placeholder={isLoadingDropdowns ? "Loading suppliers..." : "Select a supplier"}
               />
             </SelectTrigger>
             <SelectContent>
@@ -252,9 +215,8 @@ export function EligibilityRuleForm({
           <Input
             placeholder="Enter value"
             value={currentCondition.value || ""}
-            onChange={(e) =>
-              setCurrentCondition({ ...currentCondition, value: e.target.value })
-            }
+            onChange={(e) => setCurrentCondition({ ...currentCondition, value: e.target.value })}
+            className="border-slate-200 bg-slate-50"
           />
         );
     }
@@ -262,37 +224,21 @@ export function EligibilityRuleForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Product-Depot Info Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Target Product-Depot</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-sm text-muted-foreground">Product</p>
-              <p className="font-medium">{productName}</p>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Depot</p>
-              <p className="font-medium">{depotName}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Configuration Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Rule Configuration</CardTitle>
-          <CardDescription>Set up how conditions will be evaluated</CardDescription>
+      <Card className="border-0 bg-white shadow-sm">
+        <CardHeader className="border-b border-slate-200 pb-4">
+          <h2 className="text-lg font-semibold text-slate-900">Rule Configuration</h2>
+          <p className="mt-1 text-sm text-slate-600">Set up how conditions will be evaluated</p>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pt-6">
           {/* Logical Operator */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">Logical Operator</label>
-            <Select value={logicalOperator} onValueChange={(value) => setLogicalOperator(value as LogicalOperator)}>
-              <SelectTrigger>
+            <label className="block text-sm font-medium text-slate-900">Logical Operator</label>
+            <Select
+              value={logicalOperator}
+              onValueChange={(value) => setLogicalOperator(value as LogicalOperator)}
+            >
+              <SelectTrigger className="border-slate-200 bg-slate-50 w-32">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -303,7 +249,7 @@ export function EligibilityRuleForm({
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-slate-500">
               {logicalOperator === "AND"
                 ? "Product must match ALL conditions"
                 : "Product must match ANY condition"}
@@ -312,7 +258,7 @@ export function EligibilityRuleForm({
 
           {/* Description */}
           <div className="space-y-2">
-            <label htmlFor="description" className="text-sm font-medium">
+            <label htmlFor="description" className="block text-sm font-medium text-slate-900">
               Description (Optional)
             </label>
             <Textarea
@@ -321,46 +267,65 @@ export function EligibilityRuleForm({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
+              className="border-slate-200 bg-slate-50"
             />
           </div>
         </CardContent>
       </Card>
 
       {/* Conditions Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Conditions</CardTitle>
-          <CardDescription>
-            Define the conditions that must be met for cross-selling
-          </CardDescription>
+      <Card className="border-0 bg-white shadow-sm">
+        <CardHeader className="border-b border-slate-200 pb-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">Conditions</h2>
+              <p className="mt-1 text-sm text-slate-600">Define the conditions that must be met</p>
+            </div>
+            {conditions.length > 0 && (
+              <Badge variant="secondary" className="bg-slate-100 text-slate-700">
+                {conditions.length} condition{conditions.length !== 1 ? "s" : ""}
+              </Badge>
+            )}
+          </div>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-6 pt-6">
           {/* Condition List */}
           {conditions.length > 0 && (
-            <div className="space-y-2 pb-4 border-b">
+            <div className="space-y-3 pb-6 border-b border-slate-200">
               {conditions.map((condition, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-muted rounded">
+                <div
+                  key={index}
+                  className="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4"
+                >
                   <div className="flex-1">
-                    <p className="text-sm font-medium">
-                      {CONDITION_TYPE_LABELS[condition.conditionType]}
-                    </p>
-                    <p className="text-sm text-muted-foreground">{condition.value}</p>
-                    {condition.description && (
-                      <p className="text-xs text-muted-foreground mt-1">{condition.description}</p>
+                    {index > 0 && (
+                      <div className="mb-2 flex items-center gap-2">
+                        <div className="rounded bg-blue-50 px-2 py-1 text-xs font-bold text-blue-600">
+                          {LOGICAL_OPERATOR_LABELS[logicalOperator]}
+                        </div>
+                      </div>
                     )}
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-slate-500">
+                        {CONDITION_TYPE_LABELS[condition.conditionType]}
+                      </p>
+                      <p className="font-mono text-sm text-slate-900">
+                        {condition.conditionType} ={" "}
+                        <span className="font-semibold text-green-600">{condition.value}</span>
+                      </p>
+                      {condition.description && (
+                        <p className="text-xs text-slate-600 italic">{condition.description}</p>
+                      )}
+                    </div>
                   </div>
-                  {index < conditions.length - 1 && (
-                    <Badge variant="secondary" className="mx-3">
-                      {LOGICAL_OPERATOR_LABELS[logicalOperator]}
-                    </Badge>
-                  )}
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     onClick={() => handleRemoveCondition(index)}
+                    className="text-slate-400 hover:text-red-600"
                   >
-                    <Trash2 className="w-4 h-4 text-destructive" />
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               ))}
@@ -369,26 +334,30 @@ export function EligibilityRuleForm({
 
           {/* Error Message */}
           {errors.conditions && (
-            <div className="flex gap-2 p-3 bg-destructive/10 text-destructive rounded">
-              <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-              <p className="text-sm">{errors.conditions}</p>
+            <div className="flex gap-3 rounded-lg border border-red-200 bg-red-50 p-4">
+              <AlertCircle className="h-5 w-5 flex-shrink-0 text-red-600" />
+              <p className="text-sm text-red-600">{errors.conditions}</p>
             </div>
           )}
 
           {/* Add Condition Form */}
-          <div className="space-y-3">
-            <p className="text-sm font-medium">Add Condition</p>
+          <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <p className="text-sm font-medium text-slate-900">Add Condition</p>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <label className="text-sm text-muted-foreground">Type</label>
+                <label className="text-xs font-medium text-slate-600">Type</label>
                 <Select
                   value={currentCondition.conditionType as string}
                   onValueChange={(value) =>
-                    setCurrentCondition({ ...currentCondition, conditionType: value as ConditionType, value: "" })
+                    setCurrentCondition({
+                      ...currentCondition,
+                      conditionType: value as ConditionType,
+                      value: "",
+                    })
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="border-slate-200">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -402,13 +371,13 @@ export function EligibilityRuleForm({
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm text-muted-foreground">Value</label>
+                <label className="text-xs font-medium text-slate-600">Value</label>
                 {renderValueInput()}
               </div>
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="condition-description" className="text-sm text-muted-foreground">
+              <label htmlFor="condition-description" className="text-xs font-medium text-slate-600">
                 Description (Optional)
               </label>
               <Input
@@ -418,6 +387,7 @@ export function EligibilityRuleForm({
                 onChange={(e) =>
                   setCurrentCondition({ ...currentCondition, description: e.target.value })
                 }
+                className="border-slate-200 bg-white"
               />
             </div>
 
@@ -425,9 +395,9 @@ export function EligibilityRuleForm({
               type="button"
               variant="outline"
               onClick={handleAddCondition}
-              className="w-full"
+              className="w-full border-slate-200"
             >
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="mr-2 h-4 w-4" />
               Add Condition
             </Button>
           </div>
@@ -435,8 +405,12 @@ export function EligibilityRuleForm({
       </Card>
 
       {/* Submit Buttons */}
-      <div className="flex gap-2">
-        <Button type="submit" disabled={isSubmitting} className="flex-1">
+      <div className="flex gap-3 pt-6">
+        <Button
+          type="submit"
+          disabled={isSubmitting || conditions.length === 0}
+          className="flex-1 bg-green-600 hover:bg-green-700"
+        >
           {isSubmitting ? "Creating..." : "Create Eligibility Rule"}
         </Button>
       </div>

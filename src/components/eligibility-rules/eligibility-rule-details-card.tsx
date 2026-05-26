@@ -1,154 +1,449 @@
 "use client";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Copy, Edit, Trash2 } from "lucide-react";
-import { toast } from "sonner";
-import {
-  LOGICAL_OPERATOR_LABELS,
-  CONDITION_TYPE_LABELS,
-  VEHICLE_TYPE_LABELS,
-  type EligibilityRule,
-  type VehicleType,
+import { useState, useEffect } from "react";
+import type { ReactNode } from "react";
+import { PenLine, X, Plus, Trash2 } from "lucide-react";
+
+import type {
+  EligibilityRule,
+  UpdateEligibilityRuleInput,
+  CreateRuleConditionInput,
+  ConditionType,
+  LogicalOperator,
+  RuleCondition,
 } from "@/lib/types";
+import { LOGICAL_OPERATOR_LABELS, CONDITION_TYPE_LABELS, VEHICLE_TYPE_LABELS } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { updateEligibilityRule } from "@/lib/api/eligibility-rules";
+import { getActiveBrands, getActiveSuppliers } from "@/lib/api";
+import { EligibilityRuleActions } from "./eligibility-rule-actions";
 
 interface EligibilityRuleDetailsCardProps {
   rule: EligibilityRule;
-  onEdit?: () => void;
-  onDelete?: () => void;
+  onUpdated?: () => void;
+  onClose?: () => void;
+  initialEditing?: boolean;
 }
 
 export function EligibilityRuleDetailsCard({
   rule,
-  onEdit,
-  onDelete,
+  onUpdated,
+  onClose,
+  initialEditing = false,
 }: EligibilityRuleDetailsCardProps) {
-  const handleCopyJson = () => {
-    const json = JSON.stringify(rule, null, 2);
-    navigator.clipboard.writeText(json);
-    toast.success("Rule copied to clipboard");
+  const [isEditing, setIsEditing] = useState(initialEditing);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Edit form state
+  const [logicalOperator, setLogicalOperator] = useState<LogicalOperator>(rule.logicalOperator);
+  const [description, setDescription] = useState(rule.description || "");
+  const [conditions, setConditions] = useState<RuleCondition[]>(rule.conditions);
+
+  // Add condition form state
+  const [currentCondition, setCurrentCondition] = useState<Partial<CreateRuleConditionInput>>({
+    conditionType: "VEHICLE_TYPE",
+    value: "",
+  });
+  const [brands, setBrands] = useState<{ id: number; name: string }[]>([]);
+  const [suppliers, setSuppliers] = useState<{ id: number; name: string }[]>([]);
+  const [isLoadingDropdowns, setIsLoadingDropdowns] = useState(false);
+
+  useEffect(() => {
+    if (isEditing) {
+      const loadDropdownData = async () => {
+        try {
+          setIsLoadingDropdowns(true);
+          const [brandsData, suppliersData] = await Promise.all([
+            getActiveBrands(),
+            getActiveSuppliers(),
+          ]);
+          setBrands(brandsData);
+          setSuppliers(suppliersData);
+        } catch (error) {
+          toast.error("Failed to load brands and suppliers");
+          console.error(error);
+        } finally {
+          setIsLoadingDropdowns(false);
+        }
+      };
+
+      loadDropdownData();
+    }
+  }, [isEditing]);
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+
+    if (conditions.length === 0) {
+      toast.error("At least one condition is required");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      const updateData: UpdateEligibilityRuleInput = {
+        productId: rule.productId,
+        depotId: rule.depotId,
+        logicalOperator,
+        conditions: conditions.map((c) => ({
+          conditionType: c.conditionType,
+          value: c.value,
+          description: c.description,
+        })),
+        description,
+        active: rule.active,
+      };
+
+      await updateEligibilityRule(rule.id, updateData);
+      toast.success("Eligibility rule updated successfully");
+      setIsEditing(false);
+      onUpdated?.();
+    } catch (error) {
+      toast.error("Failed to update eligibility rule", {
+        description: error instanceof Error ? error.message : "Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  function handleCancel() {
+    // Reset form state
+    setLogicalOperator(rule.logicalOperator);
+    setDescription(rule.description || "");
+    setConditions(rule.conditions);
+    setCurrentCondition({ conditionType: "VEHICLE_TYPE", value: "" });
+    setIsEditing(false);
+  }
+
+  const handleAddCondition = () => {
+    if (!currentCondition.conditionType || !currentCondition.value) {
+      toast.error("Please fill in all condition fields");
+      return;
+    }
+
+    const newCondition: RuleCondition = {
+      id: Math.random(), // Temporary ID for UI, will be generated by backend
+      conditionType: currentCondition.conditionType as ConditionType,
+      value: currentCondition.value,
+      description: currentCondition.description,
+    };
+
+    setConditions([...conditions, newCondition]);
+    setCurrentCondition({ conditionType: "VEHICLE_TYPE", value: "" });
+    toast.success("Condition added");
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+  const handleRemoveCondition = (index: number) => {
+    setConditions(conditions.filter((_, i) => i !== index));
+    toast.success("Condition removed");
+  };
+
+  const renderConditionValueInput = () => {
+    const conditionType = currentCondition.conditionType as ConditionType;
+
+    switch (conditionType) {
+      case "VEHICLE_TYPE":
+        return (
+          <Select
+            value={currentCondition.value || ""}
+            onValueChange={(value) => setCurrentCondition({ ...currentCondition, value })}
+          >
+            <SelectTrigger className="flex-1">
+              <SelectValue placeholder="Select vehicle type" />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(VEHICLE_TYPE_LABELS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        );
+
+      case "BRAND":
+        return (
+          <Select
+            value={currentCondition.value || ""}
+            onValueChange={(value) => setCurrentCondition({ ...currentCondition, value })}
+            disabled={isLoadingDropdowns}
+          >
+            <SelectTrigger className="flex-1">
+              <SelectValue placeholder={isLoadingDropdowns ? "Loading..." : "Select brand"} />
+            </SelectTrigger>
+            <SelectContent>
+              {brands.map((brand) => (
+                <SelectItem key={brand.id} value={brand.name}>
+                  {brand.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        );
+
+      case "SUPPLIER":
+        return (
+          <Select
+            value={currentCondition.value || ""}
+            onValueChange={(value) => setCurrentCondition({ ...currentCondition, value })}
+            disabled={isLoadingDropdowns}
+          >
+            <SelectTrigger className="flex-1">
+              <SelectValue placeholder={isLoadingDropdowns ? "Loading..." : "Select supplier"} />
+            </SelectTrigger>
+            <SelectContent>
+              {suppliers.map((supplier) => (
+                <SelectItem key={supplier.id} value={supplier.name}>
+                  {supplier.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        );
+
+      case "COUNTRY":
+      default:
+        return (
+          <Input
+            placeholder="Enter value"
+            value={currentCondition.value || ""}
+            onChange={(e) => setCurrentCondition({ ...currentCondition, value: e.target.value })}
+            className="flex-1"
+          />
+        );
+    }
   };
 
   return (
-    <Card className="w-full">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <CardTitle className="text-lg">
-              {rule.productName} <span className="text-muted-foreground text-sm">in</span>{" "}
-              {rule.depotName}
-            </CardTitle>
-            <CardDescription className="mt-1">Rule ID: {rule.id}</CardDescription>
-            {rule.description && (
-              <p className="text-sm text-muted-foreground mt-2">{rule.description}</p>
+    <Card>
+      <form onSubmit={handleSave}>
+        <CardHeader className="flex flex-row items-center justify-between gap-4 border-b border-border px-6 py-4">
+          <div>
+            <h2 className="text-[18px] font-semibold text-foreground">{rule.productName}</h2>
+            <p className="text-[12px] text-muted-foreground mt-0.5">
+              RUL-{String(rule.id).padStart(3, "0")}
+            </p>
+          </div>
+          <div className="flex items-center gap-1">
+            {!isEditing && (
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                onClick={() => setIsEditing(true)}
+                disabled={isSubmitting}
+              >
+                <PenLine size={16} />
+              </Button>
+            )}
+            {onClose && (
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                onClick={onClose}
+                disabled={isSubmitting || isEditing}
+              >
+                <X size={16} />
+              </Button>
             )}
           </div>
-          <div className="flex gap-2">
-            <Badge variant={rule.active ? "secondary" : "outline"}>
-              {rule.active ? "Active" : "Inactive"}
-            </Badge>
+        </CardHeader>
+
+        <CardContent className="px-6 py-2">
+          {/* Product & Depot (always read-only) */}
+          <div className="flex items-start justify-between py-3 gap-4 border-b border-border">
+            <p className="text-[13px] font-bold text-foreground">Product</p>
+            <div className="text-[13px] text-foreground text-right">{rule.productName}</div>
           </div>
-        </div>
-      </CardHeader>
 
-      <CardContent className="space-y-4">
-        {/* Logical Operator Section */}
-        <div className="border-t pt-4">
-          <p className="text-sm font-semibold text-muted-foreground">Logical Operator</p>
-          <Badge variant="outline" className="mt-2">
-            {LOGICAL_OPERATOR_LABELS[rule.logicalOperator]}
-          </Badge>
-        </div>
+          <div className="flex items-start justify-between py-3 gap-4 border-b border-border">
+            <p className="text-[13px] font-bold text-foreground">Depot</p>
+            <div className="text-[13px] text-foreground text-right">{rule.depotName}</div>
+          </div>
 
-        {/* Conditions Section */}
-        <div className="border-t pt-4">
-          <p className="text-sm font-semibold text-muted-foreground mb-3">Conditions</p>
-          <div className="space-y-2">
-            {rule.conditions.map((condition, index) => (
-              <div key={condition.id} className="flex items-center gap-2 p-3 bg-muted rounded">
-                <div className="flex-1">
-                  <p className="text-sm font-medium">
-                    {CONDITION_TYPE_LABELS[condition.conditionType]}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {condition.conditionType === "VEHICLE_TYPE"
-                      ? VEHICLE_TYPE_LABELS[condition.value as VehicleType]
-                      : condition.value}
-                  </p>
-                  {condition.description && (
-                    <p className="text-xs text-muted-foreground mt-1">{condition.description}</p>
+          {/* Logical Operator - Editable inline */}
+          <div className="flex items-start justify-between py-3 gap-4 border-b border-border">
+            <p className="text-[13px] font-bold text-foreground">Logical Operator</p>
+            <div className="text-right w-40">
+              {isEditing ? (
+                <Select
+                  value={logicalOperator}
+                  onValueChange={(val) => setLogicalOperator(val as LogicalOperator)}
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger className="h-8 text-[13px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(LOGICAL_OPERATOR_LABELS).map(([key, label]) => (
+                      <SelectItem key={key} value={key}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <div className="text-[13px] text-foreground">
+                  {LOGICAL_OPERATOR_LABELS[logicalOperator]}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Conditions - Editable with add/remove */}
+          <div className="py-3 border-b border-border">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-[13px] font-bold text-foreground">Conditions</p>
+              {conditions.length > 0 && (
+                <Badge variant="secondary" className="text-[11px]">
+                  {conditions.length} condition{conditions.length !== 1 ? "s" : ""}
+                </Badge>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              {conditions.map((condition, idx) => (
+                <div key={idx} className="flex items-start justify-between gap-2 p-2 bg-slate-50 rounded border border-border">
+                  <div className="flex-1">
+                    {idx > 0 && (
+                      <p className="text-[11px] font-bold text-blue-600 mb-1">
+                        {LOGICAL_OPERATOR_LABELS[logicalOperator]}
+                      </p>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="text-[11px]">
+                        {CONDITION_TYPE_LABELS[condition.conditionType]}
+                      </Badge>
+                      <span className="font-mono text-[12px]">{condition.value}</span>
+                    </div>
+                  </div>
+                  {isEditing && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => handleRemoveCondition(idx)}
+                      disabled={isSubmitting || conditions.length === 1}
+                      className="h-6 w-6 p-0 text-destructive hover:text-destructive/80"
+                    >
+                      <Trash2 size={14} />
+                    </Button>
                   )}
                 </div>
-                {index < rule.conditions.length - 1 && (
-                  <Badge variant="secondary" className="ml-auto">
-                    {LOGICAL_OPERATOR_LABELS[rule.logicalOperator]}
-                  </Badge>
-                )}
+              ))}
+            </div>
+
+            {isEditing && (
+              <div className="mt-4 p-3 bg-slate-50 rounded border border-border space-y-3">
+                <p className="text-[12px] font-bold text-foreground">Add Condition</p>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <Select
+                    value={currentCondition.conditionType || "VEHICLE_TYPE"}
+                    onValueChange={(val) =>
+                      setCurrentCondition({ ...currentCondition, conditionType: val as ConditionType, value: "" })
+                    }
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger className="h-8 text-[12px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(CONDITION_TYPE_LABELS).map(([key, label]) => (
+                        <SelectItem key={key} value={key}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <div className="flex gap-1">
+                    {renderConditionValueInput()}
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={handleAddCondition}
+                      disabled={isSubmitting || !currentCondition.value}
+                      className="h-8 px-2"
+                    >
+                      <Plus size={14} />
+                    </Button>
+                  </div>
+                </div>
               </div>
-            ))}
+            )}
           </div>
-        </div>
 
-        {/* Metadata Section */}
-        <div className="border-t pt-4">
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <p className="text-muted-foreground">Created</p>
-              <p className="font-medium">{formatDate(rule.createdAt)}</p>
-            </div>
-            <div>
-              <p className="text-muted-foreground">Updated</p>
-              <p className="font-medium">{formatDate(rule.updatedAt)}</p>
+          {/* Description - Editable inline */}
+          <div className="py-3 border-b border-border">
+            <p className="text-[13px] font-bold text-foreground mb-2">Description</p>
+            {isEditing ? (
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Add a description..."
+                className="text-[13px] resize-none"
+                rows={3}
+                disabled={isSubmitting}
+              />
+            ) : (
+              <p className="text-[13px] text-muted-foreground">
+                {description || "No description"}
+              </p>
+            )}
+          </div>
+
+          {/* Status - Read-only */}
+          <div className="flex items-start justify-between py-3 gap-4">
+            <p className="text-[13px] font-bold text-foreground">Status</p>
+            <div className="text-right">
+              <Badge variant={rule.active ? "secondary" : "outline"}>
+                {rule.active ? "Active" : "Inactive"}
+              </Badge>
             </div>
           </div>
-        </div>
+        </CardContent>
 
-        {/* Actions */}
-        <div className="border-t pt-4 flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleCopyJson}
-            className="flex-1"
-          >
-            <Copy className="w-4 h-4 mr-2" />
-            Copy
-          </Button>
-          {onEdit && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onEdit}
-              className="flex-1"
-            >
-              <Edit className="w-4 h-4 mr-2" />
-              Edit
-            </Button>
-          )}
-          {onDelete && (
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={onDelete}
-              className="flex-1"
-            >
-              <Trash2 className="w-4 h-4 mr-2" />
-              Delete
-            </Button>
+        <div className="flex gap-2 px-6 py-4 border-t border-border">
+          {isEditing ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCancel}
+                disabled={isSubmitting}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={isSubmitting} className="flex-1">
+                {isSubmitting ? "Saving..." : "Save Changes"}
+              </Button>
+            </>
+          ) : (
+            <EligibilityRuleActions
+              ruleId={rule.id}
+              isActive={rule.active}
+              onActionComplete={onUpdated}
+            />
           )}
         </div>
-      </CardContent>
+      </form>
     </Card>
   );
 }

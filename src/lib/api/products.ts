@@ -171,7 +171,7 @@ export async function getProductAvailability(): Promise<ProductAvailability[]> {
   const data = await response.json();
   return data.map((depot: any) => ({
     ...depot,
-    id: depot.depotId, 
+    id: depot.depotId,
   }));
 }
 

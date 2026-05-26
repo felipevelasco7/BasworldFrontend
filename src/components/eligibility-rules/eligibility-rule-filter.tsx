@@ -12,11 +12,7 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { SearchIcon } from "lucide-react";
 import { Column } from "../shared/datatable";
-import {
-  LOGICAL_OPERATOR_LABELS,
-  CONDITION_TYPE_LABELS,
-  type EligibilityRule,
-} from "@/lib/types";
+import { LOGICAL_OPERATOR_LABELS, CONDITION_TYPE_LABELS, type EligibilityRule } from "@/lib/types";
 
 interface EligibilityRuleFilterOptions {
   logicalOperators: readonly string[];
