@@ -18,9 +18,6 @@ frontend-test:
     - pnpm install --frozen-lockfile --ignore-scripts
     - pnpm run format:check
     - pnpm run lint
-  only:
-    - docker
-    - main
 
 frontend-build-and-push:
   stage: build-and-push
