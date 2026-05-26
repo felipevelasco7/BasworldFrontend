@@ -16,7 +16,13 @@ import {
 import { EligibilityRuleDetailsCard } from "@/components/eligibility-rules/eligibility-rule-details-card";
 import { EligibilityRuleRow } from "@/components/eligibility-rules/eligibility-rule-row";
 import type { EligibilityRule } from "@/lib/types";
-import { getEligibilityRules, getEligibilityRuleById, deleteEligibilityRule, activateEligibilityRule, deactivateEligibilityRule } from "@/lib/api/eligibility-rules";
+import {
+  getEligibilityRules,
+  getEligibilityRuleById,
+  deleteEligibilityRule,
+  activateEligibilityRule,
+  deactivateEligibilityRule,
+} from "@/lib/api/eligibility-rules";
 import { Search } from "lucide-react";
 
 export default function EligibilityRulesPage() {
@@ -298,7 +304,6 @@ export default function EligibilityRulesPage() {
               <EligibilityRuleDetailsCard
                 rule={selectedRule}
                 initialEditing={openInEditMode}
-                onEditingChange={setIsRuleEditing}
                 onClose={() => setSelectedRule(null)}
                 onUpdated={refreshRuleAfterUpdate}
               />

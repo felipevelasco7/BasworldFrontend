@@ -2,7 +2,6 @@
 
 import type { EligibilityRule } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
-import { getEligibilityRules, getEligibilityRuleById, deleteEligibilityRule, activateEligibilityRule, deactivateEligibilityRule } from "@/lib/api/eligibility-rules";
 import { Button } from "@/components/ui/button";
 import { PenLine, Power, Plus, Trash2 } from "lucide-react";
 import {
@@ -57,13 +56,18 @@ export function EligibilityRuleRow({
               <span className="font-mono">RUL-{String(rule.id).padStart(3, "0")}</span>
             </div>
           </div>
-          <Badge variant={statusBadge as any}>{rule.active ? "● Active" : "● Draft"}</Badge>
+          <Badge variant={statusBadge as "secondary" | "outline"}>
+            {rule.active ? "● Active" : "● Draft"}
+          </Badge>
         </div>
       </div>
 
       {/* Bottom section - Colored background with conditions and actions */}
       <div className="px-3 py-2 flex items-center justify-between gap-3">
         {/* Conditions on left */}
+        <span className="text-[11px] text-slate-600 ml-1">
+          {rule.conditions.length} condition{rule.conditions.length !== 1 ? "s" : ""}
+        </span>
         <div className="flex-1 flex flex-wrap items-center gap-1.5">
           {rule.conditions.map((condition, idx) => (
             <div key={idx} className="flex items-center gap-1.5">
@@ -77,9 +81,6 @@ export function EligibilityRuleRow({
               )}
             </div>
           ))}
-          <span className="text-[11px] text-slate-600 ml-1">
-            {rule.conditions.length} condition{rule.conditions.length !== 1 ? "s" : ""}
-          </span>
         </div>
 
         {/* Actions on right */}

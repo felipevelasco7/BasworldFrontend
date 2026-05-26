@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import type { ReactNode } from "react";
 import { PenLine, X, Plus, Trash2 } from "lucide-react";
 
 import type {
@@ -318,7 +317,10 @@ export function EligibilityRuleDetailsCard({
 
             <div className="space-y-2">
               {conditions.map((condition, idx) => (
-                <div key={idx} className="flex items-start justify-between gap-2 p-2 bg-slate-50 rounded border border-border">
+                <div
+                  key={idx}
+                  className="flex items-start justify-between gap-2 p-2 bg-slate-50 rounded border border-border"
+                >
                   <div className="flex-1">
                     {idx > 0 && (
                       <p className="text-[11px] font-bold text-blue-600 mb-1">
@@ -356,7 +358,11 @@ export function EligibilityRuleDetailsCard({
                   <Select
                     value={currentCondition.conditionType || "VEHICLE_TYPE"}
                     onValueChange={(val) =>
-                      setCurrentCondition({ ...currentCondition, conditionType: val as ConditionType, value: "" })
+                      setCurrentCondition({
+                        ...currentCondition,
+                        conditionType: val as ConditionType,
+                        value: "",
+                      })
                     }
                     disabled={isSubmitting}
                   >
@@ -402,9 +408,7 @@ export function EligibilityRuleDetailsCard({
                 disabled={isSubmitting}
               />
             ) : (
-              <p className="text-[13px] text-muted-foreground">
-                {description || "No description"}
-              </p>
+              <p className="text-[13px] text-muted-foreground">{description || "No description"}</p>
             )}
           </div>
 

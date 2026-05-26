@@ -84,10 +84,7 @@ export async function getFilteredProductAvailability(
   }
 
   const data = await response.json();
-  return data.map((depot: any) => ({
-    ...depot,
-    id: depot.depotId,
-  }));
+  return data.map((depot: Record<string, unknown>) => ({ ...depot, id: depot.depotId }));
 }
 /**
  * Get a single product by ID
@@ -169,10 +166,7 @@ export async function getProductAvailability(): Promise<ProductAvailability[]> {
   }
 
   const data = await response.json();
-  return data.map((depot: any) => ({
-    ...depot,
-    id: depot.depotId,
-  }));
+  return data.map((depot: Record<string, unknown>) => ({ ...depot, id: depot.depotId }));
 }
 
 export async function getDepots(): Promise<Depot[]> {

@@ -37,9 +37,7 @@ interface EligibilityRuleFormProps {
 
 export function EligibilityRuleForm({
   productId,
-  productName,
   depotId,
-  depotName,
   onSubmit,
   isSubmitting = false,
 }: EligibilityRuleFormProps) {

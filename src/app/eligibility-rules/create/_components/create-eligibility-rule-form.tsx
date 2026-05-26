@@ -26,7 +26,6 @@ export function CreateEligibilityRuleForm() {
   const router = useRouter();
 
   const [products, setProducts] = useState<Product[]>([]);
-  const [allDepots, setAllDepots] = useState<ProductAvailability[]>([]);
   const [availableDepots, setAvailableDepots] = useState<ProductAvailability[]>([]);
   const [existingRules, setExistingRules] = useState<EligibilityRule[]>([]);
 
@@ -68,16 +67,13 @@ export function CreateEligibilityRuleForm() {
       const depots = await getFilteredProductAvailability({
         productName: product.name,
       });
-      setAllDepots(depots);
 
       // Filter out combinations that already have active rules
       const availableDepots = depots.filter(
         (depot) =>
           !existingRules.some(
-            (rule) => 
-              rule.productId === product.id && 
-              rule.depotId === depot.depotId &&
-              rule.active // Only block if rule is ACTIVE
+            (rule) =>
+              rule.productId === product.id && rule.depotId === depot.depotId && rule.active, // Only block if rule is ACTIVE
           ),
       );
 
