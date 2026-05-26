@@ -47,3 +47,5 @@ deploy:
         docker image prune -f
       EOF
     - echo "✅ Deployed"
+  only:
+    - main
