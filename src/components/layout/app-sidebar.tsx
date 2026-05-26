@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   CalendarDays,
   Layers,
-  //LayoutDashboard,
+  LayoutDashboard,
   Package,
   //ShieldCheck,
   Warehouse,
@@ -41,10 +41,10 @@ type NavSection = {
 };
 
 const navStructure: NavSection[] = [
-  /*{
+  {
     label: "Overview",
     items: [{ label: "Dashboard", href: "/", icon: LayoutDashboard }],
-  },*/
+  },
   {
     label: "Catalogue",
     items: [
