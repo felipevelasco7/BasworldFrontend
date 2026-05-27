@@ -28,7 +28,6 @@ frontend-build-and-push:
     - docker push $FRONTEND_IMAGE
     - echo "✅ Frontend image pushed to private registry"
   only:
-    - docker
     - main
 
 deploy:

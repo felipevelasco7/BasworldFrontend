@@ -5,199 +5,112 @@ import type {
   UpdateCategoryInput,
   CreateSubcategoryInput,
   UpdateSubcategoryInput,
-  ApiError,
-} from "@/lib/types";
-
-class ApiClientError extends Error {
-  constructor(
-    public status: number,
-    public errors?: Record<string, string>,
-    message?: string,
-  ) {
-    super(message || `API Error: ${status}`);
-    this.name = "ApiClientError";
-  }
-}
-
-async function handleResponse<T>(response: Response): Promise<T> {
-  if (!response.ok) {
-    try {
-      const error: ApiError = await response.json();
-      throw new ApiClientError(
-        response.status,
-        error.errors,
-        error.message || `HTTP ${response.status}`,
-      );
-    } catch (e) {
-      if (e instanceof ApiClientError) throw e;
-      throw new ApiClientError(response.status, undefined, "Unknown error");
-    }
-  }
-  return response.json();
-}
+} from "@/lib/types/category";
+import { apiUrl, handleResponse } from "./utils";
 
 export async function getCategories(productType?: string): Promise<Category[]> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const url = new URL(CATEGORIES_ENDPOINT);
-  if (productType) {
-    url.searchParams.append("productType", productType);
-  }
-
-  const response = await fetch(url.toString(), {
-    method: "GET",
-    headers: { "Content-Type": "application/json" },
-  });
-
-  return handleResponse<Category[]>(response);
+  const url = new URL(apiUrl("/categories"));
+  if (productType) url.searchParams.append("productType", productType);
+  const res = await fetch(url.toString(), { headers: { "Content-Type": "application/json" } });
+  return handleResponse<Category[]>(res, "Failed to fetch categories");
 }
 
 export async function getCategoryById(id: number): Promise<Category> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const response = await fetch(`${CATEGORIES_ENDPOINT}/${id}`, {
-    method: "GET",
+  const res = await fetch(apiUrl(`/categories/${id}`), {
     headers: { "Content-Type": "application/json" },
   });
-
-  return handleResponse<Category>(response);
+  return handleResponse<Category>(res, "Failed to fetch category");
 }
 
 export async function createCategory(input: CreateCategoryInput): Promise<Category> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const response = await fetch(CATEGORIES_ENDPOINT, {
+  const res = await fetch(apiUrl("/categories"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
-
-  return handleResponse<Category>(response);
+  return handleResponse<Category>(res, "Failed to create category");
 }
 
 export async function updateCategory(id: number, input: UpdateCategoryInput): Promise<Category> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const response = await fetch(`${CATEGORIES_ENDPOINT}/${id}`, {
+  const res = await fetch(apiUrl(`/categories/${id}`), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
-
-  return handleResponse<Category>(response);
+  return handleResponse<Category>(res, "Failed to update category");
 }
 
 export async function deleteCategory(id: number): Promise<void> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const response = await fetch(`${CATEGORIES_ENDPOINT}/${id}`, {
+  const res = await fetch(apiUrl(`/categories/${id}`), {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
   });
-
-  if (!response.ok) {
-    await handleResponse<void>(response);
-  }
+  await handleResponse<void>(res, "Failed to delete category");
 }
 
-export async function activateCategory(id: number): Promise<Category> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const response = await fetch(`${CATEGORIES_ENDPOINT}/${id}/activate`, {
+export async function activateCategory(id: number): Promise<void> {
+  const res = await fetch(apiUrl(`/categories/${id}/activate`), {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
   });
-
-  return handleResponse<Category>(response);
+  await handleResponse<void>(res, "Failed to activate category");
 }
 
-export async function deactivateCategory(id: number): Promise<Category> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const response = await fetch(`${CATEGORIES_ENDPOINT}/${id}/deactivate`, {
+export async function deactivateCategory(id: number): Promise<void> {
+  const res = await fetch(apiUrl(`/categories/${id}/deactivate`), {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
   });
-
-  return handleResponse<Category>(response);
+  await handleResponse<void>(res, "Failed to deactivate category");
 }
 
 export async function getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const response = await fetch(`${CATEGORIES_ENDPOINT}/${categoryId}/subcategories`, {
-    method: "GET",
+  const res = await fetch(apiUrl(`/subcategories`), {
     headers: { "Content-Type": "application/json" },
   });
-
-  return handleResponse<Subcategory[]>(response);
+  const all = await handleResponse<Subcategory[]>(res, "Failed to fetch subcategories");
+  return all.filter((s) => s.categoryId === categoryId);
 }
 
 export async function getSubcategoryById(
-  categoryId: number,
+  _categoryId: number,
   subcategoryId: number,
 ): Promise<Subcategory> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const response = await fetch(
-    `${CATEGORIES_ENDPOINT}/${categoryId}/subcategories/${subcategoryId}`,
-    {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    },
-  );
-
-  return handleResponse<Subcategory>(response);
+  const res = await fetch(apiUrl(`/subcategories/${subcategoryId}`), {
+    headers: { "Content-Type": "application/json" },
+  });
+  return handleResponse<Subcategory>(res, "Failed to fetch subcategory");
 }
 
 export async function createSubcategory(
-  categoryId: number,
+  _categoryId: number,
   input: CreateSubcategoryInput,
 ): Promise<Subcategory> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const response = await fetch(`${CATEGORIES_ENDPOINT}/${categoryId}/subcategories`, {
+  const res = await fetch(apiUrl(`/subcategories`), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
-
-  return handleResponse<Subcategory>(response);
+  return handleResponse<Subcategory>(res, "Failed to create subcategory");
 }
 
 export async function updateSubcategory(
-  categoryId: number,
+  _categoryId: number,
   subcategoryId: number,
   input: UpdateSubcategoryInput,
 ): Promise<Subcategory> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const response = await fetch(
-    `${CATEGORIES_ENDPOINT}/${categoryId}/subcategories/${subcategoryId}`,
-    {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    },
-  );
-
-  return handleResponse<Subcategory>(response);
+  const res = await fetch(apiUrl(`/subcategories/${subcategoryId}`), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  return handleResponse<Subcategory>(res, "Failed to update subcategory");
 }
 
-export async function deleteSubcategory(categoryId: number, subcategoryId: number): Promise<void> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
-  const response = await fetch(
-    `${CATEGORIES_ENDPOINT}/${categoryId}/subcategories/${subcategoryId}`,
-    {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-    },
-  );
-
-  if (!response.ok) {
-    await handleResponse<void>(response);
-  }
+export async function deleteSubcategory(_categoryId: number, subcategoryId: number): Promise<void> {
+  const res = await fetch(apiUrl(`/subcategories/${subcategoryId}`), {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+  });
+  await handleResponse<void>(res, "Failed to delete subcategory");
 }
-
-export { ApiClientError };

@@ -1,10 +1,13 @@
 import type { ProductType } from "./product";
+import type { BadgeConfig } from "./shared";
+
+export type CategoryStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
 
 export interface Category {
   id: number;
   name: string;
   productType: ProductType;
-  isActive: boolean;
+  status: CategoryStatus;
   subcategories?: Subcategory[];
 }
 
@@ -13,47 +16,50 @@ export interface Subcategory {
   name: string;
   categoryId: number;
   categoryName?: string;
-  isActive: boolean;
+  status: CategoryStatus;
 }
 
 export interface CreateCategoryInput {
   name: string;
   productType: ProductType;
-  isActive?: boolean;
+  status?: CategoryStatus;
 }
 
 export interface UpdateCategoryInput {
   name: string;
   productType: ProductType;
-  isActive?: boolean;
+  status?: CategoryStatus;
 }
 
 export interface CreateSubcategoryInput {
   name: string;
   categoryId: number;
-  isActive: boolean;
+  status: CategoryStatus;
 }
 
 export interface UpdateSubcategoryInput {
   name: string;
   categoryId: number;
-  isActive: boolean;
+  status: CategoryStatus;
 }
 
-export interface ApiResponse<T> {
-  data: T;
-  message?: string;
-  timestamp?: string;
-}
+// Labels: enum → display string
+export const CATEGORY_STATUS_LABELS: Record<CategoryStatus, string> = {
+  ACTIVE: "Active",
+  DRAFT: "Draft",
+  ARCHIVED: "Archived",
+};
 
-export interface ApiError {
-  message: string;
-  status: number;
-  errors?: Record<string, string>;
-}
+// Reverse map: display label → enum
+export const CATEGORY_STATUS_LABEL_TO_ENUM: Record<string, CategoryStatus> = {
+  Active: "ACTIVE",
+  Draft: "DRAFT",
+  Archived: "ARCHIVED",
+};
 
-export const PRODUCT_TYPES: Record<ProductType, string> = {
-  PHYSICAL: "Physical Product",
-  DOCUMENT: "Document",
-  SERVICE: "Service",
+// Badge config: enum → { variant, className }
+export const CATEGORY_STATUS_CONFIG: Record<CategoryStatus, BadgeConfig> = {
+  ACTIVE: { variant: "secondary" },
+  DRAFT: { variant: "outline", className: "border-none bg-status-draft-subtle text-status-draft" },
+  ARCHIVED: { variant: "outline" },
 };
