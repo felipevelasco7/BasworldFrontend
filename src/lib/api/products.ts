@@ -75,20 +75,13 @@ export async function getProductAvailability(): Promise<ProductAvailability[]> {
 export async function getFilteredProductAvailability(
   filters: Record<string, string>,
 ): Promise<ProductAvailability[]> {
-  const body = {
-    name: filters.productName || null,
-    depotName: filters.depotName || null,
-    available:
-      filters.available === "Available" ? true : filters.available === "Unavailable" ? false : null,
-    offeringMode: filters.offeringMode
-      ? (OFFERING_MODE_LABEL_TO_ENUM[filters.offeringMode] ?? filters.offeringMode)
-      : null,
-  };
-  const res = await fetch(apiUrl("/product-depots/filter"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  const params = new URLSearchParams();
+  if (filters.productName) params.append("name", filters.productName);
+  if (filters.depotName) params.append("depotName", filters.depotName);
+  if (filters.available === "Available") params.append("available", "true");
+  else if (filters.available === "Unavailable") params.append("available", "false");
+  
+  const res = await fetch(apiUrl(`/product-depots?${params.toString()}`));
   return handleResponse<ProductAvailability[]>(res, "Failed to fetch filtered availability");
 }
 

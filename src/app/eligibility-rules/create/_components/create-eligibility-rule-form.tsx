@@ -138,9 +138,11 @@ export function CreateEligibilityRuleForm() {
             <div>
               <label className="text-[13px] font-bold text-foreground">Depot</label>
               <Select
-                value={selectedDepot?.id.toString() ?? ""}
-                onValueChange={(depotId) => {
-                  const depot = availableDepots.find((d) => d.id.toString() === depotId);
+                value={selectedDepot ? `${selectedDepot.productId}-${selectedDepot.depotId}` : ""}
+                onValueChange={(compositeValue) => {
+                  const depot = availableDepots.find(
+                    (d) => `${d.productId}-${d.depotId}` === compositeValue
+                  );
                   setSelectedDepot(depot ?? null);
                 }}
               >
@@ -157,7 +159,10 @@ export function CreateEligibilityRuleForm() {
                 </SelectTrigger>
                 <SelectContent>
                   {availableDepots.map((depot) => (
-                    <SelectItem key={depot.id} value={depot.id.toString()}>
+                    <SelectItem 
+                      key={`${depot.productId}-${depot.depotId}`}
+                      value={`${depot.productId}-${depot.depotId}`}
+                    >
                       {depot.depotName}
                     </SelectItem>
                   ))}
@@ -195,10 +200,9 @@ export function CreateEligibilityRuleForm() {
           <EligibilityRuleForm
             productId={selectedProduct.id}
             productName={selectedProduct.name}
-            depotId={selectedDepot.id}
+            depotId={selectedDepot.depotId}  // ← Use real depotId, not id
             depotName={selectedDepot.depotName}
             onSubmit={handleFormSubmit}
-            isSubmitting={isSubmitting}
           />
 
           <Button
