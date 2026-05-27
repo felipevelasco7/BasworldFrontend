@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Layers, LayoutDashboard, Package, Settings2, Warehouse } from "lucide-react";
+import { CalendarDays, LayoutDashboard, Layers, Package, Warehouse } from "lucide-react";
 
 import {
   Sidebar,
@@ -53,13 +53,6 @@ const navStructure: NavSection[] = [
         href: "/availability",
         icon: CalendarDays,
         badgeKey: "availability",
-        badgeVariant: "alert",
-      },
-      {
-        label: "Eligibility Rules",
-        href: "/eligibility-rules",
-        icon: Settings2,
-        badgeKey: "eligibilityRules",
         badgeVariant: "alert",
       },
     ],
