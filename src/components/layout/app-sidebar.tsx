@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   Layers,
   Package,
-  Settings2,
   Warehouse,
 } from "lucide-react";
 
@@ -60,13 +59,6 @@ const navStructure: NavSection[] = [
         href: "/availability",
         icon: CalendarDays,
         badgeKey: "availability",
-        badgeVariant: "alert",
-      },
-      {
-        label: "Eligibility Rules",
-        href: "/eligibility-rules",
-        icon: Settings2,
-        badgeKey: "eligibilityRules",
         badgeVariant: "alert",
       },
     ],
