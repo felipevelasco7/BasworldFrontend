@@ -36,7 +36,7 @@ export interface CreateEligibilityRuleInput {
   logicalOperator: LogicalOperator;
   conditions: CreateRuleConditionInput[];
   description?: string;
-  active?: boolean;
+  isActive: boolean;
 }
 
 export interface CreateRuleConditionInput {
@@ -51,7 +51,7 @@ export interface UpdateEligibilityRuleInput {
   logicalOperator: LogicalOperator;
   conditions: CreateRuleConditionInput[];
   description?: string;
-  active?: boolean;
+  isActive: boolean;
 }
 
 // Label mappings for UI display
