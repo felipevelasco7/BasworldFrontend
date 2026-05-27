@@ -23,7 +23,7 @@ frontend-build-and-push:
   stage: build-and-push
   script:
     - docker build
-      --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080
+      --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080/api
       -t $FRONTEND_IMAGE .
     - docker push $FRONTEND_IMAGE
     - echo "✅ Frontend image pushed to private registry"
