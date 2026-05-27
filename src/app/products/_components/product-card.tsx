@@ -121,7 +121,7 @@ export function ProductCard({
         ]
       : [],
   );
-  const [loadingSubcategories, setLoadingSubcategories] = useState(false);
+  const loadingSubcategories = false;
   const [displayCategoryName, setDisplayCategoryName] = useState(product.categoryName || "");
   const [displaySubcategoryName, setDisplaySubcategoryName] = useState(
     product.subcategoryName || "",

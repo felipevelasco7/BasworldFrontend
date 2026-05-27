@@ -9,9 +9,12 @@ import type {
 import { apiUrl, handleResponse } from "./utils";
 
 export async function getCategories(productType?: string): Promise<Category[]> {
-  const url = new URL(apiUrl("/categories"));
-  if (productType) url.searchParams.append("productType", productType);
-  const res = await fetch(url.toString(), { headers: { "Content-Type": "application/json" } });
+  const params = new URLSearchParams();
+  if (productType) params.append("productType", productType);
+  const query = params.toString();
+  const res = await fetch(apiUrl(`/categories${query ? `?${query}` : ""}`), {
+    headers: { "Content-Type": "application/json" },
+  });
   return handleResponse<Category[]>(res, "Failed to fetch categories");
 }
 
@@ -48,24 +51,8 @@ export async function deleteCategory(id: number): Promise<void> {
   await handleResponse<void>(res, "Failed to delete category");
 }
 
-export async function activateCategory(id: number): Promise<void> {
-  const res = await fetch(apiUrl(`/categories/${id}/activate`), {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-  });
-  await handleResponse<void>(res, "Failed to activate category");
-}
-
-export async function deactivateCategory(id: number): Promise<void> {
-  const res = await fetch(apiUrl(`/categories/${id}/deactivate`), {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-  });
-  await handleResponse<void>(res, "Failed to deactivate category");
-}
-
 export async function getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
-  const res = await fetch(apiUrl(`/subcategories`), {
+  const res = await fetch(apiUrl("/subcategories"), {
     headers: { "Content-Type": "application/json" },
   });
   const all = await handleResponse<Subcategory[]>(res, "Failed to fetch subcategories");
@@ -86,7 +73,7 @@ export async function createSubcategory(
   _categoryId: number,
   input: CreateSubcategoryInput,
 ): Promise<Subcategory> {
-  const res = await fetch(apiUrl(`/subcategories`), {
+  const res = await fetch(apiUrl("/subcategories"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
