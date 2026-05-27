@@ -71,7 +71,7 @@ export function CreateEligibilityRuleForm() {
         (depot) =>
           !existingRules.some(
             (rule) =>
-              rule.productId === product.id && rule.depotId === depot.depotId && rule.isActive, // Only block if rule is ACTIVE
+              rule.productId === product.id && rule.depotId === depot.depotId && rule.active, // Only block if rule is ACTIVE
           ),
       );
 

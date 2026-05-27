@@ -21,13 +21,13 @@ import {
 
 interface EligibilityRuleActionsProps {
   ruleId: number;
-  isActive: boolean;
+  active: boolean;
   onActionComplete?: () => void;
 }
 
 export function EligibilityRuleActions({
   ruleId,
-  isActive,
+  active,
   onActionComplete,
 }: EligibilityRuleActionsProps) {
   const handleDelete = async () => {
@@ -42,7 +42,7 @@ export function EligibilityRuleActions({
 
   const handleToggleActive = async () => {
     try {
-      if (isActive) {
+      if (active) {
         await deactivateEligibilityRule(ruleId);
         toast.success("Eligibility rule deactivated");
       } else {
@@ -61,9 +61,9 @@ export function EligibilityRuleActions({
         variant="outline"
         size="sm"
         onClick={handleToggleActive}
-        title={isActive ? "Deactivate" : "Activate"}
+        title={active ? "Deactivate" : "Activate"}
       >
-        {isActive ? <PowerOff className="w-4 h-4" /> : <Power className="w-4 h-4" />}
+        {active ? <PowerOff className="w-4 h-4" /> : <Power className="w-4 h-4" />}
       </Button>
 
       <AlertDialog>

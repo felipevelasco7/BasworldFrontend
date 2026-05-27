@@ -33,10 +33,10 @@ export function EligibilityRuleRow({
   onAddCondition,
   onDelete,
 }: EligibilityRuleRowProps) {
-  const statusColor = rule.isActive
+  const statusColor = rule.active
     ? "border-l-green-500 bg-green-50"
     : "border-l-orange-500 bg-orange-50";
-  const statusBadge = rule.isActive ? "secondary" : "outline";
+  const statusBadge = rule.active ? "secondary" : "outline";
 
   return (
     <div
@@ -57,7 +57,7 @@ export function EligibilityRuleRow({
             </div>
           </div>
           <Badge variant={statusBadge as "secondary" | "outline"}>
-            {rule.isActive ? "● Active" : "● Draft"}
+            {rule.active ? "● Active" : "● Draft"}
           </Badge>
         </div>
       </div>
@@ -117,7 +117,7 @@ export function EligibilityRuleRow({
               e.stopPropagation();
               onToggleStatus?.();
             }}
-            title={rule.isActive ? "Deactivate" : "Activate"}
+            title={rule.active ? "Deactivate" : "Activate"}
             className="h-7 w-7 p-0 hover:bg-white/50"
           >
             <Power size={14} />
