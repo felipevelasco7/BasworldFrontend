@@ -123,7 +123,7 @@ export function EligibilityRuleForm({
         logicalOperator,
         description,
         conditions,
-        isActive: true,
+        active: true,
       });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to create rule");

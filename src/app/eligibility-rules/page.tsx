@@ -28,8 +28,8 @@ const eligibilityRuleColumns: Column<EligibilityRule>[] = [
   },
   {
     header: "Status",
-    key: "isActive", // ← was "active", SearchFilter has a case for "isActive"
-    render: (item) => (item.isActive ? "Active" : "Draft"),
+    key: "active", // ← was "active", SearchFilter has a case for "isActive"
+    render: (item) => (item.active ? "Active" : "Draft"),
     filterable: true,
   },
 ];
@@ -94,10 +94,10 @@ export default function EligibilityRulesPage() {
     }
 
     // Filter by status
-    if (newFilters.isActive === "Active") {
-      filtered = filtered.filter((rule) => rule.isActive);
-    } else if (newFilters.isActive === "Draft") {
-      filtered = filtered.filter((rule) => !rule.isActive);
+    if (newFilters.active === "Active") {
+      filtered = filtered.filter((rule) => rule.active);
+    } else if (newFilters.active === "Draft") {
+      filtered = filtered.filter((rule) => !rule.active);
     }
 
     setRules(filtered);
@@ -209,7 +209,7 @@ export default function EligibilityRulesPage() {
               }}
               onToggleStatus={async () => {
                 try {
-                  if (rule.isActive) {
+                  if (rule.active) {
                     await deactivateEligibilityRule(rule.id);
                     toast.success("Rule deactivated");
                   } else {

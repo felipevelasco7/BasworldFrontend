@@ -103,7 +103,7 @@ export function EligibilityRuleDetailsCard({
           description: c.description,
         })),
         description,
-        isActive: rule.isActive,
+        active: rule.active,
       };
 
       await updateEligibilityRule(rule.id, updateData);
@@ -416,8 +416,8 @@ export function EligibilityRuleDetailsCard({
           <div className="flex items-start justify-between py-3 gap-4">
             <p className="text-[13px] font-bold text-foreground">Status</p>
             <div className="text-right">
-              <Badge variant={rule.isActive ? "secondary" : "outline"}>
-                {rule.isActive ? "Active" : "Inactive"}
+              <Badge variant={rule.active ? "secondary" : "outline"}>
+                {rule.active ? "Active" : "Inactive"}
               </Badge>
             </div>
           </div>
@@ -442,7 +442,7 @@ export function EligibilityRuleDetailsCard({
           ) : (
             <EligibilityRuleActions
               ruleId={rule.id}
-              isActive={rule.isActive}
+              active={rule.active}
               onActionComplete={onUpdated}
             />
           )}

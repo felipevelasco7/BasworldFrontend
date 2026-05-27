@@ -130,10 +130,9 @@ export const OFFERING_MODE_LABEL_TO_ENUM: Record<string, OfferingMode> = {
   "Opt-out": "OPT_OUT",
 };
 
-// Badge configs: enum → { variant, className }
 export const PRODUCT_STATUS_CONFIG: Record<ProductStatus, BadgeConfig> = {
-  ACTIVE: { variant: "secondary" },
-  DRAFT: { variant: "outline", className: "border-none bg-status-draft-subtle text-status-draft" },
+  ACTIVE: { variant: "outline", className: "border-none bg-green-100 text-green-700" },
+  DRAFT: { variant: "outline", className: "border-none bg-yellow-100 text-yellow-700" },
   ARCHIVED: { variant: "outline" },
 };
 
