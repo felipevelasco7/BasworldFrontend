@@ -132,8 +132,12 @@ export default function SearchFilter<T>({
               label: v,
               value: v,
             }));
+          } else if (filterKey === "active") {
+            options = (filterOptions.statuses as unknown as string[]).map((v) => ({
+              label: v,
+              value: v,
+            }));
           }
-
           return (
             <div key={filterKey}>
               <Combobox

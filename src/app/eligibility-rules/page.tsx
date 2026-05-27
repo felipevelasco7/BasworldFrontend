@@ -28,7 +28,7 @@ const eligibilityRuleColumns: Column<EligibilityRule>[] = [
   },
   {
     header: "Status",
-    key: "active", 
+    key: "active",
     render: (item) => (item.active ? "Active" : "Draft"),
     filterable: true,
   },
