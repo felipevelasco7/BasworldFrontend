@@ -1,5 +1,3 @@
-import { isAbsolute } from "path";
-
 export type VehicleType =
   | "LIGHT_COMMERCIAL_VEHICLE"
   | "TRUCK"

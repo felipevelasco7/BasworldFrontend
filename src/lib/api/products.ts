@@ -7,11 +7,7 @@ import type {
   UpdateProductAvailabilityInput,
   FilterOptions,
 } from "@/lib/types/product";
-import {
-  OFFERING_MODE_LABEL_TO_ENUM,
-  PRODUCT_STATUS_LABEL_TO_ENUM,
-  PRODUCT_TYPE_LABEL_TO_ENUM,
-} from "@/lib/types/product";
+import { PRODUCT_STATUS_LABEL_TO_ENUM, PRODUCT_TYPE_LABEL_TO_ENUM } from "@/lib/types/product";
 import { apiUrl, handleResponse } from "./utils";
 
 export async function getProducts(): Promise<Product[]> {

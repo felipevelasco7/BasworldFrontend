@@ -95,9 +95,9 @@ export default function EligibilityRulesPage() {
 
     // Filter by status
     if (newFilters.isActive === "Active") {
-      filtered = filtered.filter((rule) => rule.active);
+      filtered = filtered.filter((rule) => rule.isActive);
     } else if (newFilters.isActive === "Draft") {
-      filtered = filtered.filter((rule) => !rule.active);
+      filtered = filtered.filter((rule) => !rule.isActive);
     }
 
     setRules(filtered);
@@ -209,7 +209,7 @@ export default function EligibilityRulesPage() {
               }}
               onToggleStatus={async () => {
                 try {
-                  if (rule.active) {
+                  if (rule.isActive) {
                     await deactivateEligibilityRule(rule.id);
                     toast.success("Rule deactivated");
                   } else {
