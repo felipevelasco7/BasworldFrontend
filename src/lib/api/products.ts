@@ -80,7 +80,7 @@ export async function getFilteredProductAvailability(
   if (filters.depotName) params.append("depotName", filters.depotName);
   if (filters.available === "Available") params.append("available", "true");
   else if (filters.available === "Unavailable") params.append("available", "false");
-  
+
   const res = await fetch(apiUrl(`/product-depots?${params.toString()}`));
   return handleResponse<ProductAvailability[]>(res, "Failed to fetch filtered availability");
 }
@@ -95,8 +95,6 @@ export async function createProductDepot(
   });
   return handleResponse<ProductAvailability>(res, "Failed to create availability");
 }
-
-
 
 export async function deleteProductAvailability(productId: string, depotId: string): Promise<void> {
   const res = await fetch(apiUrl(`/product-depots/${productId}/${depotId}`), { method: "DELETE" });
@@ -125,8 +123,6 @@ export async function getActiveSuppliers(): Promise<{ id: number; name: string }
   return response.json();
 }
 
-
-
 export async function updateProductAvailability(
   productId: string,
   depotId: string,
@@ -140,4 +136,3 @@ export async function updateProductAvailability(
   });
   return handleResponse<ProductAvailability>(res, "Failed to update availability");
 }
-

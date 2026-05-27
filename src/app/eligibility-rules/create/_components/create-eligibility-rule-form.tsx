@@ -141,7 +141,7 @@ export function CreateEligibilityRuleForm() {
                 value={selectedDepot ? `${selectedDepot.productId}-${selectedDepot.depotId}` : ""}
                 onValueChange={(compositeValue) => {
                   const depot = availableDepots.find(
-                    (d) => `${d.productId}-${d.depotId}` === compositeValue
+                    (d) => `${d.productId}-${d.depotId}` === compositeValue,
                   );
                   setSelectedDepot(depot ?? null);
                 }}
@@ -159,7 +159,7 @@ export function CreateEligibilityRuleForm() {
                 </SelectTrigger>
                 <SelectContent>
                   {availableDepots.map((depot) => (
-                    <SelectItem 
+                    <SelectItem
                       key={`${depot.productId}-${depot.depotId}`}
                       value={`${depot.productId}-${depot.depotId}`}
                     >
@@ -200,7 +200,7 @@ export function CreateEligibilityRuleForm() {
           <EligibilityRuleForm
             productId={selectedProduct.id}
             productName={selectedProduct.name}
-            depotId={selectedDepot.depotId}  // ← Use real depotId, not id
+            depotId={selectedDepot.depotId} // ← Use real depotId, not id
             depotName={selectedDepot.depotName}
             onSubmit={handleFormSubmit}
           />

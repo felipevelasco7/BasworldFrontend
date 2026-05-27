@@ -1,3 +1,5 @@
+import { isAbsolute } from "path";
+
 export type VehicleType =
   | "LIGHT_COMMERCIAL_VEHICLE"
   | "TRUCK"
@@ -25,7 +27,7 @@ export interface EligibilityRule {
   logicalOperator: LogicalOperator;
   conditions: RuleCondition[];
   description?: string;
-  active: boolean;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
