@@ -7,11 +7,7 @@ import type {
   UpdateProductAvailabilityInput,
   FilterOptions,
 } from "@/lib/types/product";
-import {
-  OFFERING_MODE_LABEL_TO_ENUM,
-  PRODUCT_STATUS_LABEL_TO_ENUM,
-  PRODUCT_TYPE_LABEL_TO_ENUM,
-} from "@/lib/types/product";
+import { PRODUCT_STATUS_LABEL_TO_ENUM, PRODUCT_TYPE_LABEL_TO_ENUM } from "@/lib/types/product";
 import { apiUrl, handleResponse } from "./utils";
 
 export async function getProducts(): Promise<Product[]> {
@@ -75,20 +71,13 @@ export async function getProductAvailability(): Promise<ProductAvailability[]> {
 export async function getFilteredProductAvailability(
   filters: Record<string, string>,
 ): Promise<ProductAvailability[]> {
-  const body = {
-    name: filters.productName || null,
-    depotName: filters.depotName || null,
-    available:
-      filters.available === "Available" ? true : filters.available === "Unavailable" ? false : null,
-    offeringMode: filters.offeringMode
-      ? (OFFERING_MODE_LABEL_TO_ENUM[filters.offeringMode] ?? filters.offeringMode)
-      : null,
-  };
-  const res = await fetch(apiUrl("/product-depots/filter"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  const params = new URLSearchParams();
+  if (filters.productName) params.append("name", filters.productName);
+  if (filters.depotName) params.append("depotName", filters.depotName);
+  if (filters.available === "Available") params.append("available", "true");
+  else if (filters.available === "Unavailable") params.append("available", "false");
+
+  const res = await fetch(apiUrl(`/product-depots?${params.toString()}`));
   return handleResponse<ProductAvailability[]>(res, "Failed to fetch filtered availability");
 }
 
@@ -103,20 +92,43 @@ export async function createProductDepot(
   return handleResponse<ProductAvailability>(res, "Failed to create availability");
 }
 
+export async function deleteProductAvailability(productId: string, depotId: string): Promise<void> {
+  const res = await fetch(apiUrl(`/product-depots/${productId}/${depotId}`), { method: "DELETE" });
+  await handleResponse<void>(res, "Failed to delete availability");
+}
+
+export async function getActiveBrands(): Promise<{ id: number; name: string }[]> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/brands/active`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch active brands");
+  }
+
+  return response.json();
+}
+
+export async function getActiveSuppliers(): Promise<{ id: number; name: string }[]> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const response = await fetch(`${apiUrl}/suppliers/active`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch active suppliers");
+  }
+
+  return response.json();
+}
+
 export async function updateProductAvailability(
   productId: string,
   depotId: string,
   input: UpdateProductAvailabilityInput,
 ): Promise<ProductAvailability> {
-  const res = await fetch(apiUrl(`/product-depots/${productId}/${depotId}`), {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+  const res = await fetch(`${apiUrl}/product-depots/${productId}/${depotId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
   return handleResponse<ProductAvailability>(res, "Failed to update availability");
-}
-
-export async function deleteProductAvailability(productId: string, depotId: string): Promise<void> {
-  const res = await fetch(apiUrl(`/product-depots/${productId}/${depotId}`), { method: "DELETE" });
-  await handleResponse<void>(res, "Failed to delete availability");
 }
