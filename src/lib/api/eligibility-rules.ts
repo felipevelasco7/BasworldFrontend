@@ -3,11 +3,11 @@ import type {
   CreateEligibilityRuleInput,
   UpdateEligibilityRuleInput,
 } from "@/lib/types";
+import { apiUrl, handleResponse } from "./utils";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
 export async function getEligibilityRules(): Promise<EligibilityRule[]> {
-  const response = await fetch(`${API_BASE_URL}/eligibility-rules`, {
+  const response = await fetch(apiUrl("/eligibility-rules"), {
     headers: {
       "Content-Type": "application/json",
     },
@@ -22,7 +22,7 @@ export async function getEligibilityRules(): Promise<EligibilityRule[]> {
 }
 
 export async function getEligibilityRuleById(id: number): Promise<EligibilityRule> {
-  const response = await fetch(`${API_BASE_URL}/eligibility-rules/${id}`, {
+  const response = await fetch(apiUrl(`/eligibility-rules/${id}`), {
     headers: {
       "Content-Type": "application/json",
     },
@@ -37,7 +37,7 @@ export async function getEligibilityRuleById(id: number): Promise<EligibilityRul
 }
 
 export async function getEligibilityRulesByProduct(productId: number): Promise<EligibilityRule[]> {
-  const response = await fetch(`${API_BASE_URL}/eligibility-rules/by-product/${productId}`, {
+  const response = await fetch(apiUrl(`/eligibility-rules/by-product/${productId}`), {
     headers: {
       "Content-Type": "application/json",
     },
@@ -52,7 +52,7 @@ export async function getEligibilityRulesByProduct(productId: number): Promise<E
 }
 
 export async function getEligibilityRulesByDepot(depotId: number): Promise<EligibilityRule[]> {
-  const response = await fetch(`${API_BASE_URL}/eligibility-rules/by-depot/${depotId}`, {
+  const response = await fetch(apiUrl(`/eligibility-rules/by-depot/${depotId}`), {
     headers: {
       "Content-Type": "application/json",
     },
@@ -71,7 +71,7 @@ export async function getEligibilityRulesByProductAndDepot(
   depotId: number,
 ): Promise<EligibilityRule[]> {
   const response = await fetch(
-    `${API_BASE_URL}/eligibility-rules/by-product-depot/${productId}/${depotId}`,
+    apiUrl(`/eligibility-rules/by-product-depot/${productId}/${depotId}`),
     {
       headers: {
         "Content-Type": "application/json",
@@ -92,7 +92,7 @@ export async function getEligibilityRulesByProductAndDepot(
 export async function createEligibilityRule(
   rule: CreateEligibilityRuleInput,
 ): Promise<EligibilityRule> {
-  const response = await fetch(`${API_BASE_URL}/eligibility-rules`, {
+  const response = await fetch(apiUrl("/eligibility-rules"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -112,7 +112,7 @@ export async function updateEligibilityRule(
   id: number,
   rule: UpdateEligibilityRuleInput,
 ): Promise<EligibilityRule> {
-  const response = await fetch(`${API_BASE_URL}/eligibility-rules/${id}`, {
+  const response = await fetch(apiUrl(`/eligibility-rules/${id}`), {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -129,7 +129,7 @@ export async function updateEligibilityRule(
 }
 
 export async function deleteEligibilityRule(id: number): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/eligibility-rules/${id}`, {
+  const response = await fetch(apiUrl(`/eligibility-rules/${id}`), {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
@@ -143,7 +143,7 @@ export async function deleteEligibilityRule(id: number): Promise<void> {
 }
 
 export async function activateEligibilityRule(id: number): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/eligibility-rules/${id}/activate`, {
+  const response = await fetch(apiUrl(`/eligibility-rules/${id}/activate`), {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
@@ -157,7 +157,7 @@ export async function activateEligibilityRule(id: number): Promise<void> {
 }
 
 export async function deactivateEligibilityRule(id: number): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/eligibility-rules/${id}/deactivate`, {
+  const response = await fetch(apiUrl(`/eligibility-rules/${id}/deactivate`), {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",

@@ -98,25 +98,13 @@ export async function deleteProductAvailability(productId: string, depotId: stri
 }
 
 export async function getActiveBrands(): Promise<{ id: number; name: string }[]> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const response = await fetch(`${apiUrl}/brands/active`);
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch active brands");
-  }
-
-  return response.json();
+  const res = await fetch(apiUrl("/brands/active"));
+  return handleResponse<{ id: number; name: string }[]>(res, "Failed to fetch active brands");
 }
 
 export async function getActiveSuppliers(): Promise<{ id: number; name: string }[]> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const response = await fetch(`${apiUrl}/suppliers/active`);
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch active suppliers");
-  }
-
-  return response.json();
+  const res = await fetch(apiUrl("/suppliers/active"));
+  return handleResponse<{ id: number; name: string }[]>(res, "Failed to fetch active suppliers");
 }
 
 export async function updateProductAvailability(
@@ -124,8 +112,7 @@ export async function updateProductAvailability(
   depotId: string,
   input: UpdateProductAvailabilityInput,
 ): Promise<ProductAvailability> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-  const res = await fetch(`${apiUrl}/product-depots/${productId}/${depotId}`, {
+  const res = await fetch(apiUrl(`/product-depots/${productId}/${depotId}`), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),

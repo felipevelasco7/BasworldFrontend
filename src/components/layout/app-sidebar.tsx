@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, LayoutDashboard, Layers, Package, Warehouse } from "lucide-react";
+import { CalendarDays, Layers, LayoutDashboard, Package, Settings2, Warehouse } from "lucide-react";
 
 import {
   Sidebar,
@@ -16,16 +16,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import type { SidebarStats } from "@/lib/types";
-
-type BadgeVariant = "default" | "alert";
 
 type NavItem = {
   label: string;
   href: string;
   icon: React.ElementType;
-  badgeKey?: keyof SidebarStats;
-  badgeVariant?: BadgeVariant;
 };
 
 type NavSection = {
@@ -41,8 +36,8 @@ const navStructure: NavSection[] = [
   {
     label: "Catalogue",
     items: [
-      { label: "Products", href: "/products", icon: Package, badgeKey: "products" },
-      { label: "Categories", href: "/categories", icon: Layers, badgeKey: "categories" },
+      { label: "Products", href: "/products", icon: Package },
+      { label: "Categories", href: "/categories", icon: Layers },
     ],
   },
   {
@@ -52,39 +47,21 @@ const navStructure: NavSection[] = [
         label: "Availability",
         href: "/availability",
         icon: CalendarDays,
-        badgeKey: "availability",
-        badgeVariant: "alert",
+      },
+      {
+        label: "Eligibility Rules",
+        href: "/eligibility-rules",
+        icon: Settings2,
       },
     ],
   },
   {
     label: "Setup",
-    items: [{ label: "Depots", href: "/depots", icon: Warehouse, badgeKey: "depots" }],
+    items: [{ label: "Depots", href: "/depots", icon: Warehouse }],
   },
 ];
 
-// White-pill badge for count items and red-fill badge for alert items.
-
-function NavBadge({ count, variant = "default" }: { count: string; variant?: BadgeVariant }) {
-  if (variant === "alert") {
-    return (
-      <span className="ml-auto min-w-4.5 rounded-full bg-destructive px-1.75 py-px text-center text-[10px] font-semibold leading-4 text-white">
-        {count}
-      </span>
-    );
-  }
-  return (
-    <span className="ml-auto min-w-4.5 rounded-full bg-white/12 px-1.75 py-px text-center text-[10px] font-semibold leading-4 text-white/55">
-      {count}
-    </span>
-  );
-}
-
-interface AppSidebarProps {
-  stats: SidebarStats;
-}
-
-export function AppSidebar({ stats }: AppSidebarProps) {
+export function AppSidebar() {
   const pathname = usePathname();
   return (
     <Sidebar collapsible="offcanvas" className="border-r-0! border-sidebar-border">
@@ -114,7 +91,6 @@ export function AppSidebar({ stats }: AppSidebarProps) {
               <SidebarMenu>
                 {section.items.map((item) => {
                   const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
-                  const badgeCount = item.badgeKey ? String(stats[item.badgeKey]) : undefined;
 
                   return (
                     <SidebarMenuItem key={item.href}>
@@ -133,9 +109,6 @@ export function AppSidebar({ stats }: AppSidebarProps) {
                           )}
                           <item.icon />
                           <span>{item.label}</span>
-                          {badgeCount && (
-                            <NavBadge count={badgeCount} variant={item.badgeVariant} />
-                          )}
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>

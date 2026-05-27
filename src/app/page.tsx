@@ -40,14 +40,14 @@ const QUICK_ACTIONS = [
     iconClassName: "bg-blue-100 text-blue-700",
   },
   {
-    href: "/categories",
-    label: "Create Subcategory",
-    section: "Categories",
+    href: "/eligibility-rules/create",
+    label: "Create Eligibility Rule",
+    section: "Eligibility Rules",
     icon: CirclePlus,
     iconClassName: "bg-purple-100 text-purple-700",
   },
   {
-    href: "/depots/create",
+    href: "/depots",
     label: "Create Depot",
     section: "Depots",
     icon: Package,

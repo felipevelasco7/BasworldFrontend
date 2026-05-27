@@ -1,10 +1,10 @@
-import type { SidebarStats } from "@/lib/types";
+// import type { SidebarStats } from "@/lib/types";
 
-export const mockSidebarStats: SidebarStats = {
-  products: 284,
-  categories: 32,
-  availability: 3,
-  eligibilityRules: 2,
-  depots: 12,
-  countries: 24,
-};
+// export const mockSidebarStats: SidebarStats = {
+//   products: 0,
+//   categories: 0,
+//   availability: 0,
+//   eligibilityRules: 0,
+//   depots: 0,
+//   countries: 0,
+// };
