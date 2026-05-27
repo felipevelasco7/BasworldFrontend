@@ -3,8 +3,7 @@ import type {
   CreateEligibilityRuleInput,
   UpdateEligibilityRuleInput,
 } from "@/lib/types";
-import { apiUrl, handleResponse } from "./utils";
-
+import { apiUrl } from "./utils";
 
 export async function getEligibilityRules(): Promise<EligibilityRule[]> {
   const response = await fetch(apiUrl("/eligibility-rules"), {
@@ -142,6 +141,7 @@ export async function deleteEligibilityRule(id: number): Promise<void> {
   }
 }
 
+//THIS IS NOT RESTFUL API STYLE
 export async function activateEligibilityRule(id: number): Promise<void> {
   const response = await fetch(apiUrl(`/eligibility-rules/${id}/activate`), {
     method: "PATCH",
@@ -156,6 +156,7 @@ export async function activateEligibilityRule(id: number): Promise<void> {
   }
 }
 
+//THIS IS NOT RESTFUL API STYLE
 export async function deactivateEligibilityRule(id: number): Promise<void> {
   const response = await fetch(apiUrl(`/eligibility-rules/${id}/deactivate`), {
     method: "PATCH",
@@ -169,3 +170,40 @@ export async function deactivateEligibilityRule(id: number): Promise<void> {
     throw new Error(error.message || "Failed to deactivate eligibility rule");
   }
 }
+
+// REST-style alternative for the backend:
+// Instead of separate /activate and /deactivate action endpoints,
+// reuse the backend Status enum pattern (ACTIVE, DRAFT, ARCHIVED)
+// and StatusUpdateDTO.
+// PATCH /api/eligibility-rules/{id}
+// Body: { "status": "ACTIVE" }, { "status": "DRAFT" }, or { "status": "ARCHIVED" }
+//
+// export type EligibilityRuleStatus = "ACTIVE" | "DRAFT" | "ARCHIVED";
+//
+// export async function patchEligibilityRuleStatus(
+//   id: number,
+//   status: EligibilityRuleStatus,
+// ): Promise<EligibilityRule> {
+//   const response = await fetch(apiUrl(`/eligibility-rules/${id}`), {
+//     method: "PATCH",
+//     headers: {
+//       "Content-Type": "application/json",
+//     },
+//     body: JSON.stringify({ status }),
+//   });
+//
+//   return handleResponse<EligibilityRule>(
+//     response,
+//     "Failed to update eligibility rule status",
+//   );
+// }
+//
+// Backend refactor steps:
+// 1. ProductRule.java: replace Boolean active / is_active with Status status.
+// 2. EligibilityRuleDTO.java: replace Boolean active with Status status.
+// 3. EligibilityRuleMapper.java: map status instead of active.
+// 4. ProductRuleServiceImpl.java: replace setActive/getActive and activate/deactivate logic.
+// 5. EligibilityRuleController.java: remove /activate and /deactivate handlers.
+// 6. EligibilityRuleController.java: add PATCH /api/eligibility-rules/{id} using StatusUpdateDTO.
+// 7. Database/data loader: migrate is_active values to status values.
+// 8. Frontend types/UI: replace isActive with status.

@@ -43,7 +43,6 @@ export default function EligibilityRulesPage() {
 
   const [filters, setFilters] = useState<Record<string, string>>({});
 
-  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   // Build filter options from data
@@ -111,7 +110,6 @@ export default function EligibilityRulesPage() {
 
   const handleRuleClick = async (rule: EligibilityRule) => {
     try {
-      setIsLoadingDetails(true);
       const fullRule = await getEligibilityRuleById(rule.id);
       setSelectedRule(fullRule);
       setOpenInEditMode(false);
@@ -119,8 +117,6 @@ export default function EligibilityRulesPage() {
     } catch (error) {
       toast.error("We couldn't load this rule. Please try again.");
       console.error(error);
-    } finally {
-      setIsLoadingDetails(false);
     }
   };
 
@@ -195,7 +191,6 @@ export default function EligibilityRulesPage() {
               onClick={() => handleRuleClick(rule)}
               onEdit={async () => {
                 try {
-                  setIsLoadingDetails(true);
                   const fullRule = await getEligibilityRuleById(rule.id);
                   setSelectedRule(fullRule);
                   setOpenInEditMode(true);
@@ -203,8 +198,6 @@ export default function EligibilityRulesPage() {
                 } catch (error) {
                   toast.error("We couldn't load this rule. Please try again.");
                   console.error(error);
-                } finally {
-                  setIsLoadingDetails(false);
                 }
               }}
               onToggleStatus={async () => {
@@ -229,7 +222,7 @@ export default function EligibilityRulesPage() {
                   setSelectedRule(fullRule);
                   setOpenInEditMode(true);
                   setIsRuleEditing(true);
-                } catch (error) {
+                } catch {
                   toast.error("We couldn't load this rule. Please try again.");
                 }
               }}

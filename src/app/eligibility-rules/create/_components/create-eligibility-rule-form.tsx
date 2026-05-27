@@ -34,8 +34,6 @@ export function CreateEligibilityRuleForm() {
 
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
   const [isLoadingDepots, setIsLoadingDepots] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
   // Load initial data
   useEffect(() => {
     const loadInitialData = async () => {
@@ -91,14 +89,11 @@ export function CreateEligibilityRuleForm() {
 
   const handleFormSubmit = async (data: CreateEligibilityRuleInput) => {
     try {
-      setIsSubmitting(true);
       await createEligibilityRule(data);
       toast.success("Eligibility rule created successfully!");
       router.push("/eligibility-rules");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to create eligibility rule");
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
