@@ -1,3 +1,43 @@
+/**
+ * DataTable / Column
+ *
+ * Generic data table used on all list/management pages.
+ * Accepts a typed Column definition array and renders rows with optional badge cells,
+ * row click handlers, and per-row className overrides.
+ *
+ * ── Column<T> ────────────────────────────────────────────────────────────────
+ *   header           — column heading text
+ *   key              — keyof T used internally; must be unique per column array
+ *   render           — optional custom cell renderer; if omitted, falls back to item[key]
+ *   filterable       — whether SearchFilter generates a filter dropdown for this column
+ *   displayType      — "badge" renders the cell value inside a styled Badge
+ *   getBadgeVariant  — (item) => variant string; used when displayType="badge"
+ *   getBadgeClassName — (item) => className string; used when displayType="badge"
+ *
+ * ── DataTable props ───────────────────────────────────────────────────────────
+ *   data            — array of typed items to display
+ *   columns         — Column<T>[] array (typically includes a DatatableActions column last)
+ *   getRowClassName — optional (item) => string for per-row classes (e.g. opacity for archived)
+ *   onRowClick      — optional; makes rows clickable with hover style
+ *
+ * Usage:
+ *   const columns: Column<Product>[] = [
+ *     { header: "Name", key: "name", render: (p) => p.name, filterable: false },
+ *     { header: "Status", key: "status", render: (p) => PRODUCT_STATUS_LABELS[p.status],
+ *       filterable: true, displayType: "badge",
+ *       getBadgeVariant: (p) => PRODUCT_STATUS_CONFIG[p.status].variant,
+ *       getBadgeClassName: (p) => PRODUCT_STATUS_CONFIG[p.status].className ?? "" },
+ *     { header: "", key: "id", filterable: false,
+ *       render: (p) => <DatatableActions itemName={p.name} onConfirm={...} /> },
+ *   ];
+ *   <DataTable data={products} columns={columns} />
+ *
+ * Used by:
+ *   - src/app/products/page.tsx
+ *   - src/app/availability/page.tsx
+ *   - src/app/depots/page.tsx
+ *   - src/app/categories/page.tsx
+ */
 import {
   Table,
   TableBody,
@@ -54,12 +94,12 @@ export default function DataTable<T>({
   onRowClick,
 }: ViewProductsProps<T>) {
   return (
-    <div className="border rounded-md bg-white">
+    <div className="border rounded-md bg-card">
       <Table>
         <TableHeader className="bg-background">
           <TableRow>
             {columns.map((column) => (
-              <TableHead key={column.header} className="px-2">
+              <TableHead key={column.header} className="px-4">
                 {column.header}
               </TableHead>
             ))}
@@ -74,7 +114,7 @@ export default function DataTable<T>({
               onClick={() => onRowClick?.(item)}
             >
               {columns.map((column) => (
-                <TableCell key={column.header} className="px-2">
+                <TableCell key={column.header} className="px-4">
                   {renderCell(column, item)}
                 </TableCell>
               ))}

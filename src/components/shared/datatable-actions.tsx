@@ -1,5 +1,40 @@
 "use client";
 
+/**
+ * DatatableActions
+ *
+ * Row-level action buttons for data tables: view (eye), edit (pen), delete (trash).
+ * Delete shows a confirmation AlertDialog before calling onConfirm.
+ * View and edit buttons are optional — omit the prop to hide the button.
+ *
+ * Props:
+ *   itemName    — entity name shown in the delete dialog ("Are you sure you want to delete X?")
+ *   description — optional extra sentence in the delete dialog body
+ *   onConfirm   — async delete handler; button shows "Deleting..." while pending
+ *   onView      — optional; renders the eye icon button when provided
+ *   onEdit      — optional; renders the pen icon button when provided
+ *
+ * Usage (inside a Column render):
+ *   {
+ *     header: "",
+ *     key: "id",
+ *     render: (item) => (
+ *       <DatatableActions
+ *         itemName={item.name}
+ *         onConfirm={() => handleDelete(item.id)}
+ *         onView={() => handleView(item)}
+ *         onEdit={() => handleEdit(item)}
+ *       />
+ *     ),
+ *   }
+ *
+ * Used by:
+ *   - src/app/products/page.tsx
+ *   - src/app/availability/page.tsx
+ *   - src/app/depots/page.tsx
+ *   - src/app/categories/page.tsx
+ */
+
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { PenLine } from "lucide-react";
@@ -18,14 +53,16 @@ import {
 } from "@/components/ui/alert-dialog";
 
 type DatatableActionsProps = Readonly<{
-  productName: string;
+  itemName: string;
+  description?: string;
   onConfirm: () => Promise<void>;
   onEdit?: () => void;
   onView?: () => void;
 }>;
 
 export function DatatableActions({
-  productName,
+  itemName,
+  description,
   onConfirm,
   onEdit,
   onView,
@@ -50,13 +87,13 @@ export function DatatableActions({
   }
 
   return (
-    <div className="flex items-center justify-center gap-1">
+    <div className="flex items-center justify-end gap-1">
       {onView && (
         <button
           type="button"
           onClick={handleView}
           className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 hover:text-info transition cursor-pointer"
-          aria-label={`View ${productName}`}
+          aria-label={`View ${itemName}`}
           title="View details"
         >
           <Eye size={14} />
@@ -67,7 +104,7 @@ export function DatatableActions({
           type="button"
           onClick={handleEdit}
           className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 transition cursor-pointer"
-          aria-label={`Edit ${productName}`}
+          aria-label={`Edit ${itemName}`}
           title="Edit details"
         >
           <PenLine size={14} />
@@ -77,8 +114,10 @@ export function DatatableActions({
         <AlertDialogTrigger asChild>
           <button
             type="button"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
             className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-50 hover:opacity-100 hover:text-destructive transition cursor-pointer"
-            aria-label={`Delete ${productName}`}
+            aria-label={`Delete ${itemName}`}
             title="Delete"
           >
             <Trash2 size={14} />
@@ -88,7 +127,8 @@ export function DatatableActions({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete {productName}? This action cannot be undone.
+              Are you sure you want to delete {itemName}?{" "}
+              {description ?? "This action cannot be undone."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

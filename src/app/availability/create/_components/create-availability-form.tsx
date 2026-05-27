@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import { PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,7 +21,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { cn } from "@/lib/utils";
 import {
   Combobox,
   ComboboxContent,
@@ -30,8 +29,11 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { getProducts, getDepots, createProductDepot } from "@/lib/api";
-import type { Product, Depot, OfferingMode } from "@/lib/types";
+import { getProducts, createProductDepot } from "@/lib/api";
+import { getAllDepots } from "@/lib/api/depots";
+import type { Product } from "@/lib/types";
+import type { Depot } from "@/lib/types/depot";
+import type { AvailabilityStatus } from "@/lib/types/product";
 
 type FormValues = {
   productId: string | null;
@@ -40,43 +42,42 @@ type FormValues = {
   cost: string;
   price: string;
   available: boolean;
-  offeringMode: OfferingMode;
+  status: AvailabilityStatus;
 };
 
-const AVAILABLE_OPTIONS: { value: boolean; label: string }[] = [
-  { value: true, label: "Available" },
-  { value: false, label: "Unavailable" },
+const AVAILABLE_OPTIONS: RadioOption<"true" | "false">[] = [
+  {
+    value: "true",
+    label: "Available",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "false",
+    label: "Unavailable",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
 ];
 
-const AVAILABLE_SELECTED_CLASSES: Record<string, string> = {
-  true: "border-primary bg-secondary text-secondary-foreground",
-  false: "border-status-draft bg-status-draft-subtle text-status-draft",
-};
-
-const AVAILABLE_INDICATOR_CLASSES: Record<string, string> = {
-  true: "",
-  false: "data-checked:border-status-draft data-checked:bg-status-draft",
-};
-
-const OFFERING_MODE_OPTIONS: { value: OfferingMode; label: string }[] = [
-  { value: "MANDATORY", label: "Mandatory" },
-  { value: "OPT_IN", label: "Opt-in" },
-  { value: "OPT_OUT", label: "Opt-out" },
+const STATUS_OPTIONS: RadioOption<AvailabilityStatus>[] = [
+  {
+    value: "ACTIVE",
+    label: "Active",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "DRAFT",
+    label: "Draft",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
+  {
+    value: "ARCHIVED",
+    label: "Archived",
+    selectedClassName: "border-muted-foreground bg-muted text-foreground",
+    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
+  },
 ];
-
-const OFFERING_SELECTED_CLASSES: Record<OfferingMode, string> = {
-  MANDATORY: "border-destructive bg-destructive/10 text-destructive",
-  OPT_IN: "border-blue-300 bg-blue-100 text-blue-700",
-  OPT_OUT: "border-purple-300 bg-purple-100 text-purple-700",
-};
-
-const OFFERING_INDICATOR_CLASSES: Record<OfferingMode, string> = {
-  MANDATORY: "data-checked:border-destructive data-checked:bg-destructive",
-  OPT_IN: "data-checked:border-blue-500 data-checked:bg-blue-500",
-  OPT_OUT: "data-checked:border-purple-500 data-checked:bg-purple-500",
-};
-
-const UNSELECTED = "border-border bg-card text-muted-foreground";
 
 const DEFAULT_VALUES: FormValues = {
   productId: null,
@@ -85,11 +86,21 @@ const DEFAULT_VALUES: FormValues = {
   cost: "",
   price: "",
   available: true,
-  offeringMode: "MANDATORY",
+  status: "ACTIVE",
 };
 
-export function AvailabilityForm() {
+export function CreateAvailabilityForm({
+  onSuccess,
+  prefilledProductId: prefilledProductIdProp,
+}: {
+  onSuccess: () => void;
+  prefilledProductId?: number;
+}) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const prefilledProductId =
+    prefilledProductIdProp != null ? String(prefilledProductIdProp) : searchParams.get("productId");
+
   const [products, setProducts] = useState<Product[]>([]);
   const [depots, setDepots] = useState<Depot[]>([]);
 
@@ -97,7 +108,7 @@ export function AvailabilityForm() {
     getProducts()
       .then(setProducts)
       .catch(() => toast.error("Failed to load products"));
-    getDepots()
+    getAllDepots()
       .then(setDepots)
       .catch(() => toast.error("Failed to load depots"));
   }, []);
@@ -107,8 +118,15 @@ export function AvailabilityForm() {
     handleSubmit,
     control,
     reset,
+    setValue,
     formState: { isSubmitting, errors },
   } = useForm<FormValues>({ defaultValues: DEFAULT_VALUES });
+
+  useEffect(() => {
+    if (!prefilledProductId || products.length === 0) return;
+    const match = products.find((p) => String(p.id) === prefilledProductId);
+    if (match) setValue("productId", match.name);
+  }, [prefilledProductId, products, setValue]);
 
   async function submitAvailability(data: FormValues) {
     const productId = products.find((p) => p.name === data.productId)?.id ?? 0;
@@ -120,7 +138,7 @@ export function AvailabilityForm() {
       cost: Number(data.cost),
       price: Number(data.price),
       available: data.available,
-      offeringMode: data.offeringMode,
+      status: data.status,
     });
   }
 
@@ -128,7 +146,7 @@ export function AvailabilityForm() {
     try {
       await submitAvailability(data);
       toast.success("Availability saved");
-      router.push("/availability");
+      onSuccess();
     } catch (err) {
       toast.error("Failed to save availability", {
         description: err instanceof Error ? err.message : "Something went wrong.",
@@ -281,70 +299,31 @@ export function AvailabilityForm() {
             name="available"
             control={control}
             render={({ field }) => (
-              <RadioGroup
-                value={String(field.value)}
-                onValueChange={(v) => field.onChange(v === "true")}
-                className="flex flex-wrap gap-2"
-              >
-                {AVAILABLE_OPTIONS.map(({ value, label }) => (
-                  <div
-                    key={String(value)}
-                    onClick={() => field.onChange(value)}
-                    className={cn(
-                      "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
-                      field.value === value
-                        ? AVAILABLE_SELECTED_CLASSES[String(value)]
-                        : UNSELECTED,
-                    )}
-                  >
-                    <RadioGroupItem
-                      value={String(value)}
-                      id={`available-${value}`}
-                      className={cn(
-                        "pointer-events-none",
-                        AVAILABLE_INDICATOR_CLASSES[String(value)],
-                      )}
-                    />
-                    {label}
-                  </div>
-                ))}
-              </RadioGroup>
+              <RadioOptionGroup
+                options={AVAILABLE_OPTIONS}
+                value={String(field.value) as "true" | "false"}
+                onChange={(v) => field.onChange(v === "true")}
+                idPrefix="create-availability-available"
+              />
             )}
           />
         </div>
 
-        {/* Offering mode */}
+        {/* Status */}
         <div className="flex flex-col gap-2 px-6 py-3">
           <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
-            Offering mode <span className="text-destructive">*</span>
+            Status <span className="text-destructive">*</span>
           </label>
           <Controller
-            name="offeringMode"
+            name="status"
             control={control}
             render={({ field }) => (
-              <RadioGroup
+              <RadioOptionGroup
+                options={STATUS_OPTIONS}
                 value={field.value}
-                onValueChange={field.onChange}
-                className="flex flex-wrap gap-2"
-              >
-                {OFFERING_MODE_OPTIONS.map(({ value, label }) => (
-                  <div
-                    key={value}
-                    onClick={() => field.onChange(value)}
-                    className={cn(
-                      "flex h-[33.5px] cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",
-                      field.value === value ? OFFERING_SELECTED_CLASSES[value] : UNSELECTED,
-                    )}
-                  >
-                    <RadioGroupItem
-                      value={value}
-                      id={`offeringMode-${value}`}
-                      className={cn("pointer-events-none", OFFERING_INDICATOR_CLASSES[value])}
-                    />
-                    {label}
-                  </div>
-                ))}
-              </RadioGroup>
+                onChange={field.onChange}
+                idPrefix="create-availability-status"
+              />
             )}
           />
         </div>

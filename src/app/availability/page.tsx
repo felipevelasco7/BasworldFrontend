@@ -1,40 +1,23 @@
 "use client";
 
-import { OFFERING_MODE_LABELS } from "@/lib/types/product";
-import Link from "next/link";
+import { OFFERING_MODE_LABELS, OFFERING_MODE_BADGE_CONFIG } from "@/lib/types/product";
+import { PageHeader } from "@/components/shared/page-header";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import ViewProducts, { Column } from "../../components/shared/datatable";
-import SearchFilter from "../../components/shared/productfilter";
-import { DatatableActions } from "../../components/shared/datatable-actions";
-import { AvailabilityDetailsCard } from "./_components/availability-details-card";
-import { ProductAvailability, FilterOptions, OfferingMode } from "@/lib/types/product";
+import ViewProducts, { Column } from "@/components/shared/datatable";
+import SearchFilter from "@/components/shared/productfilter";
+import { DatatableActions } from "@/components/shared/datatable-actions";
+import { AvailabilityCard } from "./_components/availability-card";
+import { ProductAvailability, FilterOptions } from "@/lib/types/product";
 import {
   getProductAvailability,
   getFilterOptions,
   getFilteredProductAvailability,
   deleteProductAvailability,
 } from "../../lib/api/products";
-
-const OFFERING_MODE_BADGE_CONFIG: Record<
-  OfferingMode,
-  {
-    variant?: "default" | "secondary" | "destructive" | "outline";
-    className?: string;
-  }
-> = {
-  MANDATORY: {
-    className: "bg-red-100 text-red-700 border-none",
-  },
-  OPT_IN: {
-    className: "bg-blue-100 text-blue-700 border-none",
-  },
-  OPT_OUT: {
-    className: "bg-purple-100 text-purple-700 border-none",
-  },
-};
 
 const productAvailabilityColumns: Column<ProductAvailability>[] = [
   {
@@ -76,15 +59,19 @@ const productAvailabilityColumns: Column<ProductAvailability>[] = [
   {
     header: "Offering Mode",
     key: "offeringMode",
-    render: (item) => OFFERING_MODE_LABELS[item.offeringMode],
+    render: (item) =>
+      item.offeringMode ? (OFFERING_MODE_LABELS[item.offeringMode] ?? item.offeringMode) : "—",
     filterable: true,
     displayType: "badge",
-    getBadgeClassName: (item) => OFFERING_MODE_BADGE_CONFIG[item.offeringMode].className ?? "",
-    getBadgeVariant: (item) => OFFERING_MODE_BADGE_CONFIG[item.offeringMode].variant,
+    getBadgeClassName: (item) =>
+      item.offeringMode ? (OFFERING_MODE_BADGE_CONFIG[item.offeringMode]?.className ?? "") : "",
+    getBadgeVariant: (item) =>
+      item.offeringMode ? OFFERING_MODE_BADGE_CONFIG[item.offeringMode]?.variant : undefined,
   },
 ];
 
 export default function AvailabilityPage() {
+  const router = useRouter();
   const [availability, setAvailability] = useState<ProductAvailability[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
@@ -102,11 +89,18 @@ export default function AvailabilityPage() {
 
   useEffect(() => {
     async function loadData() {
-      const availabilityData = await getProductAvailability();
-      setAvailability(availabilityData);
-
-      const options = await getFilterOptions();
-      setFilterOptions(options);
+      try {
+        const [availabilityData, options] = await Promise.all([
+          getProductAvailability(),
+          getFilterOptions(),
+        ]);
+        setAvailability(availabilityData);
+        setFilterOptions(options);
+      } catch (error) {
+        toast.error("Failed to load availability", {
+          description: error instanceof Error ? error.message : "Something went wrong.",
+        });
+      }
     }
 
     loadData();
@@ -182,7 +176,7 @@ export default function AvailabilityPage() {
       filterable: false,
       render: (item: ProductAvailability) => (
         <DatatableActions
-          productName={item.productName}
+          itemName={item.productName}
           onConfirm={() => handleDeleteAvailability(item.productId, item.depotId)}
           onView={() => handleViewAvailability(item)}
           onEdit={() => handleEditAvailability(item)}
@@ -193,21 +187,19 @@ export default function AvailabilityPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex w-full items-start justify-between">
-        <div>
-          <h1 className="text-[22px] font-bold leading-tight text-foreground">Availability</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            View where products are available, their depot, stock quantity, and offering mode.
-          </p>
-        </div>
-
-        <Button asChild className="h-7.75 gap-1.5 px-3 text-[13px] font-bold">
-          <Link href="/availability/create">
-            {" "}
-            <Plus /> Assign to Depot
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        title="Availability"
+        description="View where products are available, their depot, stock quantity, and offering mode."
+        actions={
+          <Button
+            className="h-7.75 gap-1.5 px-3 text-[13px] font-bold"
+            onClick={() => router.push("/availability/create")}
+          >
+            <Plus size={14} strokeWidth={2.5} />
+            Assign to Depot
+          </Button>
+        }
+      />
 
       <SearchFilter
         columns={columnsWithActions}
@@ -233,7 +225,7 @@ export default function AvailabilityPage() {
         >
           <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="max-h-[90vh] overflow-y-auto">
-              <AvailabilityDetailsCard
+              <AvailabilityCard
                 availability={selectedAvailability}
                 initialEditing={openInEditMode}
                 onEditingChange={setIsAvailabilityEditing}
