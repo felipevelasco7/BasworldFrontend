@@ -3,13 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  CalendarDays,
-  LayoutDashboard,
-  Layers,
-  Package,
-  Warehouse,
-} from "lucide-react";
+import { CalendarDays, LayoutDashboard, Layers, Package, Warehouse } from "lucide-react";
 
 import {
   Sidebar,
