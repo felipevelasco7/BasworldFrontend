@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { AppLayout } from "@/components/layout/app-layout";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
+import { WebSocketProvider } from "@/context/websocket-context";
 
 const ibmPlexSans = IBM_Plex_Sans({
   variable: "--font-sans",
@@ -32,8 +33,10 @@ export default function RootLayout({
       className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <body className="h-full overflow-hidden">
-        <AppLayout>{children}</AppLayout>
-        <Toaster position="bottom-right" />
+        <WebSocketProvider>
+          <AppLayout>{children}</AppLayout>
+          <Toaster position="bottom-right" />
+        </WebSocketProvider>
       </body>
     </html>
   );

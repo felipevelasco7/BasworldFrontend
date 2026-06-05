@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -24,6 +24,8 @@ import {
   getProductById,
 } from "@/lib/api/products";
 import { PageHeader } from "@/components/shared/page-header";
+import { useWebSocketContext,WebSocketMessage } from "@/context/websocket-context";
+
 
 const productColumns: Column<Product>[] = [
   {
@@ -67,6 +69,9 @@ export default function ProductsPage() {
   const [isProductEditing, setIsProductEditing] = useState(false);
   const [openInEditMode, setOpenInEditMode] = useState(false);
 
+  const [refetchTrigger, setRefetchTrigger] = useState(0);
+
+
   useEffect(() => {
     getProducts()
       .then((data) => {
@@ -83,6 +88,33 @@ export default function ProductsPage() {
         console.error(error);
       });
   }, []);
+
+  useEffect(() => {
+    if (refetchTrigger > 0) {
+      getProducts()
+        .then(setProducts)
+        .catch((error) => {
+          console.error(error);
+          toast.error("Failed to refresh products");
+        });
+    }
+  }, [refetchTrigger]);
+
+
+    const handleProductWebSocketUpdate = useCallback((message: WebSocketMessage) => {
+    console.log("Product update:", message);
+    if (message.eventType === "UPDATE") {
+      toast.info("A product was updated");
+    } else if (message.eventType === "CREATE") {
+      toast.success("A new product was created");
+    } else if (message.eventType === "DELETE") {
+      toast.info("A product was deleted");
+    }
+    setRefetchTrigger((prev) => prev + 1);
+  }, []);
+
+  useWebSocketContext("PRODUCT", handleProductWebSocketUpdate, true);
+
 
   const handleViewProduct = async (product: Product) => {
     try {

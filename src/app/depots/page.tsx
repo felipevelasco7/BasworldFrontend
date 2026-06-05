@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 import { Plus, ChevronDown, SearchIcon } from "lucide-react";
@@ -24,6 +24,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { useWebSocketContext,WebSocketMessage } from "@/context/websocket-context";
 
 const STATUS_OPTIONS = ["Active", "Draft", "Archived"];
 
@@ -48,10 +49,32 @@ export default function DepotsPage() {
   const [countryFilter, setCountryFilter] = useState<string | null>(null);
   const [openCountries, setOpenCountries] = useState<Record<number, boolean>>({});
 
+  const [refetchTrigger, setRefetchTrigger] = useState(0);
+
   useEffect(() => {
     void loadData();
   }, []);
 
+    useEffect(() => {
+    if (refetchTrigger > 0) {
+      loadData();
+    }
+  }, [refetchTrigger]);
+
+    const handleDepotWebSocketUpdate = useCallback((message: WebSocketMessage) => {
+    console.log("Depot/Country update:", message);
+    if (message.eventType === "UPDATE") {
+      toast.info("A depot/country was updated");
+    } else if (message.eventType === "CREATE") {
+      toast.success("A new depot/country was created");
+    } else if (message.eventType === "DELETE") {
+      toast.info("A depot/country was deleted");
+    }
+    setRefetchTrigger((prev) => prev + 1);
+  }, []);
+
+  useWebSocketContext(["DEPOT", "COUNTRY"], handleDepotWebSocketUpdate, true);
+  
   async function loadData() {
     try {
       setIsLoading(true);
