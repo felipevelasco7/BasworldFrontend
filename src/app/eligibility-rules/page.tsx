@@ -18,8 +18,7 @@ import {
   activateEligibilityRule,
   deactivateEligibilityRule,
 } from "@/lib/api/eligibility-rules";
-import { useWebSocketContext,WebSocketMessage } from "@/context/websocket-context";
-
+import { useWebSocketContext, WebSocketMessage } from "@/context/websocket-context";
 
 const eligibilityRuleColumns: Column<EligibilityRule>[] = [
   {
@@ -61,8 +60,8 @@ export default function EligibilityRulesPage() {
   useEffect(() => {
     loadData();
   }, []);
-  
-    useEffect(() => {
+
+  useEffect(() => {
     if (refetchTrigger > 0) {
       getEligibilityRules()
         .then(setRules)
@@ -71,9 +70,9 @@ export default function EligibilityRulesPage() {
           toast.error("Failed to refresh eligibility rules");
         });
     }
-  }, [refetchTrigger]); 
+  }, [refetchTrigger]);
 
-    const handleEligibilityRuleUpdate = useCallback((message: WebSocketMessage) => {
+  const handleEligibilityRuleUpdate = useCallback((message: WebSocketMessage) => {
     console.log("Rule update:", message);
     if (message.eventType === "UPDATE") {
       toast.info("A rule was updated");

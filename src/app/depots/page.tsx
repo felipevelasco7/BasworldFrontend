@@ -24,7 +24,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { useWebSocketContext,WebSocketMessage } from "@/context/websocket-context";
+import { useWebSocketContext, WebSocketMessage } from "@/context/websocket-context";
 
 const STATUS_OPTIONS = ["Active", "Draft", "Archived"];
 
@@ -55,13 +55,13 @@ export default function DepotsPage() {
     void loadData();
   }, []);
 
-    useEffect(() => {
+  useEffect(() => {
     if (refetchTrigger > 0) {
       loadData();
     }
   }, [refetchTrigger]);
 
-    const handleDepotWebSocketUpdate = useCallback((message: WebSocketMessage) => {
+  const handleDepotWebSocketUpdate = useCallback((message: WebSocketMessage) => {
     console.log("Depot/Country update:", message);
     if (message.eventType === "UPDATE") {
       toast.info("A depot/country was updated");
@@ -74,7 +74,7 @@ export default function DepotsPage() {
   }, []);
 
   useWebSocketContext(["DEPOT", "COUNTRY"], handleDepotWebSocketUpdate, true);
-  
+
   async function loadData() {
     try {
       setIsLoading(true);

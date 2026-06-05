@@ -29,8 +29,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { useWebSocketContext,WebSocketMessage } from "@/context/websocket-context";
-
+import { useWebSocketContext, WebSocketMessage } from "@/context/websocket-context";
 
 const PRODUCT_TYPE_OPTIONS = Object.values(PRODUCT_TYPE_LABELS);
 const STATUS_OPTIONS = ["Active", "Draft", "Archived"];
@@ -65,12 +64,11 @@ export default function CategoriesPage() {
 
   const [refetchTrigger, setRefetchTrigger] = useState(0);
 
-
   useEffect(() => {
     void loadCategories();
   }, []);
 
-    useEffect(() => {
+  useEffect(() => {
     if (refetchTrigger > 0) {
       getCategories()
         .then(setCategories)
@@ -81,7 +79,7 @@ export default function CategoriesPage() {
     }
   }, [refetchTrigger]);
 
-    const handleCategoryWebSocketUpdate = useCallback((message: WebSocketMessage) => {
+  const handleCategoryWebSocketUpdate = useCallback((message: WebSocketMessage) => {
     console.log("Category update:", message);
     if (message.eventType === "UPDATE") {
       toast.info("A category was updated");
@@ -92,7 +90,7 @@ export default function CategoriesPage() {
     }
     setRefetchTrigger((prev) => prev + 1);
   }, []);
-  
+
   useWebSocketContext(["CATEGORY", "SUBCATEGORY"], handleCategoryWebSocketUpdate, true);
 
   async function loadCategories() {

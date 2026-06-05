@@ -24,8 +24,7 @@ import {
   getProductById,
 } from "@/lib/api/products";
 import { PageHeader } from "@/components/shared/page-header";
-import { useWebSocketContext,WebSocketMessage } from "@/context/websocket-context";
-
+import { useWebSocketContext, WebSocketMessage } from "@/context/websocket-context";
 
 const productColumns: Column<Product>[] = [
   {
@@ -71,7 +70,6 @@ export default function ProductsPage() {
 
   const [refetchTrigger, setRefetchTrigger] = useState(0);
 
-
   useEffect(() => {
     getProducts()
       .then((data) => {
@@ -100,8 +98,7 @@ export default function ProductsPage() {
     }
   }, [refetchTrigger]);
 
-
-    const handleProductWebSocketUpdate = useCallback((message: WebSocketMessage) => {
+  const handleProductWebSocketUpdate = useCallback((message: WebSocketMessage) => {
     console.log("Product update:", message);
     if (message.eventType === "UPDATE") {
       toast.info("A product was updated");
@@ -114,7 +111,6 @@ export default function ProductsPage() {
   }, []);
 
   useWebSocketContext("PRODUCT", handleProductWebSocketUpdate, true);
-
 
   const handleViewProduct = async (product: Product) => {
     try {

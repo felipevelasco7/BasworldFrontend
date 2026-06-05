@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useCallback } from 'react';
-import { toast } from 'sonner';
+import { useEffect, useRef, useCallback } from "react";
+import { toast } from "sonner";
 
 export interface WebSocketMessage<T = any> {
-  eventType: 'CREATE' | 'UPDATE' | 'DELETE' | 'REFRESH_ALL';
+  eventType: "CREATE" | "UPDATE" | "DELETE" | "REFRESH_ALL";
   entityType: string;
   data: T;
   timestamp: string;
@@ -72,7 +72,7 @@ export function useWebSocket(options: UseWebSocketOptions) {
                 log(`Received ${parsedMessage.eventType} for ${entityType}`, parsedMessage.data);
                 onMessage(parsedMessage);
               } catch (error) {
-                log('Failed to parse WebSocket message', error);
+                log("Failed to parse WebSocket message", error);
               }
             }
           });
@@ -89,22 +89,22 @@ export function useWebSocket(options: UseWebSocketOptions) {
 
   const initializeConnection = useCallback(async () => {
     if (isConnectingRef.current) {
-      log('Connection attempt already in progress');
+      log("Connection attempt already in progress");
       return clientRef.current;
     }
 
     if (clientRef.current?.connected || connectionReadyRef.current) {
-      log('Connection already established');
+      log("Connection already established");
       return clientRef.current;
     }
 
     isConnectingRef.current = true;
 
     try {
-      const { Client } = await import('@stomp/stompjs');
-      const SockJS = (await import('sockjs-client')).default;
+      const { Client } = await import("@stomp/stompjs");
+      const SockJS = (await import("sockjs-client")).default;
 
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8080';
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8080";
       const sockJSUrl = `${backendUrl}/ws`;
 
       log(`Connecting via SockJS at: ${sockJSUrl}`);
@@ -118,7 +118,7 @@ export function useWebSocket(options: UseWebSocketOptions) {
 
         onConnect: () => {
           if (isMountedRef.current) {
-            log('WebSocket connected successfully!');
+            log("WebSocket connected successfully!");
             connectionReadyRef.current = true;
             isConnectingRef.current = false;
             onConnect?.();
@@ -126,7 +126,7 @@ export function useWebSocket(options: UseWebSocketOptions) {
             if (pendingSubscriptionsRef.current.length > 0) {
               const pending = [...pendingSubscriptionsRef.current];
               pendingSubscriptionsRef.current = [];
-              log(`Processing pending subscriptions: ${pending.join(', ')}`);
+              log(`Processing pending subscriptions: ${pending.join(", ")}`);
               subscribeToTypes(pending, client);
             }
           }
@@ -134,29 +134,29 @@ export function useWebSocket(options: UseWebSocketOptions) {
 
         onDisconnect: () => {
           if (isMountedRef.current) {
-            log('WebSocket disconnected');
+            log("WebSocket disconnected");
             connectionReadyRef.current = false;
             onDisconnect?.();
           }
         },
 
         onStompError: (frame) => {
-          log('STOMP error', frame);
+          log("STOMP error", frame);
           connectionReadyRef.current = false;
           isConnectingRef.current = false;
           if (isMountedRef.current) {
-            toast.error('Connection error - attempting to reconnect');
+            toast.error("Connection error - attempting to reconnect");
           }
         },
 
         onWebSocketError: (error) => {
-          log('WebSocket error:', error);
+          log("WebSocket error:", error);
           connectionReadyRef.current = false;
           isConnectingRef.current = false;
         },
 
         onWebSocketClose: (event) => {
-          log('WebSocket closed:', {
+          log("WebSocket closed:", {
             code: event.code,
             reason: event.reason,
             wasClean: event.wasClean,
@@ -165,18 +165,18 @@ export function useWebSocket(options: UseWebSocketOptions) {
         },
       });
 
-      log('Activating client...');
+      log("Activating client...");
       client.activate();
       clientRef.current = client;
 
-      log('Client activation requested');
+      log("Client activation requested");
       return client;
     } catch (error) {
-      log('Failed to initialize WebSocket:', error);
+      log("Failed to initialize WebSocket:", error);
       isConnectingRef.current = false;
       connectionReadyRef.current = false;
       if (isMountedRef.current) {
-        toast.error('Failed to connect to real-time updates');
+        toast.error("Failed to connect to real-time updates");
       }
       throw error;
     }
@@ -191,10 +191,10 @@ export function useWebSocket(options: UseWebSocketOptions) {
         subscribeToTypes(types, client);
       } else {
         pendingSubscriptionsRef.current.push(...types);
-        log('Queuing subscriptions until connection is ready');
+        log("Queuing subscriptions until connection is ready");
       }
     } catch (error) {
-      log('Failed to subscribe', error);
+      log("Failed to subscribe", error);
     }
   }, [entityTypes, initializeConnection, subscribeToTypes, log]);
 

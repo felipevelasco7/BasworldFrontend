@@ -1,10 +1,9 @@
-'use client';
+"use client";
 
-import { createContext, useContext, ReactNode, useEffect, useRef, useCallback } from 'react';
-import { toast } from 'sonner';
+import { createContext, useContext, ReactNode, useEffect, useRef, useCallback } from "react";
 
 export interface WebSocketMessage<T = any> {
-  eventType: 'CREATE' | 'UPDATE' | 'DELETE' | 'REFRESH_ALL';
+  eventType: "CREATE" | "UPDATE" | "DELETE" | "REFRESH_ALL";
   entityType: string;
   data: T;
   timestamp: string;
@@ -19,7 +18,11 @@ interface StompClient {
 
 interface WebSocketContextType {
   isConnected: boolean;
-  subscribe: (entityType: string | string[], handler: (msg: WebSocketMessage) => void, debug?: boolean) => () => void;
+  subscribe: (
+    entityType: string | string[],
+    handler: (msg: WebSocketMessage) => void,
+    debug?: boolean,
+  ) => () => void;
 }
 
 const WebSocketContext = createContext<WebSocketContextType | undefined>(undefined);
@@ -30,14 +33,16 @@ const WebSocketContext = createContext<WebSocketContextType | undefined>(undefin
  */
 export function WebSocketProvider({ children }: { children: ReactNode }) {
   const clientRef = useRef<StompClient | null>(null);
-  const subscriptionsRef = useRef<Map<string, { subscription: any; handlers: Set<any> }>>(new Map());
+  const subscriptionsRef = useRef<Map<string, { subscription: any; handlers: Set<any> }>>(
+    new Map(),
+  );
   const isConnectingRef = useRef(false);
   const connectionReadyRef = useRef(false);
   const isMountedRef = useRef(true);
-  const pendingSubscriptionsRef = useRef<Array<{ entityTypes: string[]; handler: any; debug: boolean }>>(
-    []
-  );
-const isConnected = useRef(false);
+  const pendingSubscriptionsRef = useRef<
+    Array<{ entityTypes: string[]; handler: any; debug: boolean }>
+  >([]);
+  const isConnected = useRef(false);
   const initializeConnection = useCallback(async () => {
     if (isConnectingRef.current) {
       return clientRef.current;
@@ -49,11 +54,11 @@ const isConnected = useRef(false);
 
     isConnectingRef.current = true;
 
-        try {
-      const { Client } = await import('@stomp/stompjs');
-      const SockJS = (await import('sockjs-client')).default;
+    try {
+      const { Client } = await import("@stomp/stompjs");
+      const SockJS = (await import("sockjs-client")).default;
 
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8080';
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8080";
       const sockJSUrl = `${backendUrl}/ws`;
 
       const client = new Client({
@@ -65,7 +70,7 @@ const isConnected = useRef(false);
 
         onConnect: () => {
           if (isMountedRef.current) {
-            console.log('[WebSocket] Connected globally');
+            console.log("[WebSocket] Connected globally");
             connectionReadyRef.current = true;
             isConnectingRef.current = false;
             isConnected.current = true;
@@ -82,20 +87,20 @@ const isConnected = useRef(false);
 
         onDisconnect: () => {
           if (isMountedRef.current) {
-            console.log('[WebSocket]  Disconnected');
+            console.log("[WebSocket]  Disconnected");
             connectionReadyRef.current = false;
             isConnected.current = false;
           }
         },
 
         onStompError: (frame) => {
-          console.log('[WebSocket] STOMP error', frame);
+          console.log("[WebSocket] STOMP error", frame);
           connectionReadyRef.current = false;
           isConnectingRef.current = false;
         },
 
         onWebSocketError: (error) => {
-          console.log('[WebSocket] WebSocket error:', error);
+          console.log("[WebSocket] WebSocket error:", error);
           connectionReadyRef.current = false;
           isConnectingRef.current = false;
         },
@@ -105,7 +110,7 @@ const isConnected = useRef(false);
       clientRef.current = client;
       return client;
     } catch (error) {
-      console.log('[WebSocket] Failed to initialize:', error);
+      console.log("[WebSocket] Failed to initialize:", error);
       isConnectingRef.current = false;
       connectionReadyRef.current = false;
       throw error;
@@ -113,7 +118,12 @@ const isConnected = useRef(false);
   }, []);
 
   const subscribeToTypes = useCallback(
-    (types: string[], handler: (msg: WebSocketMessage) => void, debug: boolean = false, client?: StompClient) => {
+    (
+      types: string[],
+      handler: (msg: WebSocketMessage) => void,
+      debug: boolean = false,
+      client?: StompClient,
+    ) => {
       const targetClient = client || clientRef.current;
       if (!targetClient) return;
 
@@ -125,23 +135,25 @@ const isConnected = useRef(false);
                 try {
                   const parsedMessage: WebSocketMessage = JSON.parse(message.body);
                   if (debug) {
-                    console.log(`[WebSocket] 📨 Received ${parsedMessage.eventType} for ${entityType}`);
+                    console.log(
+                      `[WebSocket] 📨 Received ${parsedMessage.eventType} for ${entityType}`,
+                    );
                   }
-                  
+
                   // Call all handlers for this entity type
                   const handlers = subscriptionsRef.current.get(entityType)?.handlers;
                   if (handlers) {
-                    handlers.forEach(h => h(parsedMessage));
+                    handlers.forEach((h) => h(parsedMessage));
                   }
                 } catch (error) {
-                  if (debug) console.log('[WebSocket] Failed to parse message', error);
+                  if (debug) console.log("[WebSocket] Failed to parse message", error);
                 }
               }
             });
 
             subscriptionsRef.current.set(entityType, {
               subscription,
-              handlers: new Set([handler])
+              handlers: new Set([handler]),
             });
             if (debug) console.log(`[WebSocket]  Subscribed to /topic/${entityType}`);
           } catch (error) {
@@ -156,11 +168,15 @@ const isConnected = useRef(false);
         }
       }
     },
-    []
+    [],
   );
 
   const subscribe = useCallback(
-    (entityType: string | string[], handler: (msg: WebSocketMessage) => void, debug: boolean = false) => {
+    (
+      entityType: string | string[],
+      handler: (msg: WebSocketMessage) => void,
+      debug: boolean = false,
+    ) => {
       const types = Array.isArray(entityType) ? entityType : [entityType];
 
       const subscribeNow = async () => {
@@ -172,10 +188,10 @@ const isConnected = useRef(false);
           } else {
             // Queue for later
             pendingSubscriptionsRef.current.push({ entityTypes: types, handler, debug });
-            if (debug) console.log('[WebSocket] Queuing subscriptions until connected');
+            if (debug) console.log("[WebSocket] Queuing subscriptions until connected");
           }
         } catch (error) {
-          if (debug) console.log('[WebSocket] Failed to subscribe', error);
+          if (debug) console.log("[WebSocket] Failed to subscribe", error);
         }
       };
 
@@ -183,7 +199,7 @@ const isConnected = useRef(false);
 
       // Return unsubscribe function
       return () => {
-        types.forEach(t => {
+        types.forEach((t) => {
           const existing = subscriptionsRef.current.get(t);
           if (existing) {
             existing.handlers.delete(handler);
@@ -195,7 +211,7 @@ const isConnected = useRef(false);
         });
       };
     },
-    [initializeConnection, subscribeToTypes]
+    [initializeConnection, subscribeToTypes],
   );
 
   useEffect(() => {
@@ -220,11 +236,11 @@ const isConnected = useRef(false);
 export function useWebSocketContext(
   entityTypes: string | string[],
   onMessage: (message: WebSocketMessage) => void,
-  debug: boolean = false
+  debug: boolean = false,
 ) {
   const context = useContext(WebSocketContext);
   if (!context) {
-    throw new Error('useWebSocketContext must be used within WebSocketProvider');
+    throw new Error("useWebSocketContext must be used within WebSocketProvider");
   }
 
   useEffect(() => {

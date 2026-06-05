@@ -18,8 +18,7 @@ import {
   getFilteredProductAvailability,
   deleteProductAvailability,
 } from "../../lib/api/products";
-import { useWebSocketContext,WebSocketMessage } from "@/context/websocket-context";
-
+import { useWebSocketContext, WebSocketMessage } from "@/context/websocket-context";
 
 const productAvailabilityColumns: Column<ProductAvailability>[] = [
   {
@@ -91,7 +90,6 @@ export default function AvailabilityPage() {
 
   const [refetchTrigger, setRefetchTrigger] = useState(0);
 
-
   useEffect(() => {
     async function loadData() {
       try {
@@ -111,7 +109,7 @@ export default function AvailabilityPage() {
     loadData();
   }, []);
 
-    useEffect(() => {
+  useEffect(() => {
     if (refetchTrigger > 0) {
       getProductAvailability()
         .then(setAvailability)
@@ -122,7 +120,7 @@ export default function AvailabilityPage() {
     }
   }, [refetchTrigger]);
 
-   const handleAvailabilityWebSocketUpdate = useCallback((message: WebSocketMessage) => {
+  const handleAvailabilityWebSocketUpdate = useCallback((message: WebSocketMessage) => {
     console.log("Availability-related update from WebSocket:", message);
 
     if (message.eventType === "UPDATE") {
@@ -134,8 +132,7 @@ export default function AvailabilityPage() {
     }
     setRefetchTrigger((prev) => prev + 1);
   }, []);
-  useWebSocketContext(["PRODUCT", "DEPOT"], handleAvailabilityWebSocketUpdate, true);
-
+  useWebSocketContext(["PRODUCT_DEPOT"], handleAvailabilityWebSocketUpdate, true);
 
   async function handleFiltersChange(newFilters: Record<string, string>) {
     setFilters(newFilters);
