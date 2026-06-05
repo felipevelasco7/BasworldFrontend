@@ -3,14 +3,14 @@
 import { useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
 
-export interface WebSocketMessage<T = any> {
+export interface WebSocketMessage<T = unknown> {
   eventType: "CREATE" | "UPDATE" | "DELETE" | "REFRESH_ALL";
   entityType: string;
   data: T;
   timestamp: string;
 }
 
-export type WebSocketHandler<T = any> = (message: WebSocketMessage<T>) => void;
+export type WebSocketHandler<T = unknown> = (message: WebSocketMessage<T>) => void;
 
 interface UseWebSocketOptions {
   entityTypes: string | string[];
@@ -20,35 +20,33 @@ interface UseWebSocketOptions {
   debug?: boolean;
 }
 
+interface StompSubscription {
+  unsubscribe(): void;
+}
+
+interface StompFrame {
+  body: string;
+}
+
 interface StompClient {
   activate(): void;
   deactivate(): void;
-  subscribe(destination: string, callback: (message: any) => void): any;
+  subscribe(destination: string, callback: (message: StompFrame) => void): StompSubscription;
   connected: boolean;
 }
 
-/**
- * Custom hook for WebSocket real-time updates using SockJS + STOMP
- *
- * Usage:
- * useWebSocket({
- *   entityTypes: 'PRODUCT',
- *   onMessage: (msg) => refetch(),
- *   debug: true
- * });
- */
 export function useWebSocket(options: UseWebSocketOptions) {
   const { entityTypes, onMessage, onConnect, onDisconnect, debug = false } = options;
 
   const clientRef = useRef<StompClient | null>(null);
-  const subscriptionsRef = useRef<Map<string, any>>(new Map());
+  const subscriptionsRef = useRef<Map<string, StompSubscription>>(new Map());
   const isMountedRef = useRef(true);
   const isConnectingRef = useRef(false);
   const connectionReadyRef = useRef(false);
   const pendingSubscriptionsRef = useRef<string[]>([]);
 
   const log = useCallback(
-    (message: string, data?: any) => {
+    (message: string, data?: unknown) => {
       if (debug) {
         console.log(`[WebSocket] ${message}`, data);
       }
@@ -68,7 +66,7 @@ export function useWebSocket(options: UseWebSocketOptions) {
           const subscription = client.subscribe(`/topic/${entityType}`, (message) => {
             if (isMountedRef.current) {
               try {
-                const parsedMessage: WebSocketMessage = JSON.parse(message.body);
+                const parsedMessage = JSON.parse(message.body) as WebSocketMessage;
                 log(`Received ${parsedMessage.eventType} for ${entityType}`, parsedMessage.data);
                 onMessage(parsedMessage);
               } catch (error) {
@@ -110,8 +108,7 @@ export function useWebSocket(options: UseWebSocketOptions) {
       log(`Connecting via SockJS at: ${sockJSUrl}`);
 
       const client = new Client({
-        // SockJS factory instead of brokerURL — required when backend uses .withSockJS()
-        webSocketFactory: () => new SockJS(sockJSUrl),
+        webSocketFactory: () => new SockJS(sockJSUrl) as WebSocket,
         reconnectDelay: 5000,
         heartbeatIncoming: 4000,
         heartbeatOutgoing: 4000,
@@ -127,7 +124,7 @@ export function useWebSocket(options: UseWebSocketOptions) {
               const pending = [...pendingSubscriptionsRef.current];
               pendingSubscriptionsRef.current = [];
               log(`Processing pending subscriptions: ${pending.join(", ")}`);
-              subscribeToTypes(pending, client);
+              subscribeToTypes(pending, client as unknown as StompClient);
             }
           }
         },
@@ -167,10 +164,10 @@ export function useWebSocket(options: UseWebSocketOptions) {
 
       log("Activating client...");
       client.activate();
-      clientRef.current = client;
+      clientRef.current = client as unknown as StompClient;
 
       log("Client activation requested");
-      return client;
+      return clientRef.current;
     } catch (error) {
       log("Failed to initialize WebSocket:", error);
       isConnectingRef.current = false;
@@ -201,11 +198,12 @@ export function useWebSocket(options: UseWebSocketOptions) {
   useEffect(() => {
     subscribe();
 
+    const subscriptions = subscriptionsRef.current;
     return () => {
-      subscriptionsRef.current.forEach((subscription) => {
+      subscriptions.forEach((subscription) => {
         subscription?.unsubscribe?.();
       });
-      subscriptionsRef.current.clear();
+      subscriptions.clear();
     };
   }, [subscribe]);
 
