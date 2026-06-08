@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/page-header";
 import SearchFilter from "@/components/shared/productfilter";
@@ -18,6 +18,7 @@ import {
   activateEligibilityRule,
   deactivateEligibilityRule,
 } from "@/lib/api/eligibility-rules";
+import { useWebSocketContext, WebSocketMessage } from "@/context/websocket-context";
 
 const eligibilityRuleColumns: Column<EligibilityRule>[] = [
   {
@@ -45,6 +46,7 @@ export default function EligibilityRulesPage() {
 
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [refetchTrigger, setRefetchTrigger] = useState(0);
 
   // Build filter options from data
   const filterOptions: FilterOptions = {
@@ -58,6 +60,31 @@ export default function EligibilityRulesPage() {
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (refetchTrigger > 0) {
+      getEligibilityRules()
+        .then(setRules)
+        .catch((error) => {
+          console.error(error);
+          toast.error("Failed to refresh eligibility rules");
+        });
+    }
+  }, [refetchTrigger]);
+
+  const handleEligibilityRuleUpdate = useCallback((message: WebSocketMessage) => {
+    console.log("Rule update:", message);
+    if (message.eventType === "UPDATE") {
+      toast.info("A rule was updated");
+    } else if (message.eventType === "CREATE") {
+      toast.success("A new rule was created");
+    } else if (message.eventType === "DELETE") {
+      toast.info("A rule was deleted");
+    }
+    setRefetchTrigger((prev) => prev + 1);
+  }, []);
+
+  useWebSocketContext("ELIGIBILITY_RULE", handleEligibilityRuleUpdate, true);
 
   async function loadData() {
     try {

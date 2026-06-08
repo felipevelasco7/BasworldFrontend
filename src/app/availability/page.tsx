@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import ViewProducts, { Column } from "@/components/shared/datatable";
 import SearchFilter from "@/components/shared/productfilter";
@@ -18,6 +18,7 @@ import {
   getFilteredProductAvailability,
   deleteProductAvailability,
 } from "../../lib/api/products";
+import { useWebSocketContext, WebSocketMessage } from "@/context/websocket-context";
 
 const productAvailabilityColumns: Column<ProductAvailability>[] = [
   {
@@ -87,6 +88,8 @@ export default function AvailabilityPage() {
   const [isAvailabilityEditing, setIsAvailabilityEditing] = useState(false);
   const [openInEditMode, setOpenInEditMode] = useState(false);
 
+  const [refetchTrigger, setRefetchTrigger] = useState(0);
+
   useEffect(() => {
     async function loadData() {
       try {
@@ -105,6 +108,31 @@ export default function AvailabilityPage() {
 
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (refetchTrigger > 0) {
+      getProductAvailability()
+        .then(setAvailability)
+        .catch((error) => {
+          console.error(error);
+          toast.error("Failed to refresh availability");
+        });
+    }
+  }, [refetchTrigger]);
+
+  const handleAvailabilityWebSocketUpdate = useCallback((message: WebSocketMessage) => {
+    console.log("Availability-related update from WebSocket:", message);
+
+    if (message.eventType === "UPDATE") {
+      toast.info("A product was updated");
+    } else if (message.eventType === "CREATE") {
+      toast.success("A new product was created");
+    } else if (message.eventType === "DELETE") {
+      toast.info("A product was deleted");
+    }
+    setRefetchTrigger((prev) => prev + 1);
+  }, []);
+  useWebSocketContext(["PRODUCT_DEPOT"], handleAvailabilityWebSocketUpdate, true);
 
   async function handleFiltersChange(newFilters: Record<string, string>) {
     setFilters(newFilters);
