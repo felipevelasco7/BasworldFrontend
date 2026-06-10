@@ -14,8 +14,6 @@ import {
   getEligibilityRules,
   getEligibilityRuleById,
   deleteEligibilityRule,
-  activateEligibilityRule,
-  deactivateEligibilityRule,
 } from "@/lib/api/eligibility-rules";
 import { useWebSocketContext, WebSocketMessage } from "@/context/websocket-context";
 
@@ -63,9 +61,8 @@ export default function EligibilityRulesPage() {
   useEffect(() => {
     if (refetchTrigger > 0) {
       getEligibilityRules()
-        .then(setRules)
-        .catch((error) => {
-          console.error(error);
+        .then((data) => { setAllRules(data); setRules(data); })
+        .catch(() => {
           toast.error("Failed to refresh eligibility rules");
         });
     }
@@ -91,10 +88,7 @@ export default function EligibilityRulesPage() {
       setAllRules(rulesData);
       setRules(rulesData);
     } catch (error) {
-      toast.error("We couldn't load eligibility rules.", {
-        description: error instanceof Error ? error.message : "Please try again in a moment.",
-      });
-      console.error(error);
+      toast.error("We couldn't load eligibility rules.");
     } finally {
       setIsLoading(false);
     }
@@ -142,7 +136,6 @@ export default function EligibilityRulesPage() {
       setIsRuleEditing(false);
     } catch (error) {
       toast.error("We couldn't load this rule. Please try again.");
-      console.error(error);
     } finally {
       setIsLoadingDetails(false);
     }
@@ -162,7 +155,6 @@ export default function EligibilityRulesPage() {
 
       applyFilters(filters, allNewRules);
     } catch (error) {
-      console.error(error);
       toast.error("Failed to refresh rules");
     }
   }
@@ -226,35 +218,8 @@ export default function EligibilityRulesPage() {
                   setIsRuleEditing(true);
                 } catch (error) {
                   toast.error("We couldn't load this rule. Please try again.");
-                  console.error(error);
                 } finally {
                   setIsLoadingDetails(false);
-                }
-              }}
-              onToggleStatus={async () => {
-                try {
-                  if (rule.active) {
-                    await deactivateEligibilityRule(rule.id);
-                    toast.success("Rule deactivated");
-                  } else {
-                    await activateEligibilityRule(rule.id);
-                    toast.success("Rule activated");
-                  }
-                  await refreshRuleAfterUpdate();
-                } catch (error) {
-                  toast.error("We couldn't update the rule.", {
-                    description: error instanceof Error ? error.message : "Please try again.",
-                  });
-                }
-              }}
-              onAddCondition={async () => {
-                try {
-                  const fullRule = await getEligibilityRuleById(rule.id);
-                  setSelectedRule(fullRule);
-                  setOpenInEditMode(true);
-                  setIsRuleEditing(true);
-                } catch (error) {
-                  toast.error("We couldn't load this rule. Please try again.");
                 }
               }}
               onDelete={async () => {
@@ -265,9 +230,7 @@ export default function EligibilityRulesPage() {
                   setSelectedRule(null);
                   toast.success("Eligibility rule deleted");
                 } catch (error) {
-                  toast.error("We couldn't delete the rule.", {
-                    description: error instanceof Error ? error.message : "Please try again.",
-                  });
+                  toast.error("We couldn't delete the rule.");
                 }
               }}
             />

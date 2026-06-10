@@ -142,7 +142,6 @@ export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number
         setDisplaySubcategoryName("");
       })
       .catch(() => {
-        console.error("Failed to fetch categories:");
         toast.error("Failed to load categories");
       });
   }, [selectedProductType, setValue]);

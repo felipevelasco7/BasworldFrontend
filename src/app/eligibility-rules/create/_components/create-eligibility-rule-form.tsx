@@ -13,21 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
-
-const RULE_STATUS_OPTIONS: RadioOption<"ACTIVE" | "DRAFT">[] = [
-  {
-    value: "ACTIVE",
-    label: "Active",
-    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
-  },
-  {
-    value: "DRAFT",
-    label: "Draft",
-    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
-    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
-  },
-];
+import { RadioOptionGroup } from "@/components/shared/radio-option-group";
 import {
   Combobox,
   ComboboxContent,
@@ -60,7 +46,14 @@ import type {
   EligibilityRule,
   OfferingMode,
 } from "@/lib/types";
-import { LOGICAL_OPERATOR_LABELS, CONDITION_TYPE_LABELS, VEHICLE_TYPE_LABELS } from "@/lib/types";
+import {
+  LOGICAL_OPERATOR_LABELS,
+  CONDITION_TYPE_LABELS,
+  VEHICLE_TYPE_LABELS,
+  RULE_STATUS_OPTIONS,
+  LOGICAL_OPERATOR_OPTIONS,
+  OFFERING_MODE_OPTIONS,
+} from "@/lib/types";
 import {
   createEligibilityRule,
   getProducts,
@@ -80,47 +73,10 @@ type FormValues = {
   status: "ACTIVE" | "DRAFT";
 };
 
-const LOGICAL_OPERATOR_OPTIONS: RadioOption<LogicalOperator>[] = [
-  {
-    value: "AND",
-    label: "AND",
-    selectedClassName: "border-info-border bg-info-subtle text-info",
-    indicatorClassName: "data-checked:border-info data-checked:bg-info",
-  },
-  {
-    value: "OR",
-    label: "OR",
-    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
-    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
-  },
-];
-
-const OFFERING_MODE_OPTIONS: RadioOption<OfferingMode>[] = [
-  {
-    value: "MANDATORY",
-    label: "Mandatory",
-    selectedClassName: "border-badge-mandatory-fg bg-badge-mandatory-bg text-badge-mandatory-fg",
-    indicatorClassName: "data-checked:border-badge-mandatory-fg data-checked:bg-badge-mandatory-fg",
-  },
-  {
-    value: "OPT_IN",
-    label: "Opt-in",
-    selectedClassName: "border-badge-opt-in-fg bg-badge-opt-in-bg text-badge-opt-in-fg",
-    indicatorClassName: "data-checked:border-badge-opt-in-fg data-checked:bg-badge-opt-in-fg",
-  },
-  {
-    value: "OPT_OUT",
-    label: "Opt-out",
-    selectedClassName: "border-badge-opt-out-fg bg-badge-opt-out-bg text-badge-opt-out-fg",
-    indicatorClassName: "data-checked:border-badge-opt-out-fg data-checked:bg-badge-opt-out-fg",
-  },
-];
-
-// Helpers so Base UI shows the label in the input and filters by label
 const itemToStringLabel = (item: Option | null) => item?.label ?? "";
 const itemToStringValue = (item: Option | null) => item?.value ?? "";
 
-export function CreateEligibilityRuleForm() {
+export function CreateEligibilityRuleForm({ onSuccess }: { onSuccess: () => void }) {
   const router = useRouter();
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -156,7 +112,6 @@ export function CreateEligibilityRuleForm() {
   });
 
   const selectedProductId = watch("productId");
-  const selectedDepotKey = watch("depotKey");
   const logicalOperator = watch("logicalOperator");
 
   const productOptions = useMemo(
@@ -192,7 +147,7 @@ export function CreateEligibilityRuleForm() {
         setProducts(p);
         setExistingRules(r);
       })
-      .catch((err) => toast.error(err instanceof Error ? err.message : "Failed to load data"))
+      .catch(() => toast.error("Failed to load data"))
       .finally(() => setIsLoadingProducts(false));
   }, []);
 
@@ -226,7 +181,7 @@ export function CreateEligibilityRuleForm() {
       if (available.length === 0)
         toast.info("All depot combinations already have eligibility rules");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load depots");
+      toast.error("Failed to load depots");
     } finally {
       setIsLoadingDepots(false);
     }
@@ -265,9 +220,9 @@ export function CreateEligibilityRuleForm() {
         active: data.status === "ACTIVE",
       } satisfies CreateEligibilityRuleInput);
       toast.success("Eligibility rule created");
-      router.push("/eligibility-rules");
+      onSuccess();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to create eligibility rule");
+      toast.error("Failed to create eligibility rule");
     }
   }
 

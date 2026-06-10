@@ -2,36 +2,20 @@
 
 import type { EligibilityRule } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { PenLine, Power, Plus, Trash2 } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { DatatableActions } from "@/components/shared/datatable-actions";
 import { cn } from "@/lib/utils";
 
 interface EligibilityRuleRowProps {
   rule: EligibilityRule;
   onClick?: () => void;
   onEdit?: () => void;
-  onToggleStatus?: () => void;
-  onAddCondition?: () => void;
-  onDelete?: () => void;
+  onDelete?: () => Promise<void>;
 }
 
 export function EligibilityRuleRow({
   rule,
   onClick,
   onEdit,
-  onToggleStatus,
-  onAddCondition,
   onDelete,
 }: EligibilityRuleRowProps) {
   return (
@@ -87,71 +71,14 @@ export function EligibilityRuleRow({
           ))}
         </div>
 
-        <div className="flex items-center gap-1">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation();
-              onAddCondition?.();
-            }}
-            title="Add condition"
-            className="h-7 w-7 p-0"
-          >
-            <Plus size={14} />
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation();
-              onEdit?.();
-            }}
-            title="Edit rule"
-            className="h-7 w-7 p-0"
-          >
-            <PenLine size={14} />
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleStatus?.();
-            }}
-            title={rule.active ? "Deactivate" : "Activate"}
-            className="h-7 w-7 p-0"
-          >
-            <Power size={14} />
-          </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={(e) => e.stopPropagation()}
-                title="Delete rule"
-                className="h-7 w-7 p-0 text-destructive"
-              >
-                <Trash2 size={14} />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent size="sm">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete rule?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Are you sure you want to delete {rule.productName}? This action cannot be undone.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction variant="destructive" onClick={() => onDelete?.()}>
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
+        {onDelete && (
+          <DatatableActions
+            itemName={rule.productName}
+            onView={onClick}
+            onEdit={onEdit}
+            onConfirm={onDelete}
+          />
+        )}
       </div>
     </div>
   );

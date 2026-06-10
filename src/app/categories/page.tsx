@@ -72,15 +72,13 @@ export default function CategoriesPage() {
     if (refetchTrigger > 0) {
       getCategories()
         .then(setCategories)
-        .catch((error) => {
-          console.error(error);
+        .catch(() => {
           toast.error("Failed to refresh categories");
         });
     }
   }, [refetchTrigger]);
 
   const handleCategoryWebSocketUpdate = useCallback((message: WebSocketMessage) => {
-    console.log("Category update:", message);
     if (message.eventType === "UPDATE") {
       toast.info("A category was updated");
     } else if (message.eventType === "CREATE") {

@@ -83,7 +83,6 @@ export function CountryForm(props: CountryFormProps) {
         props.mode === "create"
           ? "We couldn't add this country."
           : "We couldn't update this country.",
-        { description: error instanceof Error ? error.message : "Please try again in a moment." },
       );
     }
   }

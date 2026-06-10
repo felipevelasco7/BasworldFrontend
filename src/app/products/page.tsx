@@ -71,20 +71,16 @@ export default function ProductsPage() {
   const [refetchTrigger, setRefetchTrigger] = useState(0);
 
   useEffect(() => {
-    getProducts()
-      .then((data) => {
+    async function loadData() {
+      try {
+        const [data, options] = await Promise.all([getProducts(), getFilterOptions()]);
         setProducts(data);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-    getFilterOptions()
-      .then((data) => {
-        setFilterOptions(data);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
+        setFilterOptions(options);
+      } catch (error) {
+        toast.error("Failed to load products");
+      }
+    }
+    loadData();
   }, []);
 
   useEffect(() => {
@@ -92,14 +88,12 @@ export default function ProductsPage() {
       getProducts()
         .then(setProducts)
         .catch((error) => {
-          console.error(error);
           toast.error("Failed to refresh products");
         });
     }
   }, [refetchTrigger]);
 
   const handleProductWebSocketUpdate = useCallback((message: WebSocketMessage) => {
-    console.log("Product update:", message);
     if (message.eventType === "UPDATE") {
       toast.info("A product was updated");
     } else if (message.eventType === "CREATE") {
@@ -120,7 +114,6 @@ export default function ProductsPage() {
       setSelectedProduct(fullProduct);
     } catch (error) {
       toast.error("Failed to load product details");
-      console.error(error);
     }
   };
 
@@ -132,7 +125,6 @@ export default function ProductsPage() {
       setSelectedProduct(fullProduct);
     } catch (error) {
       toast.error("Failed to load product details");
-      console.error(error);
     }
   };
 
@@ -150,7 +142,7 @@ export default function ProductsPage() {
 
       setProducts(filtered);
     } catch (error) {
-      console.error(error);
+      toast.error("Failed to filter products");
     }
   };
 
@@ -243,11 +235,17 @@ export default function ProductsPage() {
                 onEditingChange={setIsProductEditing}
                 initialEditing={openInEditMode}
                 onClose={() => setSelectedProduct(null)}
-                onUpdated={() => {
-                  getProducts().then(setProducts).catch(console.error);
-                  getProductById(String(selectedProduct.id))
-                    .then(setSelectedProduct)
-                    .catch(console.error);
+                onUpdated={async () => {
+                  try {
+                    const [allProducts, fresh] = await Promise.all([
+                      getProducts(),
+                      getProductById(String(selectedProduct.id)),
+                    ]);
+                    setProducts(allProducts);
+                    setSelectedProduct(fresh);
+                  } catch (error) {
+                    toast.error("Failed to refresh product");
+                  }
                 }}
               />
             </div>

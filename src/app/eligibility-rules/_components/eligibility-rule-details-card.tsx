@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type {
   EligibilityRule,
@@ -9,38 +9,39 @@ import type {
   ConditionType,
   LogicalOperator,
   RuleCondition,
+  OfferingMode,
 } from "@/lib/types";
-import { LOGICAL_OPERATOR_LABELS, CONDITION_TYPE_LABELS, VEHICLE_TYPE_LABELS } from "@/lib/types";
+import {
+  LOGICAL_OPERATOR_LABELS,
+  CONDITION_TYPE_LABELS,
+  VEHICLE_TYPE_LABELS,
+  OFFERING_MODE_LABELS,
+  OFFERING_MODE_BADGE_CONFIG,
+  RULE_STATUS_OPTIONS,
+  LOGICAL_OPERATOR_OPTIONS,
+  OFFERING_MODE_OPTIONS,
+} from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
+import { RadioOptionGroup } from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardRow } from "@/components/shared/entity-card";
 import { toast } from "sonner";
 import { updateEligibilityRule } from "@/lib/api/eligibility-rules";
 import { getActiveBrands, getActiveSuppliers } from "@/lib/api";
 
-const ACTIVE_OPTIONS: RadioOption<"true" | "false">[] = [
-  {
-    value: "true",
-    label: "Active",
-    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
-  },
-  {
-    value: "false",
-    label: "Inactive",
-    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
-    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
-  },
-];
+type Option = { label: string; value: string };
+const itemToStringLabel = (item: Option | null) => item?.label ?? "";
+const itemToStringValue = (item: Option | null) => item?.value ?? "";
 
 interface EligibilityRuleDetailsCardProps {
   rule: EligibilityRule;
@@ -61,8 +62,9 @@ export function EligibilityRuleDetailsCard({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [logicalOperator, setLogicalOperator] = useState<LogicalOperator>(rule.logicalOperator);
+  const [offeringMode, setOfferingMode] = useState<OfferingMode>(rule.offeringMode ?? "OPT_IN");
+  const [status, setStatus] = useState<"ACTIVE" | "DRAFT">(rule.active ? "ACTIVE" : "DRAFT");
   const [description, setDescription] = useState(rule.description || "");
-  const [active, setActive] = useState(rule.active);
   const [conditions, setConditions] = useState<RuleCondition[]>(rule.conditions);
   const [currentCondition, setCurrentCondition] = useState<Partial<CreateRuleConditionInput>>({
     conditionType: "VEHICLE_TYPE",
@@ -73,6 +75,17 @@ export function EligibilityRuleDetailsCard({
   const [suppliers, setSuppliers] = useState<{ id: number; name: string }[]>([]);
   const [isLoadingDropdowns, setIsLoadingDropdowns] = useState(false);
 
+  const conditionTypeOptions = useMemo(
+    () => Object.entries(CONDITION_TYPE_LABELS).map(([v, l]) => ({ label: l, value: v })),
+    [],
+  );
+  const vehicleTypeOptions = useMemo(
+    () => Object.entries(VEHICLE_TYPE_LABELS).map(([v, l]) => ({ label: l, value: v })),
+    [],
+  );
+  const brandOptions = useMemo(() => brands.map((b) => ({ label: b.name, value: b.name })), [brands]);
+  const supplierOptions = useMemo(() => suppliers.map((s) => ({ label: s.name, value: s.name })), [suppliers]);
+
   function setEditing(value: boolean) {
     setIsEditing(value);
     onEditingChange?.(value);
@@ -82,18 +95,16 @@ export function EligibilityRuleDetailsCard({
     if (!isEditing) return;
     setIsLoadingDropdowns(true);
     Promise.all([getActiveBrands(), getActiveSuppliers()])
-      .then(([b, s]) => {
-        setBrands(b);
-        setSuppliers(s);
-      })
+      .then(([b, s]) => { setBrands(b); setSuppliers(s); })
       .catch(() => toast.error("Failed to load brands and suppliers"))
       .finally(() => setIsLoadingDropdowns(false));
   }, [isEditing]);
 
   function handleCancel() {
     setLogicalOperator(rule.logicalOperator);
+    setOfferingMode(rule.offeringMode ?? "OPT_IN");
+    setStatus(rule.active ? "ACTIVE" : "DRAFT");
     setDescription(rule.description || "");
-    setActive(rule.active);
     setConditions(rule.conditions);
     setCurrentCondition({ conditionType: "VEHICLE_TYPE", value: "" });
     setEditing(false);
@@ -110,22 +121,21 @@ export function EligibilityRuleDetailsCard({
         productId: rule.productId,
         depotId: rule.depotId,
         logicalOperator,
+        offeringMode,
         conditions: conditions.map((c) => ({
           conditionType: c.conditionType,
           value: c.value,
           description: c.description,
         })),
         description,
-        active,
+        active: status === "ACTIVE",
       };
       await updateEligibilityRule(rule.id, updateData);
       toast.success("Eligibility rule updated");
       setEditing(false);
       onUpdated?.();
-    } catch (error) {
-      toast.error("Failed to update eligibility rule", {
-        description: error instanceof Error ? error.message : "Please try again.",
-      });
+    } catch {
+      toast.error("Failed to update eligibility rule");
     } finally {
       setIsSubmitting(false);
     }
@@ -148,82 +158,81 @@ export function EligibilityRuleDetailsCard({
     setCurrentCondition({ conditionType: "VEHICLE_TYPE", value: "" });
   }
 
-  function renderConditionValueInput() {
-    switch (currentCondition.conditionType as ConditionType) {
-      case "VEHICLE_TYPE":
-        return (
-          <Select
-            value={currentCondition.value || ""}
-            onValueChange={(v) => setCurrentCondition({ ...currentCondition, value: v })}
-          >
-            <SelectTrigger className="h-8 flex-1 text-[13px]">
-              <SelectValue placeholder="Select vehicle type" />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(VEHICLE_TYPE_LABELS).map(([v, l]) => (
-                <SelectItem key={v} value={v}>
-                  {l}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        );
-      case "BRAND":
-        return (
-          <Select
-            value={currentCondition.value || ""}
-            onValueChange={(v) => setCurrentCondition({ ...currentCondition, value: v })}
-            disabled={isLoadingDropdowns}
-          >
-            <SelectTrigger className="h-8 flex-1 text-[13px]">
-              <SelectValue placeholder={isLoadingDropdowns ? "Loading..." : "Select brand"} />
-            </SelectTrigger>
-            <SelectContent>
-              {brands.map((b) => (
-                <SelectItem key={b.id} value={b.name}>
-                  {b.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        );
-      case "SUPPLIER":
-        return (
-          <Select
-            value={currentCondition.value || ""}
-            onValueChange={(v) => setCurrentCondition({ ...currentCondition, value: v })}
-            disabled={isLoadingDropdowns}
-          >
-            <SelectTrigger className="h-8 flex-1 text-[13px]">
-              <SelectValue placeholder={isLoadingDropdowns ? "Loading..." : "Select supplier"} />
-            </SelectTrigger>
-            <SelectContent>
-              {suppliers.map((s) => (
-                <SelectItem key={s.id} value={s.name}>
-                  {s.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        );
-      default:
-        return (
-          <Input
-            placeholder="Enter value"
-            value={currentCondition.value || ""}
-            onChange={(e) => setCurrentCondition({ ...currentCondition, value: e.target.value })}
-            className="h-8 flex-1 text-[13px]"
-          />
-        );
+  function renderConditionValueCombobox() {
+    const type = currentCondition.conditionType as ConditionType;
+
+    if (type === "VEHICLE_TYPE") {
+      return (
+        <Combobox
+          items={vehicleTypeOptions}
+          value={vehicleTypeOptions.find((o) => o.value === currentCondition.value) ?? null}
+          onValueChange={(item) => setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })}
+          itemToStringLabel={itemToStringLabel}
+          itemToStringValue={itemToStringValue}
+        >
+          <ComboboxInput placeholder="Search vehicle types" className="h-8 flex-1 [&_input]:text-[13px]" />
+          <ComboboxContent>
+            <ComboboxList>{(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}</ComboboxList>
+            <ComboboxEmpty>No results.</ComboboxEmpty>
+          </ComboboxContent>
+        </Combobox>
+      );
     }
+
+    if (type === "BRAND") {
+      return (
+        <Combobox
+          items={brandOptions}
+          value={brandOptions.find((o) => o.value === currentCondition.value) ?? null}
+          onValueChange={(item) => setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })}
+          itemToStringLabel={itemToStringLabel}
+          itemToStringValue={itemToStringValue}
+          disabled={isLoadingDropdowns}
+        >
+          <ComboboxInput placeholder={isLoadingDropdowns ? "Loading..." : "Search brands"} className="h-8 flex-1 [&_input]:text-[13px]" />
+          <ComboboxContent>
+            <ComboboxList>{(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}</ComboboxList>
+            <ComboboxEmpty>No results.</ComboboxEmpty>
+          </ComboboxContent>
+        </Combobox>
+      );
+    }
+
+    if (type === "SUPPLIER") {
+      return (
+        <Combobox
+          items={supplierOptions}
+          value={supplierOptions.find((o) => o.value === currentCondition.value) ?? null}
+          onValueChange={(item) => setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })}
+          itemToStringLabel={itemToStringLabel}
+          itemToStringValue={itemToStringValue}
+          disabled={isLoadingDropdowns}
+        >
+          <ComboboxInput placeholder={isLoadingDropdowns ? "Loading..." : "Search suppliers"} className="h-8 flex-1 [&_input]:text-[13px]" />
+          <ComboboxContent>
+            <ComboboxList>{(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}</ComboboxList>
+            <ComboboxEmpty>No results.</ComboboxEmpty>
+          </ComboboxContent>
+        </Combobox>
+      );
+    }
+
+    return (
+      <Input
+        placeholder="Enter value"
+        value={currentCondition.value || ""}
+        onChange={(e) => setCurrentCondition({ ...currentCondition, value: e.target.value })}
+        className="h-8 flex-1 text-[13px]"
+      />
+    );
   }
 
-  const activeBadge = (
+  const statusBadge = (
     <Badge
       variant={rule.active ? "secondary" : "outline"}
       className={rule.active ? "" : "border-none bg-status-draft-subtle text-status-draft"}
     >
-      {rule.active ? "Active" : "Inactive"}
+      {rule.active ? "Active" : "Draft"}
     </Badge>
   );
 
@@ -278,30 +287,26 @@ export function EligibilityRuleDetailsCard({
           </div>
         </div>
       ))}
+
+      {/* Add condition row */}
       <div className="mt-1 flex gap-2">
-        <Select
-          value={currentCondition.conditionType || "VEHICLE_TYPE"}
-          onValueChange={(v) =>
-            setCurrentCondition({
-              ...currentCondition,
-              conditionType: v as ConditionType,
-              value: "",
-            })
+        <Combobox
+          items={conditionTypeOptions}
+          value={conditionTypeOptions.find((o) => o.value === currentCondition.conditionType) ?? null}
+          onValueChange={(item) =>
+            setCurrentCondition({ conditionType: (item?.value ?? "VEHICLE_TYPE") as ConditionType, value: "" })
           }
+          itemToStringLabel={itemToStringLabel}
+          itemToStringValue={itemToStringValue}
         >
-          <SelectTrigger className="h-8 w-36 text-[12px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.entries(CONDITION_TYPE_LABELS).map(([k, l]) => (
-              <SelectItem key={k} value={k}>
-                {l}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          <ComboboxInput placeholder="Type" className="h-8 w-36 [&_input]:text-[12px]" />
+          <ComboboxContent>
+            <ComboboxList>{(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}</ComboboxList>
+            <ComboboxEmpty>No results.</ComboboxEmpty>
+          </ComboboxContent>
+        </Combobox>
         <div className="flex flex-1 gap-1">
-          {renderConditionValueInput()}
+          {renderConditionValueCombobox()}
           <Button
             type="button"
             size="icon"
@@ -336,21 +341,22 @@ export function EligibilityRuleDetailsCard({
         <EntityCardRow label="Product">{rule.productName}</EntityCardRow>
         <EntityCardRow label="Depot">{rule.depotName}</EntityCardRow>
         <EntityCardRow label="Logical operator">
-          <Select
+          <RadioOptionGroup
+            options={LOGICAL_OPERATOR_OPTIONS}
             value={logicalOperator}
-            onValueChange={(v) => setLogicalOperator(v as LogicalOperator)}
-          >
-            <SelectTrigger className="h-8 w-24 text-[13px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(LOGICAL_OPERATOR_LABELS).map(([k, l]) => (
-                <SelectItem key={k} value={k}>
-                  {l}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(v) => setLogicalOperator(v as LogicalOperator)}
+            idPrefix="edit-rule-operator"
+            size="sm"
+          />
+        </EntityCardRow>
+        <EntityCardRow label="Offering mode">
+          <RadioOptionGroup
+            options={OFFERING_MODE_OPTIONS}
+            value={offeringMode}
+            onChange={setOfferingMode}
+            idPrefix="edit-rule-offering-mode"
+            size="sm"
+          />
         </EntityCardRow>
         <EntityCardRow label="Conditions" align="start">
           {editConditions}
@@ -364,12 +370,12 @@ export function EligibilityRuleDetailsCard({
             rows={3}
           />
         </EntityCardRow>
-        <EntityCardRow label="Active" last>
+        <EntityCardRow label="Status" last>
           <RadioOptionGroup
-            options={ACTIVE_OPTIONS}
-            value={String(active) as "true" | "false"}
-            onChange={(v) => setActive(v === "true")}
-            idPrefix="edit-rule-active"
+            options={RULE_STATUS_OPTIONS}
+            value={status}
+            onChange={setStatus}
+            idPrefix="edit-rule-status"
             size="sm"
           />
         </EntityCardRow>
@@ -381,7 +387,7 @@ export function EligibilityRuleDetailsCard({
     <EntityCard
       mode="view"
       title={rule.productName}
-      badge={activeBadge}
+      badge={statusBadge}
       onEdit={() => setEditing(true)}
       onClose={onClose}
     >
@@ -391,6 +397,18 @@ export function EligibilityRuleDetailsCard({
       <EntityCardRow label="Depot">{rule.depotName}</EntityCardRow>
       <EntityCardRow label="Logical operator">
         {LOGICAL_OPERATOR_LABELS[rule.logicalOperator]}
+      </EntityCardRow>
+      <EntityCardRow label="Offering mode">
+        {rule.offeringMode ? (
+          <Badge
+            variant={OFFERING_MODE_BADGE_CONFIG[rule.offeringMode]?.variant}
+            className={OFFERING_MODE_BADGE_CONFIG[rule.offeringMode]?.className}
+          >
+            {OFFERING_MODE_LABELS[rule.offeringMode]}
+          </Badge>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )}
       </EntityCardRow>
       <EntityCardRow label="Conditions" align="start">
         {viewConditions}

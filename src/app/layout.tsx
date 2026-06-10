@@ -4,7 +4,6 @@ import { AppLayout } from "@/components/layout/app-layout";
 import { WebSocketProvider } from "@/context/websocket-context";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
-import { WebSocketProvider } from "@/context/websocket-context";
 
 const ibmPlexSans = IBM_Plex_Sans({
   variable: "--font-sans",
