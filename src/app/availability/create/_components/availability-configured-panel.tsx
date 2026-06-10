@@ -7,7 +7,10 @@ interface AvailabilityConfiguredPanelProps {
   depotId?: number;
 }
 
-export function AvailabilityConfiguredPanel({ productId, depotId }: AvailabilityConfiguredPanelProps) {
+export function AvailabilityConfiguredPanel({
+  productId,
+  depotId,
+}: AvailabilityConfiguredPanelProps) {
   return (
     <StepCompletedPanel
       currentStep={2}

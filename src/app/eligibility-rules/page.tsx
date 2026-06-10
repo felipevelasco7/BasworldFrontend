@@ -61,7 +61,10 @@ export default function EligibilityRulesPage() {
   useEffect(() => {
     if (refetchTrigger > 0) {
       getEligibilityRules()
-        .then((data) => { setAllRules(data); setRules(data); })
+        .then((data) => {
+          setAllRules(data);
+          setRules(data);
+        })
         .catch(() => {
           toast.error("Failed to refresh eligibility rules");
         });

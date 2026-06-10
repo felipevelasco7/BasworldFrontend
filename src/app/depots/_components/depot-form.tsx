@@ -29,21 +29,6 @@ type FormValues = {
   country: string | null;
 };
 
-function formatDate(date: string | number) {
-  if (!date) return "—";
-  try {
-    const dateObj = new Date(date);
-    if (Number.isNaN(dateObj.getTime())) return "Invalid date";
-    return new Intl.DateTimeFormat("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "2-digit",
-    }).format(dateObj);
-  } catch {
-    return "Invalid date";
-  }
-}
-
 type DepotFormProps =
   | {
       mode: "view" | "edit";
@@ -302,10 +287,6 @@ export function DepotForm(props: DepotFormProps) {
       </EntityCardRow>
       <EntityCardRow label="Description">{currentDepot!.description || "—"}</EntityCardRow>
       <EntityCardRow label="Location">{currentDepot!.location || "—"}</EntityCardRow>
-      <EntityCardRow label="Created at">{formatDate(currentDepot!.createdAt)}</EntityCardRow>
-      <EntityCardRow label="Updated at" last>
-        {formatDate(currentDepot!.updatedAt)}
-      </EntityCardRow>
     </EntityCard>
   );
 }

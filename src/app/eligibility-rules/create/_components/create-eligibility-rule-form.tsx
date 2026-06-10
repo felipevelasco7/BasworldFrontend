@@ -33,7 +33,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Plus } from "lucide-react";
 import { toast } from "sonner";
 import type {
   Product,
@@ -85,6 +85,8 @@ export function CreateEligibilityRuleForm({
   const [isLoadingDepots, setIsLoadingDepots] = useState(false);
   const [availableConditions, setAvailableConditions] = useState<RuleConditionDTO[]>([]);
   const [isLoadingConditions, setIsLoadingConditions] = useState(true);
+  const [isConditionPickerOpen, setIsConditionPickerOpen] = useState(false);
+  const [activeConditionGroupId, setActiveConditionGroupId] = useState<number | null>(null);
 
   const [selectedOptionIds, setSelectedOptionIds] = useState<number[]>([]);
   const [conditionsError, setConditionsError] = useState("");
@@ -117,6 +119,25 @@ export function CreateEligibilityRuleForm({
       availableDepots.map((d) => ({ label: d.depotName, value: `${d.productId}-${d.depotId}` })),
     [availableDepots],
   );
+  const selectedConditionGroups = useMemo(
+    () =>
+      availableConditions
+        .map((group) => ({
+          ...group,
+          selectedOptions: group.options.filter((option) => selectedOptionIds.includes(option.id)),
+        }))
+        .filter((group) => group.selectedOptions.length > 0),
+    [availableConditions, selectedOptionIds],
+  );
+  const activeConditionGroup = useMemo(
+    () => availableConditions.find((group) => group.id === activeConditionGroupId) ?? null,
+    [availableConditions, activeConditionGroupId],
+  );
+  const conditionGroupOptions = useMemo(
+    () =>
+      availableConditions.map((group) => ({ label: group.displayName, value: String(group.id) })),
+    [availableConditions],
+  );
 
   useEffect(() => {
     setIsLoadingProducts(true);
@@ -148,7 +169,13 @@ export function CreateEligibilityRuleForm({
 
   const depotPrefillDone = useRef(false);
   useEffect(() => {
-    if (depotPrefillDone.current || !prefilledProductId || !prefilledDepotId || availableDepots.length === 0) return;
+    if (
+      depotPrefillDone.current ||
+      !prefilledProductId ||
+      !prefilledDepotId ||
+      availableDepots.length === 0
+    )
+      return;
     depotPrefillDone.current = true;
     setValue("depotKey", `${prefilledProductId}-${prefilledDepotId}`);
   }, [prefilledProductId, prefilledDepotId, availableDepots]);
@@ -390,15 +417,33 @@ export function CreateEligibilityRuleForm({
 
         {/* Conditions */}
         <div className="flex flex-col gap-3 px-6 py-3">
-          <div className="flex items-center justify-between">
-            <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
-              Conditions <span className="text-destructive">*</span>
-            </label>
-            {selectedOptionIds.length > 0 && (
-              <Badge variant="secondary" className="text-[11px]">
-                {selectedOptionIds.length} selected
-              </Badge>
-            )}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
+                Conditions <span className="text-destructive">*</span>
+              </label>
+              {selectedOptionIds.length > 0 && (
+                <Badge variant="secondary" className="text-[11px]">
+                  {selectedOptionIds.length} selected
+                </Badge>
+              )}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-7.75 px-3 text-[12px] font-semibold text-muted-foreground"
+              onClick={() => {
+                setIsConditionPickerOpen((prev) => !prev);
+                if (!isConditionPickerOpen && !activeConditionGroupId && availableConditions[0]) {
+                  setActiveConditionGroupId(availableConditions[0].id);
+                }
+              }}
+              aria-expanded={isConditionPickerOpen}
+            >
+              <Plus className="size-3.5" />
+              {isConditionPickerOpen ? "Hide options" : "Add condition"}
+            </Button>
           </div>
 
           {conditionsError && (
@@ -408,43 +453,115 @@ export function CreateEligibilityRuleForm({
             </div>
           )}
 
-          <div className="flex flex-col gap-3 rounded-md border border-dashed border-border bg-muted/30 p-3">
-            {isLoadingConditions ? (
-              <span className="text-[13px] text-muted-foreground">Loading conditions…</span>
-            ) : (
-              availableConditions.map((group) => (
-                <div key={group.id} className="flex flex-col gap-1.5">
-                  <span className="text-[11px] font-medium text-muted-foreground">
+          <div className="flex flex-col gap-2 rounded-md border border-border bg-muted/30 p-3">
+            {selectedConditionGroups.length > 0 ? (
+              selectedConditionGroups.map((group, gIdx) => (
+                <div key={group.id} className="flex flex-wrap items-center gap-1.5">
+                  {gIdx > 0 && (
+                    <span className="text-[11px] font-semibold text-muted-foreground">
+                      {logicalOperator}
+                    </span>
+                  )}
+                  <Badge variant="outline" className="text-[11px]">
                     {group.displayName}
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {group.options.map((option, oIdx) => {
-                      const isSelected = selectedOptionIds.includes(option.id);
-                      return (
-                        <div key={option.id} className="flex items-center gap-1.5">
-                          {oIdx > 0 && (
-                            <span className="text-[11px] text-muted-foreground">or</span>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => toggleOption(option.id)}
-                            className={cn(
-                              "rounded-md border px-2.5 py-1 text-[12px] transition-colors",
-                              isSelected
-                                ? "border-primary bg-primary/10 font-medium text-primary"
-                                : "border-border bg-background text-muted-foreground hover:bg-muted/60",
-                            )}
-                          >
-                            {option.displayName}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
+                  </Badge>
+                  <span className="text-[11px] text-muted-foreground">is</span>
+                  {group.selectedOptions.map((option, oIdx) => (
+                    <div key={option.id} className="flex items-center gap-1.5">
+                      {oIdx > 0 && <span className="text-[11px] text-muted-foreground">or</span>}
+                      <Badge variant="secondary" className="text-[11px]">
+                        {option.displayName}
+                      </Badge>
+                    </div>
+                  ))}
                 </div>
               ))
+            ) : (
+              <span className="text-[13px] text-muted-foreground">
+                No conditions added yet. Use + Add condition to pick one.
+              </span>
             )}
           </div>
+
+          {isConditionPickerOpen && (
+            <div className="flex flex-col gap-3 rounded-md border border-dashed border-border bg-muted/30 p-3">
+              {isLoadingConditions ? (
+                <span className="text-[13px] text-muted-foreground">Loading conditions…</span>
+              ) : (
+                <>
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-[11px] font-medium text-muted-foreground">
+                      Pick a condition group to see its options.
+                    </span>
+                    <Combobox
+                      items={conditionGroupOptions}
+                      value={
+                        conditionGroupOptions.find(
+                          (option) => option.value === activeConditionGroupId?.toString(),
+                        ) ?? null
+                      }
+                      onValueChange={(item) =>
+                        setActiveConditionGroupId(item ? Number(item.value) : null)
+                      }
+                      itemToStringLabel={itemToStringLabel}
+                      itemToStringValue={itemToStringValue}
+                    >
+                      <ComboboxInput
+                        placeholder="Choose condition group"
+                        className="h-9.5 w-full [&_input]:text-[13.5px]"
+                      />
+                      <ComboboxContent>
+                        <ComboboxList>
+                          {(item) => (
+                            <ComboboxItem key={item.value} value={item}>
+                              {item.label}
+                            </ComboboxItem>
+                          )}
+                        </ComboboxList>
+                        <ComboboxEmpty>No condition groups found.</ComboboxEmpty>
+                      </ComboboxContent>
+                    </Combobox>
+                  </div>
+
+                  {activeConditionGroup ? (
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        {activeConditionGroup.displayName}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {activeConditionGroup.options.map((option, oIdx) => {
+                          const isSelected = selectedOptionIds.includes(option.id);
+                          return (
+                            <div key={option.id} className="flex items-center gap-1.5">
+                              {oIdx > 0 && (
+                                <span className="text-[11px] text-muted-foreground">or</span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => toggleOption(option.id)}
+                                className={cn(
+                                  "rounded-md border px-2.5 py-1 text-[12px] transition-colors",
+                                  isSelected
+                                    ? "border-primary bg-primary/10 font-medium text-primary"
+                                    : "border-border bg-background text-muted-foreground hover:bg-muted/60",
+                                )}
+                              >
+                                {option.displayName}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : (
+                    <span className="text-[13px] text-muted-foreground">
+                      Pick a group to view its conditions.
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </div>
       </CardContent>
 

@@ -10,8 +10,12 @@ function CreateEligibilityRulePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const fromFlow = searchParams.get("fromFlow") === "true";
-  const prefilledProductId = searchParams.get("productId") ? Number(searchParams.get("productId")) : undefined;
-  const prefilledDepotId = searchParams.get("depotId") ? Number(searchParams.get("depotId")) : undefined;
+  const prefilledProductId = searchParams.get("productId")
+    ? Number(searchParams.get("productId"))
+    : undefined;
+  const prefilledDepotId = searchParams.get("depotId")
+    ? Number(searchParams.get("depotId"))
+    : undefined;
 
   const [showSuccess, setShowSuccess] = useState(false);
 

@@ -12,12 +12,7 @@ interface EligibilityRuleRowProps {
   onDelete?: () => Promise<void>;
 }
 
-export function EligibilityRuleRow({
-  rule,
-  onClick,
-  onEdit,
-  onDelete,
-}: EligibilityRuleRowProps) {
+export function EligibilityRuleRow({ rule, onClick, onEdit, onDelete }: EligibilityRuleRowProps) {
   return (
     <div
       className={cn(
@@ -75,9 +70,7 @@ export function EligibilityRuleRow({
               )}
               {opts.map((opt, oIdx) => (
                 <div key={opt.id} className="flex items-center gap-1.5">
-                  {oIdx > 0 && (
-                    <span className="text-[11px] text-muted-foreground">or</span>
-                  )}
+                  {oIdx > 0 && <span className="text-[11px] text-muted-foreground">or</span>}
                   <Badge variant="outline" className="py-0.5 text-[11px]">
                     {opt.displayName}
                   </Badge>

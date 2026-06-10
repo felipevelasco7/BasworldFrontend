@@ -15,7 +15,6 @@ export default function CreateAvailabilityPage() {
     >
       <Suspense>
         <CreateAvailabilityForm onSuccess={() => router.push("/availability")} />
-
       </Suspense>
     </CreateFormLayout>
   );
