@@ -120,3 +120,13 @@ export async function deleteProductAvailability(productId: string, depotId: stri
   const res = await fetch(apiUrl(`/product-depots/${productId}/${depotId}`), { method: "DELETE" });
   await handleResponse<void>(res, "Failed to delete availability");
 }
+
+export async function getActiveBrands(): Promise<{ id: number; name: string }[]> {
+  const res = await fetch(apiUrl("/brands"), { cache: "no-store" });
+  return handleResponse<{ id: number; name: string }[]>(res, "Failed to fetch brands");
+}
+
+export async function getActiveSuppliers(): Promise<{ id: number; name: string }[]> {
+  const res = await fetch(apiUrl("/suppliers"), { cache: "no-store" });
+  return handleResponse<{ id: number; name: string }[]>(res, "Failed to fetch suppliers");
+}

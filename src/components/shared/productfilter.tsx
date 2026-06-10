@@ -45,8 +45,8 @@ import {
   ComboboxEmpty,
   ComboboxList,
   ComboboxItem,
-} from "../ui/combobox";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+} from "@/components/ui/combobox";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { SearchIcon } from "lucide-react";
 import { Column } from "./datatable";
 import {

@@ -49,6 +49,43 @@ import { cn } from "@/lib/utils";
 
 const UNSELECTED_CLASS = "border-border bg-card text-muted-foreground";
 
+// Shared option arrays for the three-value status pattern used across all entities.
+// Import these instead of re-defining locally.
+export const ENTITY_STATUS_OPTIONS: RadioOption<"ACTIVE" | "DRAFT" | "ARCHIVED">[] = [
+  {
+    value: "ACTIVE",
+    label: "Active",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "DRAFT",
+    label: "Draft",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
+  {
+    value: "ARCHIVED",
+    label: "Archived",
+    selectedClassName: "border-muted-foreground bg-muted text-foreground",
+    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
+  },
+];
+
+// Shared option array for boolean available/unavailable fields.
+export const AVAILABLE_OPTIONS: RadioOption<"true" | "false">[] = [
+  {
+    value: "true",
+    label: "Available",
+    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
+  },
+  {
+    value: "false",
+    label: "Unavailable",
+    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
+    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
+  },
+];
+
 export type RadioOption<T extends string> = {
   value: T;
   label: string;

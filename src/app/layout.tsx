@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { AppLayout } from "@/components/layout/app-layout";
+import { WebSocketProvider } from "@/context/websocket-context";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -32,8 +33,10 @@ export default function RootLayout({
       className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <body className="h-full overflow-hidden">
-        <AppLayout>{children}</AppLayout>
-        <Toaster position="bottom-right" />
+        <WebSocketProvider>
+          <AppLayout>{children}</AppLayout>
+          <Toaster position="bottom-right" />
+        </WebSocketProvider>
       </body>
     </html>
   );

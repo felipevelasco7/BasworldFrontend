@@ -8,7 +8,7 @@ import type { Country, CountryStatus } from "@/lib/types/country";
 import { COUNTRY_STATUS_CONFIG } from "@/lib/types/country";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
+import { RadioOptionGroup, ENTITY_STATUS_OPTIONS } from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardNameInput, EntityCardRow } from "@/components/shared/entity-card";
 
 type FormValues = {
@@ -18,25 +18,6 @@ type FormValues = {
   status: CountryStatus;
 };
 
-const STATUS_OPTIONS: RadioOption<CountryStatus>[] = [
-  {
-    value: "ACTIVE",
-    label: "Active",
-    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
-  },
-  {
-    value: "DRAFT",
-    label: "Draft",
-    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
-    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
-  },
-  {
-    value: "ARCHIVED",
-    label: "Archived",
-    selectedClassName: "border-muted-foreground bg-muted text-foreground",
-    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
-  },
-];
 
 type CountryFormProps =
   | { mode: "view"; country: Country; onClose: () => void; onUpdated?: (c: Country) => void }
@@ -139,7 +120,7 @@ export function CountryForm(props: CountryFormProps) {
         control={control}
         render={({ field }) => (
           <RadioOptionGroup
-            options={STATUS_OPTIONS}
+            options={ENTITY_STATUS_OPTIONS}
             value={field.value}
             onChange={field.onChange}
             idPrefix="country-status"

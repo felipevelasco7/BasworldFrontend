@@ -10,7 +10,7 @@ import type { Country } from "@/lib/types/country";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
+import { RadioOptionGroup, ENTITY_STATUS_OPTIONS } from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardNameInput, EntityCardRow } from "@/components/shared/entity-card";
 import {
   Combobox,
@@ -29,25 +29,6 @@ type FormValues = {
   country: string | null;
 };
 
-const STATUS_OPTIONS: RadioOption<DepotStatus>[] = [
-  {
-    value: "ACTIVE",
-    label: "Active",
-    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
-  },
-  {
-    value: "DRAFT",
-    label: "Draft",
-    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
-    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
-  },
-  {
-    value: "ARCHIVED",
-    label: "Archived",
-    selectedClassName: "border-muted-foreground bg-muted text-foreground",
-    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
-  },
-];
 
 function formatDate(date: string | number) {
   if (!date) return "—";
@@ -203,7 +184,7 @@ export function DepotForm(props: DepotFormProps) {
         control={control}
         render={({ field }) => (
           <RadioOptionGroup
-            options={STATUS_OPTIONS}
+            options={ENTITY_STATUS_OPTIONS}
             value={field.value}
             onChange={field.onChange}
             idPrefix="depot-status"
