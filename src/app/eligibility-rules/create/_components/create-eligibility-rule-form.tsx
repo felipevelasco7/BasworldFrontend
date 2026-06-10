@@ -60,11 +60,7 @@ import type {
   EligibilityRule,
   OfferingMode,
 } from "@/lib/types";
-import {
-  LOGICAL_OPERATOR_LABELS,
-  CONDITION_TYPE_LABELS,
-  VEHICLE_TYPE_LABELS,
-} from "@/lib/types";
+import { LOGICAL_OPERATOR_LABELS, CONDITION_TYPE_LABELS, VEHICLE_TYPE_LABELS } from "@/lib/types";
 import {
   createEligibilityRule,
   getProducts,
@@ -104,8 +100,7 @@ const OFFERING_MODE_OPTIONS: RadioOption<OfferingMode>[] = [
     value: "MANDATORY",
     label: "Mandatory",
     selectedClassName: "border-badge-mandatory-fg bg-badge-mandatory-bg text-badge-mandatory-fg",
-    indicatorClassName:
-      "data-checked:border-badge-mandatory-fg data-checked:bg-badge-mandatory-fg",
+    indicatorClassName: "data-checked:border-badge-mandatory-fg data-checked:bg-badge-mandatory-fg",
   },
   {
     value: "OPT_IN",
@@ -169,7 +164,8 @@ export function CreateEligibilityRuleForm() {
     [products],
   );
   const depotOptions = useMemo(
-    () => availableDepots.map((d) => ({ label: d.depotName, value: `${d.productId}-${d.depotId}` })),
+    () =>
+      availableDepots.map((d) => ({ label: d.depotName, value: `${d.productId}-${d.depotId}` })),
     [availableDepots],
   );
   const conditionTypeOptions = useMemo(
@@ -180,13 +176,22 @@ export function CreateEligibilityRuleForm() {
     () => Object.entries(VEHICLE_TYPE_LABELS).map(([v, l]) => ({ label: l, value: v })),
     [],
   );
-  const brandOptions = useMemo(() => brands.map((b) => ({ label: b.name, value: b.name })), [brands]);
-  const supplierOptions = useMemo(() => suppliers.map((s) => ({ label: s.name, value: s.name })), [suppliers]);
+  const brandOptions = useMemo(
+    () => brands.map((b) => ({ label: b.name, value: b.name })),
+    [brands],
+  );
+  const supplierOptions = useMemo(
+    () => suppliers.map((s) => ({ label: s.name, value: s.name })),
+    [suppliers],
+  );
 
   useEffect(() => {
     setIsLoadingProducts(true);
     Promise.all([getProducts(), getEligibilityRules()])
-      .then(([p, r]) => { setProducts(p); setExistingRules(r); })
+      .then(([p, r]) => {
+        setProducts(p);
+        setExistingRules(r);
+      })
       .catch((err) => toast.error(err instanceof Error ? err.message : "Failed to load data"))
       .finally(() => setIsLoadingProducts(false));
   }, []);
@@ -194,7 +199,10 @@ export function CreateEligibilityRuleForm() {
   useEffect(() => {
     setIsLoadingDropdowns(true);
     Promise.all([getActiveBrands(), getActiveSuppliers()])
-      .then(([b, s]) => { setBrands(b); setSuppliers(s); })
+      .then(([b, s]) => {
+        setBrands(b);
+        setSuppliers(s);
+      })
       .catch(() => toast.error("Failed to load brands and suppliers"))
       .finally(() => setIsLoadingDropdowns(false));
   }, []);
@@ -209,10 +217,14 @@ export function CreateEligibilityRuleForm() {
       setIsLoadingDepots(true);
       const depots = await getFilteredProductAvailability({ productName: product.name });
       const available = depots.filter(
-        (d) => !existingRules.some((r) => r.productId === product.id && r.depotId === d.depotId && r.active),
+        (d) =>
+          !existingRules.some(
+            (r) => r.productId === product.id && r.depotId === d.depotId && r.active,
+          ),
       );
       setAvailableDepots(available);
-      if (available.length === 0) toast.info("All depot combinations already have eligibility rules");
+      if (available.length === 0)
+        toast.info("All depot combinations already have eligibility rules");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to load depots");
     } finally {
@@ -227,7 +239,10 @@ export function CreateEligibilityRuleForm() {
     }
     setConditions([
       ...conditions,
-      { conditionType: currentCondition.conditionType as ConditionType, value: currentCondition.value },
+      {
+        conditionType: currentCondition.conditionType as ConditionType,
+        value: currentCondition.value,
+      },
     ]);
     setConditionsError("");
     setCurrentCondition({ conditionType: "VEHICLE_TYPE", value: "" });
@@ -265,13 +280,24 @@ export function CreateEligibilityRuleForm() {
         <Combobox
           items={vehicleTypeOptions}
           value={selected}
-          onValueChange={(item) => setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })}
+          onValueChange={(item) =>
+            setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })
+          }
           itemToStringLabel={itemToStringLabel}
           itemToStringValue={itemToStringValue}
         >
-          <ComboboxInput placeholder="Search vehicle types" className="h-9 w-full [&_input]:text-[13px]" />
+          <ComboboxInput
+            placeholder="Search vehicle types"
+            className="h-9 w-full [&_input]:text-[13px]"
+          />
           <ComboboxContent>
-            <ComboboxList>{(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}</ComboboxList>
+            <ComboboxList>
+              {(item) => (
+                <ComboboxItem key={item.value} value={item}>
+                  {item.label}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
             <ComboboxEmpty>No results.</ComboboxEmpty>
           </ComboboxContent>
         </Combobox>
@@ -284,14 +310,25 @@ export function CreateEligibilityRuleForm() {
         <Combobox
           items={brandOptions}
           value={selected}
-          onValueChange={(item) => setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })}
+          onValueChange={(item) =>
+            setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })
+          }
           itemToStringLabel={itemToStringLabel}
           itemToStringValue={itemToStringValue}
           disabled={isLoadingDropdowns}
         >
-          <ComboboxInput placeholder={isLoadingDropdowns ? "Loading..." : "Search brands"} className="h-9 w-full [&_input]:text-[13px]" />
+          <ComboboxInput
+            placeholder={isLoadingDropdowns ? "Loading..." : "Search brands"}
+            className="h-9 w-full [&_input]:text-[13px]"
+          />
           <ComboboxContent>
-            <ComboboxList>{(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}</ComboboxList>
+            <ComboboxList>
+              {(item) => (
+                <ComboboxItem key={item.value} value={item}>
+                  {item.label}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
             <ComboboxEmpty>No results.</ComboboxEmpty>
           </ComboboxContent>
         </Combobox>
@@ -304,14 +341,25 @@ export function CreateEligibilityRuleForm() {
         <Combobox
           items={supplierOptions}
           value={selected}
-          onValueChange={(item) => setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })}
+          onValueChange={(item) =>
+            setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })
+          }
           itemToStringLabel={itemToStringLabel}
           itemToStringValue={itemToStringValue}
           disabled={isLoadingDropdowns}
         >
-          <ComboboxInput placeholder={isLoadingDropdowns ? "Loading..." : "Search suppliers"} className="h-9 w-full [&_input]:text-[13px]" />
+          <ComboboxInput
+            placeholder={isLoadingDropdowns ? "Loading..." : "Search suppliers"}
+            className="h-9 w-full [&_input]:text-[13px]"
+          />
           <ComboboxContent>
-            <ComboboxList>{(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}</ComboboxList>
+            <ComboboxList>
+              {(item) => (
+                <ComboboxItem key={item.value} value={item}>
+                  {item.label}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
             <ComboboxEmpty>No results.</ComboboxEmpty>
           </ComboboxContent>
         </Combobox>
@@ -367,9 +415,15 @@ export function CreateEligibilityRuleForm() {
                   />
                   <ComboboxContent>
                     <ComboboxList>
-                      {(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}
+                      {(item) => (
+                        <ComboboxItem key={item.value} value={item}>
+                          {item.label}
+                        </ComboboxItem>
+                      )}
                     </ComboboxList>
-                    <ComboboxEmpty>{isLoadingProducts ? "Loading..." : "No products found."}</ComboboxEmpty>
+                    <ComboboxEmpty>
+                      {isLoadingProducts ? "Loading..." : "No products found."}
+                    </ComboboxEmpty>
                   </ComboboxContent>
                 </Combobox>
               )}
@@ -411,7 +465,11 @@ export function CreateEligibilityRuleForm() {
                   />
                   <ComboboxContent>
                     <ComboboxList>
-                      {(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}
+                      {(item) => (
+                        <ComboboxItem key={item.value} value={item}>
+                          {item.label}
+                        </ComboboxItem>
+                      )}
                     </ComboboxList>
                     <ComboboxEmpty>
                       {!selectedProductId ? "Select a product first" : "No depots available."}
@@ -560,9 +618,15 @@ export function CreateEligibilityRuleForm() {
               <label className="text-[11px] font-medium text-muted-foreground">Type</label>
               <Combobox
                 items={conditionTypeOptions}
-                value={conditionTypeOptions.find((o) => o.value === currentCondition.conditionType) ?? null}
+                value={
+                  conditionTypeOptions.find((o) => o.value === currentCondition.conditionType) ??
+                  null
+                }
                 onValueChange={(item) =>
-                  setCurrentCondition({ conditionType: (item?.value ?? "VEHICLE_TYPE") as ConditionType, value: "" })
+                  setCurrentCondition({
+                    conditionType: (item?.value ?? "VEHICLE_TYPE") as ConditionType,
+                    value: "",
+                  })
                 }
                 itemToStringLabel={itemToStringLabel}
                 itemToStringValue={itemToStringValue}
@@ -573,7 +637,11 @@ export function CreateEligibilityRuleForm() {
                 />
                 <ComboboxContent>
                   <ComboboxList>
-                    {(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}
+                    {(item) => (
+                      <ComboboxItem key={item.value} value={item}>
+                        {item.label}
+                      </ComboboxItem>
+                    )}
                   </ComboboxList>
                   <ComboboxEmpty>No results.</ComboboxEmpty>
                 </ComboboxContent>
@@ -583,7 +651,13 @@ export function CreateEligibilityRuleForm() {
               <label className="text-[11px] font-medium text-muted-foreground">Value</label>
               {renderValueCombobox()}
             </div>
-            <Button type="button" size="sm" variant="outline" onClick={handleAddCondition} className="h-9">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleAddCondition}
+              className="h-9"
+            >
               <Plus className="h-4 w-4" />
             </Button>
           </div>

@@ -9,7 +9,11 @@ import { PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { RadioOptionGroup, ENTITY_STATUS_OPTIONS, AVAILABLE_OPTIONS } from "@/components/shared/radio-option-group";
+import {
+  RadioOptionGroup,
+  ENTITY_STATUS_OPTIONS,
+  AVAILABLE_OPTIONS,
+} from "@/components/shared/radio-option-group";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,7 +48,6 @@ type FormValues = {
   available: boolean;
   status: AvailabilityStatus;
 };
-
 
 const DEFAULT_VALUES: FormValues = {
   productId: null,

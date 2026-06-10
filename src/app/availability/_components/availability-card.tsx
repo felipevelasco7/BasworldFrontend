@@ -13,7 +13,11 @@ import {
 import { updateProductAvailability } from "@/lib/api/products";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { RadioOptionGroup, ENTITY_STATUS_OPTIONS, AVAILABLE_OPTIONS } from "@/components/shared/radio-option-group";
+import {
+  RadioOptionGroup,
+  ENTITY_STATUS_OPTIONS,
+  AVAILABLE_OPTIONS,
+} from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardRow } from "@/components/shared/entity-card";
 
 type FormValues = {
@@ -23,7 +27,6 @@ type FormValues = {
   available: boolean;
   status: AvailabilityStatus;
 };
-
 
 interface AvailabilityCardProps {
   availability: ProductAvailability;

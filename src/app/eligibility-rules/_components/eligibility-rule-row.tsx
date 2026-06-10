@@ -44,7 +44,10 @@ export function EligibilityRuleRow({
       {/* Header */}
       <div
         onClick={onClick}
-        className={cn("bg-card p-3 border-b border-border", onClick && "cursor-pointer hover:bg-muted/50")}
+        className={cn(
+          "bg-card p-3 border-b border-border",
+          onClick && "cursor-pointer hover:bg-muted/50",
+        )}
       >
         <div className="flex items-start justify-between">
           <div className="flex-1">
@@ -88,7 +91,10 @@ export function EligibilityRuleRow({
           <Button
             size="sm"
             variant="ghost"
-            onClick={(e) => { e.stopPropagation(); onAddCondition?.(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddCondition?.();
+            }}
             title="Add condition"
             className="h-7 w-7 p-0"
           >
@@ -97,7 +103,10 @@ export function EligibilityRuleRow({
           <Button
             size="sm"
             variant="ghost"
-            onClick={(e) => { e.stopPropagation(); onEdit?.(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit?.();
+            }}
             title="Edit rule"
             className="h-7 w-7 p-0"
           >
@@ -106,7 +115,10 @@ export function EligibilityRuleRow({
           <Button
             size="sm"
             variant="ghost"
-            onClick={(e) => { e.stopPropagation(); onToggleStatus?.(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleStatus?.();
+            }}
             title={rule.active ? "Deactivate" : "Activate"}
             className="h-7 w-7 p-0"
           >

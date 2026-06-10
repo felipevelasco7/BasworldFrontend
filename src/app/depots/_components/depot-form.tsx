@@ -29,7 +29,6 @@ type FormValues = {
   country: string | null;
 };
 
-
 function formatDate(date: string | number) {
   if (!date) return "—";
   try {

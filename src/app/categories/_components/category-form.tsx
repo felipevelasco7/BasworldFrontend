@@ -23,7 +23,6 @@ type FormValues = {
   status: CategoryStatus;
 };
 
-
 const PRODUCT_TYPE_LABEL_LIST = Object.values(PRODUCT_TYPE_LABELS);
 
 type CategoryFormProps =

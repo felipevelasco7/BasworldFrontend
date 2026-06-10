@@ -29,7 +29,6 @@ type FormValues = {
   status: CategoryStatus;
 };
 
-
 type SubcategoryFormProps =
   | {
       mode: "view" | "edit";

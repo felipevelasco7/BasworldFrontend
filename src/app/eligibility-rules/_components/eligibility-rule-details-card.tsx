@@ -161,7 +161,9 @@ export function EligibilityRuleDetailsCard({
             </SelectTrigger>
             <SelectContent>
               {Object.entries(VEHICLE_TYPE_LABELS).map(([v, l]) => (
-                <SelectItem key={v} value={v}>{l}</SelectItem>
+                <SelectItem key={v} value={v}>
+                  {l}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -178,7 +180,9 @@ export function EligibilityRuleDetailsCard({
             </SelectTrigger>
             <SelectContent>
               {brands.map((b) => (
-                <SelectItem key={b.id} value={b.name}>{b.name}</SelectItem>
+                <SelectItem key={b.id} value={b.name}>
+                  {b.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -195,7 +199,9 @@ export function EligibilityRuleDetailsCard({
             </SelectTrigger>
             <SelectContent>
               {suppliers.map((s) => (
-                <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
+                <SelectItem key={s.id} value={s.name}>
+                  {s.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -276,7 +282,11 @@ export function EligibilityRuleDetailsCard({
         <Select
           value={currentCondition.conditionType || "VEHICLE_TYPE"}
           onValueChange={(v) =>
-            setCurrentCondition({ ...currentCondition, conditionType: v as ConditionType, value: "" })
+            setCurrentCondition({
+              ...currentCondition,
+              conditionType: v as ConditionType,
+              value: "",
+            })
           }
         >
           <SelectTrigger className="h-8 w-36 text-[12px]">
@@ -284,7 +294,9 @@ export function EligibilityRuleDetailsCard({
           </SelectTrigger>
           <SelectContent>
             {Object.entries(CONDITION_TYPE_LABELS).map(([k, l]) => (
-              <SelectItem key={k} value={k}>{l}</SelectItem>
+              <SelectItem key={k} value={k}>
+                {l}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -333,7 +345,9 @@ export function EligibilityRuleDetailsCard({
             </SelectTrigger>
             <SelectContent>
               {Object.entries(LOGICAL_OPERATOR_LABELS).map(([k, l]) => (
-                <SelectItem key={k} value={k}>{l}</SelectItem>
+                <SelectItem key={k} value={k}>
+                  {l}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -384,9 +398,7 @@ export function EligibilityRuleDetailsCard({
       <EntityCardRow label="Description" align="start">
         <span className="text-[13px] text-muted-foreground">{rule.description || "—"}</span>
       </EntityCardRow>
-      <EntityCardRow label="Created">
-        {new Date(rule.createdAt).toLocaleDateString()}
-      </EntityCardRow>
+      <EntityCardRow label="Created">{new Date(rule.createdAt).toLocaleDateString()}</EntityCardRow>
       <EntityCardRow label="Updated" last>
         {new Date(rule.updatedAt).toLocaleDateString()}
       </EntityCardRow>

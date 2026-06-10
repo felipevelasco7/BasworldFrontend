@@ -13,18 +13,33 @@ export async function getEligibilityRules(): Promise<EligibilityRule[]> {
 }
 
 export async function getEligibilityRuleById(id: number): Promise<EligibilityRule> {
-  const res = await fetch(apiUrl(`/eligibility-rules/${id}`), { headers: HEADERS, cache: "no-store" });
+  const res = await fetch(apiUrl(`/eligibility-rules/${id}`), {
+    headers: HEADERS,
+    cache: "no-store",
+  });
   return handleResponse<EligibilityRule>(res, `Failed to fetch eligibility rule ${id}`);
 }
 
 export async function getEligibilityRulesByProduct(productId: number): Promise<EligibilityRule[]> {
-  const res = await fetch(apiUrl(`/eligibility-rules/by-product/${productId}`), { headers: HEADERS, cache: "no-store" });
-  return handleResponse<EligibilityRule[]>(res, `Failed to fetch eligibility rules for product ${productId}`);
+  const res = await fetch(apiUrl(`/eligibility-rules/by-product/${productId}`), {
+    headers: HEADERS,
+    cache: "no-store",
+  });
+  return handleResponse<EligibilityRule[]>(
+    res,
+    `Failed to fetch eligibility rules for product ${productId}`,
+  );
 }
 
 export async function getEligibilityRulesByDepot(depotId: number): Promise<EligibilityRule[]> {
-  const res = await fetch(apiUrl(`/eligibility-rules/by-depot/${depotId}`), { headers: HEADERS, cache: "no-store" });
-  return handleResponse<EligibilityRule[]>(res, `Failed to fetch eligibility rules for depot ${depotId}`);
+  const res = await fetch(apiUrl(`/eligibility-rules/by-depot/${depotId}`), {
+    headers: HEADERS,
+    cache: "no-store",
+  });
+  return handleResponse<EligibilityRule[]>(
+    res,
+    `Failed to fetch eligibility rules for depot ${depotId}`,
+  );
 }
 
 export async function getEligibilityRulesByProductAndDepot(
@@ -35,10 +50,15 @@ export async function getEligibilityRulesByProductAndDepot(
     headers: HEADERS,
     cache: "no-store",
   });
-  return handleResponse<EligibilityRule[]>(res, `Failed to fetch eligibility rules for product ${productId} and depot ${depotId}`);
+  return handleResponse<EligibilityRule[]>(
+    res,
+    `Failed to fetch eligibility rules for product ${productId} and depot ${depotId}`,
+  );
 }
 
-export async function createEligibilityRule(rule: CreateEligibilityRuleInput): Promise<EligibilityRule> {
+export async function createEligibilityRule(
+  rule: CreateEligibilityRuleInput,
+): Promise<EligibilityRule> {
   const res = await fetch(apiUrl("/eligibility-rules"), {
     method: "POST",
     headers: HEADERS,
@@ -47,7 +67,10 @@ export async function createEligibilityRule(rule: CreateEligibilityRuleInput): P
   return handleResponse<EligibilityRule>(res, "Failed to create eligibility rule");
 }
 
-export async function updateEligibilityRule(id: number, rule: UpdateEligibilityRuleInput): Promise<EligibilityRule> {
+export async function updateEligibilityRule(
+  id: number,
+  rule: UpdateEligibilityRuleInput,
+): Promise<EligibilityRule> {
   const res = await fetch(apiUrl(`/eligibility-rules/${id}`), {
     method: "PUT",
     headers: HEADERS,
@@ -57,17 +80,26 @@ export async function updateEligibilityRule(id: number, rule: UpdateEligibilityR
 }
 
 export async function deleteEligibilityRule(id: number): Promise<void> {
-  const res = await fetch(apiUrl(`/eligibility-rules/${id}`), { method: "DELETE", headers: HEADERS });
+  const res = await fetch(apiUrl(`/eligibility-rules/${id}`), {
+    method: "DELETE",
+    headers: HEADERS,
+  });
   return handleResponse<void>(res, "Failed to delete eligibility rule");
 }
 
 export async function activateEligibilityRule(id: number): Promise<void> {
-  const res = await fetch(apiUrl(`/eligibility-rules/${id}/activate`), { method: "PATCH", headers: HEADERS });
+  const res = await fetch(apiUrl(`/eligibility-rules/${id}/activate`), {
+    method: "PATCH",
+    headers: HEADERS,
+  });
   return handleResponse<void>(res, "Failed to activate eligibility rule");
 }
 
 export async function deactivateEligibilityRule(id: number): Promise<void> {
-  const res = await fetch(apiUrl(`/eligibility-rules/${id}/deactivate`), { method: "PATCH", headers: HEADERS });
+  const res = await fetch(apiUrl(`/eligibility-rules/${id}/deactivate`), {
+    method: "PATCH",
+    headers: HEADERS,
+  });
   return handleResponse<void>(res, "Failed to deactivate eligibility rule");
 }
 

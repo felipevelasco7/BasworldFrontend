@@ -18,7 +18,6 @@ type FormValues = {
   status: CountryStatus;
 };
 
-
 type CountryFormProps =
   | { mode: "view"; country: Country; onClose: () => void; onUpdated?: (c: Country) => void }
   | { mode: "edit"; country: Country; onClose: () => void; onUpdated?: (c: Country) => void }
