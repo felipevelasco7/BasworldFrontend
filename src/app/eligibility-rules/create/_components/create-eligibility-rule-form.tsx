@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -67,7 +67,15 @@ type FormValues = {
 const itemToStringLabel = (item: Option | null) => item?.label ?? "";
 const itemToStringValue = (item: Option | null) => item?.value ?? "";
 
-export function CreateEligibilityRuleForm({ onSuccess }: { onSuccess: () => void }) {
+export function CreateEligibilityRuleForm({
+  onSuccess,
+  prefilledProductId,
+  prefilledDepotId,
+}: {
+  onSuccess: () => void;
+  prefilledProductId?: number;
+  prefilledDepotId?: number;
+}) {
   const router = useRouter();
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -128,6 +136,22 @@ export function CreateEligibilityRuleForm({ onSuccess }: { onSuccess: () => void
       .catch(() => toast.error("Failed to load conditions"))
       .finally(() => setIsLoadingConditions(false));
   }, []);
+
+  const productPrefillDone = useRef(false);
+  useEffect(() => {
+    if (productPrefillDone.current || !prefilledProductId || products.length === 0) return;
+    productPrefillDone.current = true;
+    const id = String(prefilledProductId);
+    setValue("productId", id);
+    handleProductChange(id);
+  }, [prefilledProductId, products]);
+
+  const depotPrefillDone = useRef(false);
+  useEffect(() => {
+    if (depotPrefillDone.current || !prefilledProductId || !prefilledDepotId || availableDepots.length === 0) return;
+    depotPrefillDone.current = true;
+    setValue("depotKey", `${prefilledProductId}-${prefilledDepotId}`);
+  }, [prefilledProductId, prefilledDepotId, availableDepots]);
 
   async function handleProductChange(productId: string | null) {
     setValue("depotKey", null);

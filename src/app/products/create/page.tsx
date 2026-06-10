@@ -11,7 +11,7 @@ type Stage =
   | { step: "form" }
   | { step: "productCreated"; productId: number }
   | { step: "configuringAvailability"; productId: number }
-  | { step: "availabilityConfigured" };
+  | { step: "availabilityConfigured"; productId: number; depotId: number };
 
 export default function CreateProductPage() {
   const [stage, setStage] = useState<Stage>({ step: "form" });
@@ -40,7 +40,9 @@ export default function CreateProductPage() {
       >
         <CreateAvailabilityForm
           prefilledProductId={stage.productId}
-          onSuccess={() => setStage({ step: "availabilityConfigured" })}
+          onSuccess={(productId, depotId) =>
+            setStage({ step: "availabilityConfigured", productId, depotId })
+          }
         />
       </CreateFormLayout>
     );
@@ -51,7 +53,7 @@ export default function CreateProductPage() {
       <>
         <div className="fixed inset-y-0 left-0 z-40 hidden w-(--sw) bg-black/40 md:block" />
         <div className="fixed left-0 right-0 top-0 z-40 h-(--th) bg-black/40 md:left-(--sw)" />
-        <AvailabilityConfiguredPanel />
+        <AvailabilityConfiguredPanel productId={stage.productId} depotId={stage.depotId} />
       </>
     );
   }

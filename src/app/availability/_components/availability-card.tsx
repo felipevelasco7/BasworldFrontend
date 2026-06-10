@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import type { ProductAvailability, AvailabilityStatus } from "@/lib/types/product";
 import {
   OFFERING_MODE_LABELS,
+  OFFERING_MODE_BADGE_CONFIG,
   AVAILABILITY_STATUS_LABELS,
   AVAILABILITY_STATUS_CONFIG,
 } from "@/lib/types/product";
@@ -204,9 +205,13 @@ export function AvailabilityCard({
         })()}
       </EntityCardRow>
       <EntityCardRow label="Offering mode">
-        {availability.offeringMode
-          ? (OFFERING_MODE_LABELS[availability.offeringMode] ?? availability.offeringMode)
-          : "—"}
+        {availability.offeringMode ? (
+          <Badge className={OFFERING_MODE_BADGE_CONFIG[availability.offeringMode]?.className}>
+            {OFFERING_MODE_LABELS[availability.offeringMode]}
+          </Badge>
+        ) : (
+          "—"
+        )}
       </EntityCardRow>
       <EntityCardRow label="Depot location">{availability.depotLocation || "—"}</EntityCardRow>
       <EntityCardRow label="Depot">{availability.depotName}</EntityCardRow>

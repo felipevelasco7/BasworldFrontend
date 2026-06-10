@@ -1,16 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CreateFormLayout } from "@/components/shared/create-form-layout";
 import { CreateEligibilityRuleForm } from "./_components/create-eligibility-rule-form";
 import { RuleCreatedPanel } from "./_components/rule-created-panel";
 
-type Stage = { step: "form" } | { step: "created" };
+function CreateEligibilityRulePageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const fromFlow = searchParams.get("fromFlow") === "true";
+  const prefilledProductId = searchParams.get("productId") ? Number(searchParams.get("productId")) : undefined;
+  const prefilledDepotId = searchParams.get("depotId") ? Number(searchParams.get("depotId")) : undefined;
 
-export default function CreateEligibilityRulePage() {
-  const [stage, setStage] = useState<Stage>({ step: "form" });
+  const [showSuccess, setShowSuccess] = useState(false);
 
-  if (stage.step === "created") {
+  if (showSuccess && fromFlow) {
     return (
       <>
         <div className="fixed inset-y-0 left-0 z-40 hidden w-(--sw) bg-black/40 md:block" />
@@ -24,9 +29,27 @@ export default function CreateEligibilityRulePage() {
     <CreateFormLayout
       title="Add Eligibility Rule"
       description="Define conditions that determine when a product applies for a vehicle or sales context."
-      currentStep={3}
+      currentStep={fromFlow ? 3 : undefined}
     >
-      <CreateEligibilityRuleForm onSuccess={() => setStage({ step: "created" })} />
+      <CreateEligibilityRuleForm
+        prefilledProductId={prefilledProductId}
+        prefilledDepotId={prefilledDepotId}
+        onSuccess={() => {
+          if (fromFlow) {
+            setShowSuccess(true);
+          } else {
+            router.push("/eligibility-rules");
+          }
+        }}
+      />
     </CreateFormLayout>
+  );
+}
+
+export default function CreateEligibilityRulePage() {
+  return (
+    <Suspense>
+      <CreateEligibilityRulePageContent />
+    </Suspense>
   );
 }

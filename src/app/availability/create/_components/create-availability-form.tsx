@@ -63,7 +63,7 @@ export function CreateAvailabilityForm({
   onSuccess,
   prefilledProductId: prefilledProductIdProp,
 }: {
-  onSuccess: () => void;
+  onSuccess: (productId: number, depotId: number) => void;
   prefilledProductId?: number;
 }) {
   const router = useRouter();
@@ -114,9 +114,11 @@ export function CreateAvailabilityForm({
 
   async function onSubmit(data: FormValues) {
     try {
+      const productId = products.find((p) => p.name === data.productId)?.id ?? 0;
+      const depotId = depots.find((d) => d.name === data.depotId)?.id ?? 0;
       await submitAvailability(data);
       toast.success("Availability saved");
-      onSuccess();
+      onSuccess(productId, depotId);
     } catch (err) {
       toast.error("Failed to save availability", {
         description: err instanceof Error ? err.message : "Something went wrong.",
