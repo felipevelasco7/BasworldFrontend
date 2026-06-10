@@ -76,21 +76,6 @@ const STATUS_OPTIONS: RadioOption<FormStatus>[] = [
   },
 ];
 
-function formatDate(date: string | number) {
-  if (!date) return "—";
-  try {
-    const dateObj = new Date(date);
-    if (Number.isNaN(dateObj.getTime())) return "Invalid date";
-    return new Intl.DateTimeFormat("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "2-digit",
-    }).format(dateObj);
-  } catch {
-    return "Invalid date";
-  }
-}
-
 interface ProductCardProps {
   product: Product;
   filterOptions: FilterOptions;
@@ -136,7 +121,7 @@ export function ProductCard({
         ]
       : [],
   );
-  const [loadingSubcategories, setLoadingSubcategories] = useState(false);
+  const loadingSubcategories = false;
   const [displayCategoryName, setDisplayCategoryName] = useState(product.categoryName || "");
   const [displaySubcategoryName, setDisplaySubcategoryName] = useState(
     product.subcategoryName || "",

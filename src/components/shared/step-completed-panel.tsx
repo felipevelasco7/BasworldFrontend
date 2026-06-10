@@ -69,7 +69,7 @@ const ACTION_CARDS = [
     title: "Add Eligibility Rules",
     description:
       "Define conditions that determine whether this product is applicable for a given vehicle or context.",
-    href: "/eligibility/create",
+    href: "/eligibility-rules/create",
     lockedNote: "Assign to a depot first before configuring eligibility rules.",
   },
 ];
