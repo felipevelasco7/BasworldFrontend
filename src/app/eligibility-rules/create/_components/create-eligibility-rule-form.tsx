@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Card,
   CardContent,
@@ -34,34 +33,26 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import type {
   Product,
   ProductAvailability,
   CreateEligibilityRuleInput,
-  CreateRuleConditionInput,
-  ConditionType,
   LogicalOperator,
   EligibilityRule,
   OfferingMode,
+  RuleConditionDTO,
 } from "@/lib/types";
-import {
-  LOGICAL_OPERATOR_LABELS,
-  CONDITION_TYPE_LABELS,
-  VEHICLE_TYPE_LABELS,
-  RULE_STATUS_OPTIONS,
-  LOGICAL_OPERATOR_OPTIONS,
-  OFFERING_MODE_OPTIONS,
-} from "@/lib/types";
+import { RULE_STATUS_OPTIONS, LOGICAL_OPERATOR_OPTIONS, OFFERING_MODE_OPTIONS } from "@/lib/types";
 import {
   createEligibilityRule,
   getProducts,
   getFilteredProductAvailability,
   getEligibilityRules,
-  getActiveBrands,
-  getActiveSuppliers,
+  getRuleConditions,
 } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 type Option = { label: string; value: string };
 
@@ -84,15 +75,10 @@ export function CreateEligibilityRuleForm({ onSuccess }: { onSuccess: () => void
   const [existingRules, setExistingRules] = useState<EligibilityRule[]>([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
   const [isLoadingDepots, setIsLoadingDepots] = useState(false);
-  const [brands, setBrands] = useState<{ id: number; name: string }[]>([]);
-  const [suppliers, setSuppliers] = useState<{ id: number; name: string }[]>([]);
-  const [isLoadingDropdowns, setIsLoadingDropdowns] = useState(true);
+  const [availableConditions, setAvailableConditions] = useState<RuleConditionDTO[]>([]);
+  const [isLoadingConditions, setIsLoadingConditions] = useState(true);
 
-  const [conditions, setConditions] = useState<CreateRuleConditionInput[]>([]);
-  const [currentCondition, setCurrentCondition] = useState<Partial<CreateRuleConditionInput>>({
-    conditionType: "VEHICLE_TYPE",
-    value: "",
-  });
+  const [selectedOptionIds, setSelectedOptionIds] = useState<number[]>([]);
   const [conditionsError, setConditionsError] = useState("");
 
   const {
@@ -123,22 +109,6 @@ export function CreateEligibilityRuleForm({ onSuccess }: { onSuccess: () => void
       availableDepots.map((d) => ({ label: d.depotName, value: `${d.productId}-${d.depotId}` })),
     [availableDepots],
   );
-  const conditionTypeOptions = useMemo(
-    () => Object.entries(CONDITION_TYPE_LABELS).map(([v, l]) => ({ label: l, value: v })),
-    [],
-  );
-  const vehicleTypeOptions = useMemo(
-    () => Object.entries(VEHICLE_TYPE_LABELS).map(([v, l]) => ({ label: l, value: v })),
-    [],
-  );
-  const brandOptions = useMemo(
-    () => brands.map((b) => ({ label: b.name, value: b.name })),
-    [brands],
-  );
-  const supplierOptions = useMemo(
-    () => suppliers.map((s) => ({ label: s.name, value: s.name })),
-    [suppliers],
-  );
 
   useEffect(() => {
     setIsLoadingProducts(true);
@@ -152,14 +122,11 @@ export function CreateEligibilityRuleForm({ onSuccess }: { onSuccess: () => void
   }, []);
 
   useEffect(() => {
-    setIsLoadingDropdowns(true);
-    Promise.all([getActiveBrands(), getActiveSuppliers()])
-      .then(([b, s]) => {
-        setBrands(b);
-        setSuppliers(s);
-      })
-      .catch(() => toast.error("Failed to load brands and suppliers"))
-      .finally(() => setIsLoadingDropdowns(false));
+    setIsLoadingConditions(true);
+    getRuleConditions()
+      .then(setAvailableConditions)
+      .catch(() => toast.error("Failed to load conditions"))
+      .finally(() => setIsLoadingConditions(false));
   }, []);
 
   async function handleProductChange(productId: string | null) {
@@ -180,31 +147,22 @@ export function CreateEligibilityRuleForm({ onSuccess }: { onSuccess: () => void
       setAvailableDepots(available);
       if (available.length === 0)
         toast.info("All depot combinations already have eligibility rules");
-    } catch (err) {
+    } catch {
       toast.error("Failed to load depots");
     } finally {
       setIsLoadingDepots(false);
     }
   }
 
-  function handleAddCondition() {
-    if (!currentCondition.conditionType || !currentCondition.value) {
-      toast.error("Please fill in all condition fields");
-      return;
-    }
-    setConditions([
-      ...conditions,
-      {
-        conditionType: currentCondition.conditionType as ConditionType,
-        value: currentCondition.value,
-      },
-    ]);
+  function toggleOption(optionId: number) {
+    setSelectedOptionIds((prev) =>
+      prev.includes(optionId) ? prev.filter((id) => id !== optionId) : [...prev, optionId],
+    );
     setConditionsError("");
-    setCurrentCondition({ conditionType: "VEHICLE_TYPE", value: "" });
   }
 
   async function onSubmit(data: FormValues) {
-    if (conditions.length === 0) {
+    if (selectedOptionIds.length === 0) {
       setConditionsError("At least one condition is required");
       return;
     }
@@ -216,119 +174,14 @@ export function CreateEligibilityRuleForm({ onSuccess }: { onSuccess: () => void
         depotId: depot.depotId,
         logicalOperator: data.logicalOperator,
         offeringMode: data.offeringMode,
-        conditions,
+        selectedOptionIds,
         active: data.status === "ACTIVE",
       } satisfies CreateEligibilityRuleInput);
       toast.success("Eligibility rule created");
       onSuccess();
-    } catch (err) {
+    } catch {
       toast.error("Failed to create eligibility rule");
     }
-  }
-
-  function renderValueCombobox() {
-    const type = currentCondition.conditionType as ConditionType;
-
-    if (type === "VEHICLE_TYPE") {
-      const selected = vehicleTypeOptions.find((o) => o.value === currentCondition.value) ?? null;
-      return (
-        <Combobox
-          items={vehicleTypeOptions}
-          value={selected}
-          onValueChange={(item) =>
-            setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })
-          }
-          itemToStringLabel={itemToStringLabel}
-          itemToStringValue={itemToStringValue}
-        >
-          <ComboboxInput
-            placeholder="Search vehicle types"
-            className="h-9 w-full [&_input]:text-[13px]"
-          />
-          <ComboboxContent>
-            <ComboboxList>
-              {(item) => (
-                <ComboboxItem key={item.value} value={item}>
-                  {item.label}
-                </ComboboxItem>
-              )}
-            </ComboboxList>
-            <ComboboxEmpty>No results.</ComboboxEmpty>
-          </ComboboxContent>
-        </Combobox>
-      );
-    }
-
-    if (type === "BRAND") {
-      const selected = brandOptions.find((o) => o.value === currentCondition.value) ?? null;
-      return (
-        <Combobox
-          items={brandOptions}
-          value={selected}
-          onValueChange={(item) =>
-            setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })
-          }
-          itemToStringLabel={itemToStringLabel}
-          itemToStringValue={itemToStringValue}
-          disabled={isLoadingDropdowns}
-        >
-          <ComboboxInput
-            placeholder={isLoadingDropdowns ? "Loading..." : "Search brands"}
-            className="h-9 w-full [&_input]:text-[13px]"
-          />
-          <ComboboxContent>
-            <ComboboxList>
-              {(item) => (
-                <ComboboxItem key={item.value} value={item}>
-                  {item.label}
-                </ComboboxItem>
-              )}
-            </ComboboxList>
-            <ComboboxEmpty>No results.</ComboboxEmpty>
-          </ComboboxContent>
-        </Combobox>
-      );
-    }
-
-    if (type === "SUPPLIER") {
-      const selected = supplierOptions.find((o) => o.value === currentCondition.value) ?? null;
-      return (
-        <Combobox
-          items={supplierOptions}
-          value={selected}
-          onValueChange={(item) =>
-            setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })
-          }
-          itemToStringLabel={itemToStringLabel}
-          itemToStringValue={itemToStringValue}
-          disabled={isLoadingDropdowns}
-        >
-          <ComboboxInput
-            placeholder={isLoadingDropdowns ? "Loading..." : "Search suppliers"}
-            className="h-9 w-full [&_input]:text-[13px]"
-          />
-          <ComboboxContent>
-            <ComboboxList>
-              {(item) => (
-                <ComboboxItem key={item.value} value={item}>
-                  {item.label}
-                </ComboboxItem>
-              )}
-            </ComboboxList>
-            <ComboboxEmpty>No results.</ComboboxEmpty>
-          </ComboboxContent>
-        </Combobox>
-      );
-    }
-
-    return (
-      <Input
-        placeholder="Enter value"
-        value={currentCondition.value || ""}
-        onChange={(e) => setCurrentCondition({ ...currentCondition, value: e.target.value })}
-        className="h-9 text-[13px]"
-      />
-    );
   }
 
   return (
@@ -517,48 +370,12 @@ export function CreateEligibilityRuleForm({ onSuccess }: { onSuccess: () => void
             <label className="text-[12px] font-bold tracking-[0.12px] text-muted-foreground">
               Conditions <span className="text-destructive">*</span>
             </label>
-            {conditions.length > 0 && (
+            {selectedOptionIds.length > 0 && (
               <Badge variant="secondary" className="text-[11px]">
-                {conditions.length} condition{conditions.length !== 1 ? "s" : ""}
+                {selectedOptionIds.length} selected
               </Badge>
             )}
           </div>
-
-          {conditions.length > 0 && (
-            <div className="overflow-hidden rounded-md border border-border">
-              {conditions.map((condition, index) => (
-                <div key={index}>
-                  {index > 0 && (
-                    <div className="flex items-center gap-2 border-t border-border bg-background px-3 py-1">
-                      <div className="h-px flex-1 bg-border" />
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                        {LOGICAL_OPERATOR_LABELS[logicalOperator]}
-                      </span>
-                      <div className="h-px flex-1 bg-border" />
-                    </div>
-                  )}
-                  <div className="group flex items-center gap-3 bg-card px-3 py-2.5">
-                    <Badge variant="outline" className="shrink-0 text-[11px] font-medium">
-                      {CONDITION_TYPE_LABELS[condition.conditionType]}
-                    </Badge>
-                    <span className="text-[11px] text-muted-foreground">is</span>
-                    <span className="flex-1 font-mono text-[12.5px] text-foreground">
-                      {condition.value}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-6 w-6 shrink-0 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
-                      onClick={() => setConditions(conditions.filter((_, i) => i !== index))}
-                    >
-                      <Trash2 size={12} />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
 
           {conditionsError && (
             <div className="flex gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3">
@@ -567,54 +384,42 @@ export function CreateEligibilityRuleForm({ onSuccess }: { onSuccess: () => void
             </div>
           )}
 
-          {/* Inline add-condition row */}
-          <div className="flex items-end gap-2 rounded-md border border-dashed border-border bg-muted/30 p-3">
-            <div className="flex flex-1 flex-col gap-1.5">
-              <label className="text-[11px] font-medium text-muted-foreground">Type</label>
-              <Combobox
-                items={conditionTypeOptions}
-                value={
-                  conditionTypeOptions.find((o) => o.value === currentCondition.conditionType) ??
-                  null
-                }
-                onValueChange={(item) =>
-                  setCurrentCondition({
-                    conditionType: (item?.value ?? "VEHICLE_TYPE") as ConditionType,
-                    value: "",
-                  })
-                }
-                itemToStringLabel={itemToStringLabel}
-                itemToStringValue={itemToStringValue}
-              >
-                <ComboboxInput
-                  placeholder="Search types"
-                  className="h-9 w-full [&_input]:text-[13px]"
-                />
-                <ComboboxContent>
-                  <ComboboxList>
-                    {(item) => (
-                      <ComboboxItem key={item.value} value={item}>
-                        {item.label}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                  <ComboboxEmpty>No results.</ComboboxEmpty>
-                </ComboboxContent>
-              </Combobox>
-            </div>
-            <div className="flex flex-1 flex-col gap-1.5">
-              <label className="text-[11px] font-medium text-muted-foreground">Value</label>
-              {renderValueCombobox()}
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={handleAddCondition}
-              className="h-9"
-            >
-              <Plus className="h-4 w-4" />
-            </Button>
+          <div className="flex flex-col gap-3 rounded-md border border-dashed border-border bg-muted/30 p-3">
+            {isLoadingConditions ? (
+              <span className="text-[13px] text-muted-foreground">Loading conditions…</span>
+            ) : (
+              availableConditions.map((group) => (
+                <div key={group.id} className="flex flex-col gap-1.5">
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    {group.displayName}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {group.options.map((option, oIdx) => {
+                      const isSelected = selectedOptionIds.includes(option.id);
+                      return (
+                        <div key={option.id} className="flex items-center gap-1.5">
+                          {oIdx > 0 && (
+                            <span className="text-[11px] text-muted-foreground">or</span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => toggleOption(option.id)}
+                            className={cn(
+                              "rounded-md border px-2.5 py-1 text-[12px] transition-colors",
+                              isSelected
+                                ? "border-primary bg-primary/10 font-medium text-primary"
+                                : "border-border bg-background text-muted-foreground hover:bg-muted/60",
+                            )}
+                          >
+                            {option.displayName}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </CardContent>

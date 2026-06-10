@@ -1,47 +1,42 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { useState, useEffect } from "react";
 import type {
   EligibilityRule,
   UpdateEligibilityRuleInput,
-  CreateRuleConditionInput,
-  ConditionType,
   LogicalOperator,
-  RuleCondition,
+  RuleConditionDTO,
+  RuleConditionOptionDTO,
   OfferingMode,
 } from "@/lib/types";
 import {
   LOGICAL_OPERATOR_LABELS,
-  CONDITION_TYPE_LABELS,
-  VEHICLE_TYPE_LABELS,
-  OFFERING_MODE_LABELS,
-  OFFERING_MODE_BADGE_CONFIG,
   RULE_STATUS_OPTIONS,
   LOGICAL_OPERATOR_OPTIONS,
   OFFERING_MODE_OPTIONS,
 } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "@/components/ui/combobox";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioOptionGroup } from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardRow } from "@/components/shared/entity-card";
 import { toast } from "sonner";
-import { updateEligibilityRule } from "@/lib/api/eligibility-rules";
-import { getActiveBrands, getActiveSuppliers } from "@/lib/api";
+import { updateEligibilityRule, getRuleConditions } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
-type Option = { label: string; value: string };
-const itemToStringLabel = (item: Option | null) => item?.label ?? "";
-const itemToStringValue = (item: Option | null) => item?.value ?? "";
+const OFFERING_MODE_BADGE: Record<OfferingMode, { label: string; className: string }> = {
+  MANDATORY: {
+    label: "Mandatory",
+    className: "border-badge-mandatory-fg bg-badge-mandatory-bg text-badge-mandatory-fg",
+  },
+  OPT_IN: {
+    label: "Opt-in",
+    className: "border-badge-opt-in-fg bg-badge-opt-in-bg text-badge-opt-in-fg",
+  },
+  OPT_OUT: {
+    label: "Opt-out",
+    className: "border-badge-opt-out-fg bg-badge-opt-out-bg text-badge-opt-out-fg",
+  },
+};
 
 interface EligibilityRuleDetailsCardProps {
   rule: EligibilityRule;
@@ -62,29 +57,15 @@ export function EligibilityRuleDetailsCard({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [logicalOperator, setLogicalOperator] = useState<LogicalOperator>(rule.logicalOperator);
-  const [offeringMode, setOfferingMode] = useState<OfferingMode>(rule.offeringMode ?? "OPT_IN");
+  const [offeringMode, setOfferingMode] = useState<OfferingMode>(rule.offeringMode);
   const [status, setStatus] = useState<"ACTIVE" | "DRAFT">(rule.active ? "ACTIVE" : "DRAFT");
   const [description, setDescription] = useState(rule.description || "");
-  const [conditions, setConditions] = useState<RuleCondition[]>(rule.conditions);
-  const [currentCondition, setCurrentCondition] = useState<Partial<CreateRuleConditionInput>>({
-    conditionType: "VEHICLE_TYPE",
-    value: "",
-  });
-
-  const [brands, setBrands] = useState<{ id: number; name: string }[]>([]);
-  const [suppliers, setSuppliers] = useState<{ id: number; name: string }[]>([]);
-  const [isLoadingDropdowns, setIsLoadingDropdowns] = useState(false);
-
-  const conditionTypeOptions = useMemo(
-    () => Object.entries(CONDITION_TYPE_LABELS).map(([v, l]) => ({ label: l, value: v })),
-    [],
+  const [selectedOptionIds, setSelectedOptionIds] = useState<number[]>(
+    rule.selectedOptions.map((o) => o.id),
   );
-  const vehicleTypeOptions = useMemo(
-    () => Object.entries(VEHICLE_TYPE_LABELS).map(([v, l]) => ({ label: l, value: v })),
-    [],
-  );
-  const brandOptions = useMemo(() => brands.map((b) => ({ label: b.name, value: b.name })), [brands]);
-  const supplierOptions = useMemo(() => suppliers.map((s) => ({ label: s.name, value: s.name })), [suppliers]);
+
+  const [availableConditions, setAvailableConditions] = useState<RuleConditionDTO[]>([]);
+  const [isLoadingConditions, setIsLoadingConditions] = useState(false);
 
   function setEditing(value: boolean) {
     setIsEditing(value);
@@ -93,25 +74,30 @@ export function EligibilityRuleDetailsCard({
 
   useEffect(() => {
     if (!isEditing) return;
-    setIsLoadingDropdowns(true);
-    Promise.all([getActiveBrands(), getActiveSuppliers()])
-      .then(([b, s]) => { setBrands(b); setSuppliers(s); })
-      .catch(() => toast.error("Failed to load brands and suppliers"))
-      .finally(() => setIsLoadingDropdowns(false));
+    setIsLoadingConditions(true);
+    getRuleConditions()
+      .then(setAvailableConditions)
+      .catch(() => toast.error("Failed to load conditions"))
+      .finally(() => setIsLoadingConditions(false));
   }, [isEditing]);
+
+  function toggleOption(optionId: number) {
+    setSelectedOptionIds((prev) =>
+      prev.includes(optionId) ? prev.filter((id) => id !== optionId) : [...prev, optionId],
+    );
+  }
 
   function handleCancel() {
     setLogicalOperator(rule.logicalOperator);
-    setOfferingMode(rule.offeringMode ?? "OPT_IN");
+    setOfferingMode(rule.offeringMode);
     setStatus(rule.active ? "ACTIVE" : "DRAFT");
     setDescription(rule.description || "");
-    setConditions(rule.conditions);
-    setCurrentCondition({ conditionType: "VEHICLE_TYPE", value: "" });
+    setSelectedOptionIds(rule.selectedOptions.map((o) => o.id));
     setEditing(false);
   }
 
   async function handleSave() {
-    if (conditions.length === 0) {
+    if (selectedOptionIds.length === 0) {
       toast.error("At least one condition is required");
       return;
     }
@@ -122,11 +108,7 @@ export function EligibilityRuleDetailsCard({
         depotId: rule.depotId,
         logicalOperator,
         offeringMode,
-        conditions: conditions.map((c) => ({
-          conditionType: c.conditionType,
-          value: c.value,
-          description: c.description,
-        })),
+        selectedOptionIds,
         description,
         active: status === "ACTIVE",
       };
@@ -141,91 +123,16 @@ export function EligibilityRuleDetailsCard({
     }
   }
 
-  function handleAddCondition() {
-    if (!currentCondition.conditionType || !currentCondition.value) {
-      toast.error("Please fill in all condition fields");
-      return;
-    }
-    setConditions([
-      ...conditions,
-      {
-        id: Math.random(),
-        conditionType: currentCondition.conditionType as ConditionType,
-        value: currentCondition.value,
-        description: currentCondition.description,
-      },
-    ]);
-    setCurrentCondition({ conditionType: "VEHICLE_TYPE", value: "" });
-  }
+  const groupedOptions = rule.selectedOptions.reduce(
+    (acc, opt) => {
+      if (!acc[opt.conditionDisplayName]) acc[opt.conditionDisplayName] = [];
+      acc[opt.conditionDisplayName].push(opt);
+      return acc;
+    },
+    {} as Record<string, RuleConditionOptionDTO[]>,
+  );
 
-  function renderConditionValueCombobox() {
-    const type = currentCondition.conditionType as ConditionType;
-
-    if (type === "VEHICLE_TYPE") {
-      return (
-        <Combobox
-          items={vehicleTypeOptions}
-          value={vehicleTypeOptions.find((o) => o.value === currentCondition.value) ?? null}
-          onValueChange={(item) => setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })}
-          itemToStringLabel={itemToStringLabel}
-          itemToStringValue={itemToStringValue}
-        >
-          <ComboboxInput placeholder="Search vehicle types" className="h-8 flex-1 [&_input]:text-[13px]" />
-          <ComboboxContent>
-            <ComboboxList>{(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}</ComboboxList>
-            <ComboboxEmpty>No results.</ComboboxEmpty>
-          </ComboboxContent>
-        </Combobox>
-      );
-    }
-
-    if (type === "BRAND") {
-      return (
-        <Combobox
-          items={brandOptions}
-          value={brandOptions.find((o) => o.value === currentCondition.value) ?? null}
-          onValueChange={(item) => setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })}
-          itemToStringLabel={itemToStringLabel}
-          itemToStringValue={itemToStringValue}
-          disabled={isLoadingDropdowns}
-        >
-          <ComboboxInput placeholder={isLoadingDropdowns ? "Loading..." : "Search brands"} className="h-8 flex-1 [&_input]:text-[13px]" />
-          <ComboboxContent>
-            <ComboboxList>{(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}</ComboboxList>
-            <ComboboxEmpty>No results.</ComboboxEmpty>
-          </ComboboxContent>
-        </Combobox>
-      );
-    }
-
-    if (type === "SUPPLIER") {
-      return (
-        <Combobox
-          items={supplierOptions}
-          value={supplierOptions.find((o) => o.value === currentCondition.value) ?? null}
-          onValueChange={(item) => setCurrentCondition({ ...currentCondition, value: item?.value ?? "" })}
-          itemToStringLabel={itemToStringLabel}
-          itemToStringValue={itemToStringValue}
-          disabled={isLoadingDropdowns}
-        >
-          <ComboboxInput placeholder={isLoadingDropdowns ? "Loading..." : "Search suppliers"} className="h-8 flex-1 [&_input]:text-[13px]" />
-          <ComboboxContent>
-            <ComboboxList>{(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}</ComboboxList>
-            <ComboboxEmpty>No results.</ComboboxEmpty>
-          </ComboboxContent>
-        </Combobox>
-      );
-    }
-
-    return (
-      <Input
-        placeholder="Enter value"
-        value={currentCondition.value || ""}
-        onChange={(e) => setCurrentCondition({ ...currentCondition, value: e.target.value })}
-        className="h-8 flex-1 text-[13px]"
-      />
-    );
-  }
+  const offeringModeBadge = OFFERING_MODE_BADGE[rule.offeringMode];
 
   const statusBadge = (
     <Badge
@@ -237,20 +144,30 @@ export function EligibilityRuleDetailsCard({
   );
 
   const viewConditions = (
-    <div className="flex w-full flex-col gap-1.5">
-      {rule.conditions.map((condition, idx) => (
-        <div key={idx} className="flex items-center gap-2">
-          {idx > 0 && (
-            <span className="w-7 shrink-0 text-center text-[11px] font-bold text-muted-foreground">
+    <div className="flex flex-col gap-1.5">
+      {Object.entries(groupedOptions).map(([groupName, opts], gIdx) => (
+        <div key={groupName} className="flex items-start gap-2">
+          {gIdx > 0 && (
+            <span className="mt-2 w-7 shrink-0 text-center text-[11px] font-bold text-muted-foreground">
               {rule.logicalOperator}
             </span>
           )}
-          {idx === 0 && <span className="w-7 shrink-0" />}
-          <div className="flex items-center gap-2 rounded border border-border bg-muted/50 px-2.5 py-1.5">
-            <Badge variant="outline" className="text-[11px]">
-              {CONDITION_TYPE_LABELS[condition.conditionType]}
+          {gIdx === 0 && <span className="w-7 shrink-0" />}
+          <div className="flex flex-1 flex-wrap items-center gap-1.5 rounded border border-border bg-muted/50 px-2.5 py-1.5">
+            <Badge variant="outline" className="shrink-0 text-[11px]">
+              {groupName}
             </Badge>
-            <span className="font-mono text-[12px] text-foreground">{condition.value}</span>
+            <span className="text-[11px] text-muted-foreground">is</span>
+            {opts.map((opt, oIdx) => (
+              <div key={opt.id} className="flex items-center gap-1.5">
+                {oIdx > 0 && (
+                  <span className="text-[11px] text-muted-foreground">or</span>
+                )}
+                <Badge variant="secondary" className="text-[11px]">
+                  {opt.displayName}
+                </Badge>
+              </div>
+            ))}
           </div>
         </div>
       ))}
@@ -258,67 +175,42 @@ export function EligibilityRuleDetailsCard({
   );
 
   const editConditions = (
-    <div className="flex w-full flex-col gap-2">
-      {conditions.map((condition, idx) => (
-        <div key={idx} className="flex items-start gap-2">
-          {idx > 0 && (
-            <span className="mt-2 w-7 shrink-0 text-center text-[11px] font-bold text-muted-foreground">
-              {logicalOperator}
+    <div className="flex flex-col gap-3">
+      {isLoadingConditions ? (
+        <span className="text-[13px] text-muted-foreground">Loading conditions…</span>
+      ) : (
+        availableConditions.map((group) => (
+          <div key={group.id} className="flex flex-col gap-1.5">
+            <span className="text-[11px] font-medium text-muted-foreground">
+              {group.displayName}
             </span>
-          )}
-          {idx === 0 && <span className="w-7 shrink-0" />}
-          <div className="flex flex-1 items-center justify-between gap-2 rounded border border-border bg-muted/50 px-2.5 py-1.5">
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-[11px]">
-                {CONDITION_TYPE_LABELS[condition.conditionType]}
-              </Badge>
-              <span className="font-mono text-[12px] text-foreground">{condition.value}</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {group.options.map((option, oIdx) => {
+                const isSelected = selectedOptionIds.includes(option.id);
+                return (
+                  <div key={option.id} className="flex items-center gap-1.5">
+                    {oIdx > 0 && (
+                      <span className="text-[11px] text-muted-foreground">or</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => toggleOption(option.id)}
+                      className={cn(
+                        "rounded-md border px-2.5 py-1 text-[12px] transition-colors",
+                        isSelected
+                          ? "border-primary bg-primary/10 font-medium text-primary"
+                          : "border-border bg-muted/30 text-muted-foreground hover:bg-muted/60",
+                      )}
+                    >
+                      {option.displayName}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="h-5 w-5 text-muted-foreground hover:text-destructive"
-              disabled={conditions.length === 1}
-              onClick={() => setConditions(conditions.filter((_, i) => i !== idx))}
-            >
-              <Trash2 size={12} />
-            </Button>
           </div>
-        </div>
-      ))}
-
-      {/* Add condition row */}
-      <div className="mt-1 flex gap-2">
-        <Combobox
-          items={conditionTypeOptions}
-          value={conditionTypeOptions.find((o) => o.value === currentCondition.conditionType) ?? null}
-          onValueChange={(item) =>
-            setCurrentCondition({ conditionType: (item?.value ?? "VEHICLE_TYPE") as ConditionType, value: "" })
-          }
-          itemToStringLabel={itemToStringLabel}
-          itemToStringValue={itemToStringValue}
-        >
-          <ComboboxInput placeholder="Type" className="h-8 w-36 [&_input]:text-[12px]" />
-          <ComboboxContent>
-            <ComboboxList>{(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}</ComboboxList>
-            <ComboboxEmpty>No results.</ComboboxEmpty>
-          </ComboboxContent>
-        </Combobox>
-        <div className="flex flex-1 gap-1">
-          {renderConditionValueCombobox()}
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            className="h-8 w-8 shrink-0"
-            disabled={!currentCondition.value}
-            onClick={handleAddCondition}
-          >
-            <Plus size={13} />
-          </Button>
-        </div>
-      </div>
+        ))
+      )}
     </div>
   );
 
@@ -353,7 +245,7 @@ export function EligibilityRuleDetailsCard({
           <RadioOptionGroup
             options={OFFERING_MODE_OPTIONS}
             value={offeringMode}
-            onChange={setOfferingMode}
+            onChange={(v) => setOfferingMode(v as OfferingMode)}
             idPrefix="edit-rule-offering-mode"
             size="sm"
           />
@@ -399,19 +291,16 @@ export function EligibilityRuleDetailsCard({
         {LOGICAL_OPERATOR_LABELS[rule.logicalOperator]}
       </EntityCardRow>
       <EntityCardRow label="Offering mode">
-        {rule.offeringMode ? (
-          <Badge
-            variant={OFFERING_MODE_BADGE_CONFIG[rule.offeringMode]?.variant}
-            className={OFFERING_MODE_BADGE_CONFIG[rule.offeringMode]?.className}
-          >
-            {OFFERING_MODE_LABELS[rule.offeringMode]}
-          </Badge>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        )}
+        <Badge variant="outline" className={offeringModeBadge.className}>
+          {offeringModeBadge.label}
+        </Badge>
       </EntityCardRow>
       <EntityCardRow label="Conditions" align="start">
-        {viewConditions}
+        {rule.selectedOptions.length > 0 ? (
+          viewConditions
+        ) : (
+          <span className="text-[13px] text-muted-foreground">—</span>
+        )}
       </EntityCardRow>
       <EntityCardRow label="Description" align="start">
         <span className="text-[13px] text-muted-foreground">{rule.description || "—"}</span>

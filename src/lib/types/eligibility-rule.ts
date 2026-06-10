@@ -1,21 +1,19 @@
 import type { OfferingMode } from "./product";
 
-export type VehicleType =
-  | "LIGHT_COMMERCIAL_VEHICLE"
-  | "TRUCK"
-  | "TRACTORHEAD"
-  | "TRAILER"
-  | "CONSTRUCTION_EQUIPMENT";
-
-export type ConditionType = "VEHICLE_TYPE" | "BRAND" | "SUPPLIER" | "COUNTRY";
-
 export type LogicalOperator = "AND" | "OR";
 
-export interface RuleCondition {
+export interface RuleConditionOptionDTO {
   id: number;
-  conditionType: ConditionType;
+  ruleConditionId: number;
+  conditionDisplayName: string;
   value: string;
-  description?: string;
+  displayName: string;
+}
+
+export interface RuleConditionDTO {
+  id: number;
+  displayName: string;
+  options: RuleConditionOptionDTO[];
 }
 
 export interface EligibilityRule {
@@ -25,8 +23,9 @@ export interface EligibilityRule {
   depotId: number;
   depotName: string;
   logicalOperator: LogicalOperator;
-  offeringMode?: OfferingMode;
-  conditions: RuleCondition[];
+  withinGroupLogicalOperator: "OR";
+  offeringMode: OfferingMode;
+  selectedOptions: RuleConditionOptionDTO[];
   description?: string;
   active: boolean;
   createdAt: string;
@@ -37,51 +36,21 @@ export interface CreateEligibilityRuleInput {
   productId: number;
   depotId: number;
   logicalOperator: LogicalOperator;
-  offeringMode?: OfferingMode;
-  conditions: CreateRuleConditionInput[];
+  offeringMode: OfferingMode;
+  selectedOptionIds: number[];
   description?: string;
   active: boolean;
-}
-
-export interface CreateRuleConditionInput {
-  conditionType: ConditionType;
-  value: string;
-  description?: string;
 }
 
 export interface UpdateEligibilityRuleInput {
   productId: number;
   depotId: number;
   logicalOperator: LogicalOperator;
-  offeringMode?: OfferingMode;
-  conditions: CreateRuleConditionInput[];
+  offeringMode: OfferingMode;
+  selectedOptionIds: number[];
   description?: string;
   active: boolean;
 }
-
-// Label mappings for UI display
-export const VEHICLE_TYPE_LABELS: Record<VehicleType, string> = {
-  LIGHT_COMMERCIAL_VEHICLE: "Light Commercial Vehicle",
-  TRUCK: "Truck",
-  TRACTORHEAD: "Tractorhead",
-  TRAILER: "Trailer",
-  CONSTRUCTION_EQUIPMENT: "Construction Equipment",
-};
-
-export const VEHICLE_TYPE_REVERSE_MAP: Record<string, VehicleType> = {
-  "Light Commercial Vehicle": "LIGHT_COMMERCIAL_VEHICLE",
-  Truck: "TRUCK",
-  Tractorhead: "TRACTORHEAD",
-  Trailer: "TRAILER",
-  "Construction Equipment": "CONSTRUCTION_EQUIPMENT",
-};
-
-export const CONDITION_TYPE_LABELS: Record<ConditionType, string> = {
-  VEHICLE_TYPE: "Vehicle Type",
-  BRAND: "Brand",
-  SUPPLIER: "Supplier",
-  COUNTRY: "Country",
-};
 
 export const LOGICAL_OPERATOR_LABELS: Record<LogicalOperator, string> = {
   AND: "AND",
@@ -137,9 +106,3 @@ export const OFFERING_MODE_OPTIONS = [
     indicatorClassName: "data-checked:border-badge-opt-out-fg data-checked:bg-badge-opt-out-fg",
   },
 ];
-
-export interface EligibilityRuleFilterOptions {
-  logicalOperators: LogicalOperator[];
-  conditionTypes: ConditionType[];
-  vehicleTypes: VehicleType[];
-}
