@@ -71,14 +71,7 @@ export default function EligibilityRulesPage() {
     }
   }, [refetchTrigger]);
 
-  const handleEligibilityRuleUpdate = useCallback((message: WebSocketMessage) => {
-    if (message.eventType === "UPDATE") {
-      toast.info("A rule was updated");
-    } else if (message.eventType === "CREATE") {
-      toast.success("A new rule was created");
-    } else if (message.eventType === "DELETE") {
-      toast.info("A rule was deleted");
-    }
+  const handleEligibilityRuleUpdate = useCallback((_message: WebSocketMessage) => {
     setRefetchTrigger((prev) => prev + 1);
   }, []);
 

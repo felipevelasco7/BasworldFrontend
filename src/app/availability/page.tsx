@@ -117,14 +117,7 @@ export default function AvailabilityPage() {
     }
   }, [refetchTrigger]);
 
-  const handleAvailabilityWebSocketUpdate = useCallback((message: WebSocketMessage) => {
-    if (message.eventType === "UPDATE") {
-      toast.info("A product was updated");
-    } else if (message.eventType === "CREATE") {
-      toast.success("A new product was created");
-    } else if (message.eventType === "DELETE") {
-      toast.info("A product was deleted");
-    }
+  const handleAvailabilityWebSocketUpdate = useCallback((_message: WebSocketMessage) => {
     setRefetchTrigger((prev) => prev + 1);
   }, []);
   useWebSocketContext(["PRODUCT_DEPOT"], handleAvailabilityWebSocketUpdate, true);

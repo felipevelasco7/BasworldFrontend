@@ -78,14 +78,7 @@ export default function CategoriesPage() {
     }
   }, [refetchTrigger]);
 
-  const handleCategoryWebSocketUpdate = useCallback((message: WebSocketMessage) => {
-    if (message.eventType === "UPDATE") {
-      toast.info("A category was updated");
-    } else if (message.eventType === "CREATE") {
-      toast.success("A new category was created");
-    } else if (message.eventType === "DELETE") {
-      toast.info("A category was deleted");
-    }
+  const handleCategoryWebSocketUpdate = useCallback((_message: WebSocketMessage) => {
     setRefetchTrigger((prev) => prev + 1);
   }, []);
 

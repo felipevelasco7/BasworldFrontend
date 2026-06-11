@@ -93,14 +93,7 @@ export default function ProductsPage() {
     }
   }, [refetchTrigger]);
 
-  const handleProductWebSocketUpdate = useCallback((message: WebSocketMessage) => {
-    if (message.eventType === "UPDATE") {
-      toast.info("A product was updated");
-    } else if (message.eventType === "CREATE") {
-      toast.success("A new product was created");
-    } else if (message.eventType === "DELETE") {
-      toast.info("A product was deleted");
-    }
+  const handleProductWebSocketUpdate = useCallback((_message: WebSocketMessage) => {
     setRefetchTrigger((prev) => prev + 1);
   }, []);
 

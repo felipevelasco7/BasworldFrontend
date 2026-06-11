@@ -61,14 +61,7 @@ export default function DepotsPage() {
     }
   }, [refetchTrigger]);
 
-  const handleDepotWebSocketUpdate = useCallback((message: WebSocketMessage) => {
-    if (message.eventType === "UPDATE") {
-      toast.info("A depot/country was updated");
-    } else if (message.eventType === "CREATE") {
-      toast.success("A new depot/country was created");
-    } else if (message.eventType === "DELETE") {
-      toast.info("A depot/country was deleted");
-    }
+  const handleDepotWebSocketUpdate = useCallback((_message: WebSocketMessage) => {
     setRefetchTrigger((prev) => prev + 1);
   }, []);
 
