@@ -102,7 +102,8 @@ export function useWebSocket(options: UseWebSocketOptions) {
       const { Client } = await import("@stomp/stompjs");
       const SockJS = (await import("sockjs-client")).default;
 
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8080";
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api";
+      const backendUrl = apiUrl.replace(/\/api$/, "");
       const sockJSUrl = `${backendUrl}/ws`;
 
       log(`Connecting via SockJS at: ${sockJSUrl}`);
