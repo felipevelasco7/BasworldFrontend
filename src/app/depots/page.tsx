@@ -61,15 +61,7 @@ export default function DepotsPage() {
     }
   }, [refetchTrigger]);
 
-  const handleDepotWebSocketUpdate = useCallback((message: WebSocketMessage) => {
-    console.log("Depot/Country update:", message);
-    if (message.eventType === "UPDATE") {
-      toast.info("A depot/country was updated");
-    } else if (message.eventType === "CREATE") {
-      toast.success("A new depot/country was created");
-    } else if (message.eventType === "DELETE") {
-      toast.info("A depot/country was deleted");
-    }
+  const handleDepotWebSocketUpdate = useCallback((_message: WebSocketMessage) => {
     setRefetchTrigger((prev) => prev + 1);
   }, []);
 
@@ -82,10 +74,7 @@ export default function DepotsPage() {
       setCountries(countryData);
       setDepots(depotData);
     } catch (error) {
-      toast.error("We couldn't load depots.", {
-        description: error instanceof Error ? error.message : "Please try again in a moment.",
-      });
-      console.error(error);
+      toast.error("We couldn't load depots.");
     } finally {
       setIsLoading(false);
     }
@@ -119,7 +108,6 @@ export default function DepotsPage() {
       setSelected({ depot: fullDepot, country, editMode });
     } catch (error) {
       toast.error("We couldn't load this depot. Please try again.");
-      console.error(error);
     }
   }
 
@@ -130,9 +118,7 @@ export default function DepotsPage() {
       toast.success("Depot deleted");
       setSelected(null);
     } catch (error) {
-      toast.error("We couldn't delete the depot.", {
-        description: error instanceof Error ? error.message : "Please try again in a moment.",
-      });
+      toast.error("We couldn't delete the depot.");
     }
   }
 
@@ -149,9 +135,7 @@ export default function DepotsPage() {
 
       toast.success("Country deleted");
     } catch (error) {
-      toast.error("We couldn't delete the country.", {
-        description: error instanceof Error ? error.message : "Please try again in a moment.",
-      });
+      toast.error("We couldn't delete the country.");
     }
   }
 
@@ -396,7 +380,9 @@ export default function DepotsPage() {
                       setSelected((prev) => prev && { ...prev, depot: fresh });
                       setDepots((prev) => prev.map((d) => (d.id === fresh.id ? fresh : d)));
                     })
-                    .catch(console.error);
+                    .catch((error) => {
+                      toast.error("Failed to refresh depot details");
+                    });
                 }}
               />
             </div>

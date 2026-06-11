@@ -12,7 +12,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { RadioOptionGroup, type RadioOption } from "@/components/shared/radio-option-group";
+import { RadioOptionGroup, ENTITY_STATUS_OPTIONS } from "@/components/shared/radio-option-group";
 import { EntityCard, EntityCardNameInput, EntityCardRow } from "@/components/shared/entity-card";
 import { PRODUCT_TYPE_LABELS, PRODUCT_TYPE_LABEL_TO_ENUM } from "@/lib/types/product";
 import { Badge } from "@/components/ui/badge";
@@ -22,26 +22,6 @@ type FormValues = {
   productType: string;
   status: CategoryStatus;
 };
-
-const STATUS_OPTIONS: RadioOption<CategoryStatus>[] = [
-  {
-    value: "ACTIVE",
-    label: "Active",
-    selectedClassName: "border-primary bg-secondary text-secondary-foreground",
-  },
-  {
-    value: "DRAFT",
-    label: "Draft",
-    selectedClassName: "border-status-draft bg-status-draft-subtle text-status-draft",
-    indicatorClassName: "data-checked:border-status-draft data-checked:bg-status-draft",
-  },
-  {
-    value: "ARCHIVED",
-    label: "Archived",
-    selectedClassName: "border-muted-foreground bg-muted text-foreground",
-    indicatorClassName: "data-checked:border-muted-foreground data-checked:bg-muted-foreground",
-  },
-];
 
 const PRODUCT_TYPE_LABEL_LIST = Object.values(PRODUCT_TYPE_LABELS);
 
@@ -146,7 +126,7 @@ export function CategoryForm(props: CategoryFormProps) {
         control={control}
         render={({ field }) => (
           <RadioOptionGroup
-            options={STATUS_OPTIONS}
+            options={ENTITY_STATUS_OPTIONS}
             value={field.value}
             onChange={field.onChange}
             idPrefix="category-status"

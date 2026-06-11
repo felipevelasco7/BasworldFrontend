@@ -22,11 +22,13 @@
  */
 import { FormSteps } from "@/components/shared/form-steps";
 import { PageHeader } from "@/components/shared/page-header";
+import { cn } from "@/lib/utils";
 
 type CreateFormLayoutProps = {
   title: string;
   description: string;
-  currentStep: number;
+  /** When provided, renders the FormSteps sidebar. Omit for standalone (non-flow) create pages. */
+  currentStep?: number;
   children: React.ReactNode;
 };
 
@@ -46,10 +48,17 @@ export function CreateFormLayout({
       <div className="flex flex-col gap-8">
         <PageHeader title={title} description={description} />
 
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-start">
-          <div className="lg:order-2">
-            <FormSteps currentStep={currentStep} />
-          </div>
+        <div
+          className={cn(
+            "flex flex-col gap-2",
+            currentStep !== undefined && "lg:flex-row lg:items-start",
+          )}
+        >
+          {currentStep !== undefined && (
+            <div className="lg:order-2">
+              <FormSteps currentStep={currentStep} />
+            </div>
+          )}
           <div className="min-w-0 flex-1 lg:order-1">{children}</div>
         </div>
       </div>

@@ -69,7 +69,7 @@ const ACTION_CARDS = [
     title: "Add Eligibility Rules",
     description:
       "Define conditions that determine whether this product is applicable for a given vehicle or context.",
-    href: "/eligibility-rules/create",
+    href: "/eligibility-rules/create?fromFlow=true",
     lockedNote: "Assign to a depot first before configuring eligibility rules.",
   },
 ];
@@ -81,6 +81,8 @@ type StepCompletedPanelProps = {
   description: string;
   /** Appended to the availability card href when present */
   productId?: number;
+  /** Appended to the eligibility rules card href alongside productId when present */
+  depotId?: number;
   /** If provided, called instead of router.push when clicking Configure Availability */
   onConfigureAvailability?: () => void;
 };
@@ -90,6 +92,7 @@ export function StepCompletedPanel({
   title,
   description,
   productId,
+  depotId,
   onConfigureAvailability,
 }: StepCompletedPanelProps) {
   const router = useRouter();
@@ -191,8 +194,16 @@ export function StepCompletedPanel({
               lockedNote,
             }) => {
               const state = getCardState(forStep);
-              const resolvedHref =
-                forStep === 2 && productId ? `${href}?productId=${productId}` : href;
+              const resolvedHref = (() => {
+                if (forStep === 2 && productId) return `${href}?productId=${productId}`;
+                if (forStep === 3) {
+                  const params = new URLSearchParams({ fromFlow: "true" });
+                  if (productId) params.set("productId", String(productId));
+                  if (depotId) params.set("depotId", String(depotId));
+                  return `${href}?${params}`;
+                }
+                return href;
+              })();
 
               const handleClick = () => {
                 if (state === "locked" || state === "configured") return;
