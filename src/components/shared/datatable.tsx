@@ -46,7 +46,7 @@ import {
   TableRow,
   TableCell,
 } from "@/components/ui/table";
-import { Badge } from "../ui/badge";
+import { Badge } from "@/components/ui/badge";
 
 export type Column<T> = {
   header: string;

@@ -1,5 +1,4 @@
 "use client";
-// ACTUAL VERSION THAT DOESNT WORK THE FILTER STATUS
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -8,15 +7,13 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/page-header";
 import SearchFilter from "@/components/shared/productfilter";
 import { Column } from "@/components/shared/datatable";
-import { EligibilityRuleDetailsCard } from "@/components/eligibility-rules/eligibility-rule-details-card";
-import { EligibilityRuleRow } from "@/components/eligibility-rules/eligibility-rule-row";
+import { EligibilityRuleDetailsCard } from "@/app/eligibility-rules/_components/eligibility-rule-details-card";
+import { EligibilityRuleRow } from "@/app/eligibility-rules/_components/eligibility-rule-row";
 import type { EligibilityRule, FilterOptions } from "@/lib/types";
 import {
   getEligibilityRules,
   getEligibilityRuleById,
   deleteEligibilityRule,
-  activateEligibilityRule,
-  deactivateEligibilityRule,
 } from "@/lib/api/eligibility-rules";
 import { useWebSocketContext, WebSocketMessage } from "@/context/websocket-context";
 
@@ -64,23 +61,17 @@ export default function EligibilityRulesPage() {
   useEffect(() => {
     if (refetchTrigger > 0) {
       getEligibilityRules()
-        .then(setRules)
-        .catch((error) => {
-          console.error(error);
+        .then((data) => {
+          setAllRules(data);
+          setRules(data);
+        })
+        .catch(() => {
           toast.error("Failed to refresh eligibility rules");
         });
     }
   }, [refetchTrigger]);
 
-  const handleEligibilityRuleUpdate = useCallback((message: WebSocketMessage) => {
-    console.log("Rule update:", message);
-    if (message.eventType === "UPDATE") {
-      toast.info("A rule was updated");
-    } else if (message.eventType === "CREATE") {
-      toast.success("A new rule was created");
-    } else if (message.eventType === "DELETE") {
-      toast.info("A rule was deleted");
-    }
+  const handleEligibilityRuleUpdate = useCallback((_message: WebSocketMessage) => {
     setRefetchTrigger((prev) => prev + 1);
   }, []);
 
@@ -93,10 +84,7 @@ export default function EligibilityRulesPage() {
       setAllRules(rulesData);
       setRules(rulesData);
     } catch (error) {
-      toast.error("We couldn't load eligibility rules.", {
-        description: error instanceof Error ? error.message : "Please try again in a moment.",
-      });
-      console.error(error);
+      toast.error("We couldn't load eligibility rules.");
     } finally {
       setIsLoading(false);
     }
@@ -131,7 +119,6 @@ export default function EligibilityRulesPage() {
   }
 
   function handleFiltersChange(newFilters: Record<string, string>) {
-    console.log("filters received:", newFilters); // check what status value actually is
     setFilters(newFilters);
     applyFilters(newFilters, allRules);
   }
@@ -145,7 +132,6 @@ export default function EligibilityRulesPage() {
       setIsRuleEditing(false);
     } catch (error) {
       toast.error("We couldn't load this rule. Please try again.");
-      console.error(error);
     } finally {
       setIsLoadingDetails(false);
     }
@@ -165,7 +151,6 @@ export default function EligibilityRulesPage() {
 
       applyFilters(filters, allNewRules);
     } catch (error) {
-      console.error(error);
       toast.error("Failed to refresh rules");
     }
   }
@@ -211,7 +196,7 @@ export default function EligibilityRulesPage() {
       {/* Rules Grid */}
       <div className="space-y-3">
         {rules.length === 0 ? (
-          <div className="border rounded-lg bg-white p-8 text-center text-muted-foreground">
+          <div className="border rounded-lg bg-card p-8 text-center text-muted-foreground">
             No eligibility rules found
           </div>
         ) : (
@@ -229,35 +214,8 @@ export default function EligibilityRulesPage() {
                   setIsRuleEditing(true);
                 } catch (error) {
                   toast.error("We couldn't load this rule. Please try again.");
-                  console.error(error);
                 } finally {
                   setIsLoadingDetails(false);
-                }
-              }}
-              onToggleStatus={async () => {
-                try {
-                  if (rule.active) {
-                    await deactivateEligibilityRule(rule.id);
-                    toast.success("Rule deactivated");
-                  } else {
-                    await activateEligibilityRule(rule.id);
-                    toast.success("Rule activated");
-                  }
-                  await refreshRuleAfterUpdate();
-                } catch (error) {
-                  toast.error("We couldn't update the rule.", {
-                    description: error instanceof Error ? error.message : "Please try again.",
-                  });
-                }
-              }}
-              onAddCondition={async () => {
-                try {
-                  const fullRule = await getEligibilityRuleById(rule.id);
-                  setSelectedRule(fullRule);
-                  setOpenInEditMode(true);
-                  setIsRuleEditing(true);
-                } catch (error) {
-                  toast.error("We couldn't load this rule. Please try again.");
                 }
               }}
               onDelete={async () => {
@@ -268,9 +226,7 @@ export default function EligibilityRulesPage() {
                   setSelectedRule(null);
                   toast.success("Eligibility rule deleted");
                 } catch (error) {
-                  toast.error("We couldn't delete the rule.", {
-                    description: error instanceof Error ? error.message : "Please try again.",
-                  });
+                  toast.error("We couldn't delete the rule.");
                 }
               }}
             />
@@ -293,6 +249,7 @@ export default function EligibilityRulesPage() {
                 initialEditing={openInEditMode}
                 onClose={() => setSelectedRule(null)}
                 onUpdated={refreshRuleAfterUpdate}
+                onEditingChange={setIsRuleEditing}
               />
             </div>
           </div>

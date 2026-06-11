@@ -142,7 +142,6 @@ export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number
         setDisplaySubcategoryName("");
       })
       .catch(() => {
-        console.error("Failed to fetch categories:");
         toast.error("Failed to load categories");
       });
   }, [selectedProductType, setValue]);
@@ -358,7 +357,6 @@ export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number
                           </ComboboxEmpty>
                         </ComboboxContent>
                       </Combobox>
-                      <input type="hidden" value={field.value || ""} />
                       <Button
                         type="button"
                         size="sm"
@@ -420,7 +418,6 @@ export function CreateProductForm({ onSuccess }: { onSuccess: (productId: number
                           </ComboboxEmpty>
                         </ComboboxContent>
                       </Combobox>
-                      <input type="hidden" value={field.value || ""} />
                       <Button
                         type="button"
                         size="sm"

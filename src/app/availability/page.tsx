@@ -17,7 +17,7 @@ import {
   getFilterOptions,
   getFilteredProductAvailability,
   deleteProductAvailability,
-} from "../../lib/api/products";
+} from "@/lib/api/products";
 import { useWebSocketContext, WebSocketMessage } from "@/context/websocket-context";
 
 const productAvailabilityColumns: Column<ProductAvailability>[] = [
@@ -100,9 +100,7 @@ export default function AvailabilityPage() {
         setAvailability(availabilityData);
         setFilterOptions(options);
       } catch (error) {
-        toast.error("Failed to load availability", {
-          description: error instanceof Error ? error.message : "Something went wrong.",
-        });
+        toast.error("Failed to load availability");
       }
     }
 
@@ -114,22 +112,12 @@ export default function AvailabilityPage() {
       getProductAvailability()
         .then(setAvailability)
         .catch((error) => {
-          console.error(error);
           toast.error("Failed to refresh availability");
         });
     }
   }, [refetchTrigger]);
 
-  const handleAvailabilityWebSocketUpdate = useCallback((message: WebSocketMessage) => {
-    console.log("Availability-related update from WebSocket:", message);
-
-    if (message.eventType === "UPDATE") {
-      toast.info("A product was updated");
-    } else if (message.eventType === "CREATE") {
-      toast.success("A new product was created");
-    } else if (message.eventType === "DELETE") {
-      toast.info("A product was deleted");
-    }
+  const handleAvailabilityWebSocketUpdate = useCallback((_message: WebSocketMessage) => {
     setRefetchTrigger((prev) => prev + 1);
   }, []);
   useWebSocketContext(["PRODUCT_DEPOT"], handleAvailabilityWebSocketUpdate, true);
@@ -176,7 +164,6 @@ export default function AvailabilityPage() {
         setSelectedAvailability(updatedAvailability);
       }
     } catch (error) {
-      console.error(error);
       toast.error("Failed to refresh availability");
     }
   }
@@ -190,9 +177,7 @@ export default function AvailabilityPage() {
       toast.success("Availability deleted");
       setSelectedAvailability(null);
     } catch (error) {
-      toast.error("Failed to delete availability", {
-        description: error instanceof Error ? error.message : "Something went wrong.",
-      });
+      toast.error("Failed to delete availability");
     }
   }
 
