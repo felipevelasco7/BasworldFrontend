@@ -116,7 +116,8 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       const { Client } = await import("@stomp/stompjs");
       const SockJS = (await import("sockjs-client")).default;
 
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8080";
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api";
+      const backendUrl = apiUrl.replace(/\/api$/, "");
       const sockJSUrl = `${backendUrl}/ws`;
 
       const client = new Client({
@@ -238,8 +239,22 @@ export function useWebSocketContext(
     throw new Error("useWebSocketContext must be used within WebSocketProvider");
   }
 
+  // Keep a ref to the latest handler so the stable wrapper always calls the current version
+  // without triggering re-subscription when the handler reference changes.
+  const onMessageRef = useRef(onMessage);
   useEffect(() => {
-    const unsubscribe = context.subscribe(entityTypes, onMessage, debug);
-    return unsubscribe;
-  }, [context, entityTypes, onMessage, debug]);
+    onMessageRef.current = onMessage;
+  });
+
+  const stableHandler = useCallback((msg: WebSocketMessage) => {
+    onMessageRef.current(msg);
+  }, []);
+
+  // Serialize to a string so inline array literals don't cause re-subscription on every render.
+  const entityTypesStr = Array.isArray(entityTypes) ? entityTypes.join(",") : entityTypes;
+
+  useEffect(() => {
+    const types = entityTypesStr.split(",");
+    return context.subscribe(types, stableHandler, debug);
+  }, [context, entityTypesStr, stableHandler, debug]);
 }
