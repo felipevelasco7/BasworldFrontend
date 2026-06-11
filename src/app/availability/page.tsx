@@ -88,8 +88,6 @@ export default function AvailabilityPage() {
   const [isAvailabilityEditing, setIsAvailabilityEditing] = useState(false);
   const [openInEditMode, setOpenInEditMode] = useState(false);
 
-  const [refetchTrigger, setRefetchTrigger] = useState(0);
-
   useEffect(() => {
     async function loadData() {
       try {
@@ -107,18 +105,26 @@ export default function AvailabilityPage() {
     loadData();
   }, []);
 
-  useEffect(() => {
-    if (refetchTrigger > 0) {
-      getProductAvailability()
-        .then(setAvailability)
-        .catch((error) => {
-          toast.error("Failed to refresh availability");
-        });
+  const handleAvailabilityWebSocketUpdate = useCallback((message: WebSocketMessage) => {
+    const { eventType, data } = message;
+    if (eventType === "DELETE") {
+      const { productId, depotId } = data as { productId: number; depotId: number };
+      setAvailability((prev) =>
+        prev.filter((a) => !(a.productId === productId && a.depotId === depotId)),
+      );
+    } else if (eventType === "CREATE") {
+      const item = data as ProductAvailability;
+      setAvailability((prev) =>
+        prev.some((a) => a.productId === item.productId && a.depotId === item.depotId)
+          ? prev
+          : [...prev, item],
+      );
+    } else if (eventType === "UPDATE") {
+      const item = data as ProductAvailability;
+      setAvailability((prev) =>
+        prev.map((a) => (a.productId === item.productId && a.depotId === item.depotId ? item : a)),
+      );
     }
-  }, [refetchTrigger]);
-
-  const handleAvailabilityWebSocketUpdate = useCallback((_message: WebSocketMessage) => {
-    setRefetchTrigger((prev) => prev + 1);
   }, []);
   useWebSocketContext(["PRODUCT_DEPOT"], handleAvailabilityWebSocketUpdate, true);
 

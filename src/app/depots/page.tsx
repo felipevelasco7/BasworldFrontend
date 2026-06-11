@@ -49,20 +49,36 @@ export default function DepotsPage() {
   const [countryFilter, setCountryFilter] = useState<string | null>(null);
   const [openCountries, setOpenCountries] = useState<Record<number, boolean>>({});
 
-  const [refetchTrigger, setRefetchTrigger] = useState(0);
-
   useEffect(() => {
     void loadData();
   }, []);
 
-  useEffect(() => {
-    if (refetchTrigger > 0) {
-      loadData();
+  const handleDepotWebSocketUpdate = useCallback((message: WebSocketMessage) => {
+    const { eventType, entityType, data } = message;
+    if (entityType === "COUNTRY") {
+      if (eventType === "DELETE") {
+        const id = data as number;
+        setCountries((prev) => prev.filter((c) => c.id !== id));
+        setDepots((prev) => prev.filter((d) => d.countryId !== id));
+      } else if (eventType === "CREATE") {
+        const country = data as Country;
+        setCountries((prev) => (prev.some((c) => c.id === country.id) ? prev : [...prev, country]));
+      } else if (eventType === "UPDATE") {
+        const country = data as Country;
+        setCountries((prev) => prev.map((c) => (c.id === country.id ? country : c)));
+      }
+    } else if (entityType === "DEPOT") {
+      if (eventType === "DELETE") {
+        const id = data as number;
+        setDepots((prev) => prev.filter((d) => d.id !== id));
+      } else if (eventType === "CREATE") {
+        const depot = data as Depot;
+        setDepots((prev) => (prev.some((d) => d.id === depot.id) ? prev : [...prev, depot]));
+      } else if (eventType === "UPDATE") {
+        const depot = data as Depot;
+        setDepots((prev) => prev.map((d) => (d.id === depot.id ? depot : d)));
+      }
     }
-  }, [refetchTrigger]);
-
-  const handleDepotWebSocketUpdate = useCallback((_message: WebSocketMessage) => {
-    setRefetchTrigger((prev) => prev + 1);
   }, []);
 
   useWebSocketContext(["DEPOT", "COUNTRY"], handleDepotWebSocketUpdate, true);

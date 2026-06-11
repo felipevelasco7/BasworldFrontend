@@ -68,8 +68,6 @@ export default function ProductsPage() {
   const [isProductEditing, setIsProductEditing] = useState(false);
   const [openInEditMode, setOpenInEditMode] = useState(false);
 
-  const [refetchTrigger, setRefetchTrigger] = useState(0);
-
   useEffect(() => {
     async function loadData() {
       try {
@@ -83,18 +81,18 @@ export default function ProductsPage() {
     loadData();
   }, []);
 
-  useEffect(() => {
-    if (refetchTrigger > 0) {
-      getProducts()
-        .then(setProducts)
-        .catch((error) => {
-          toast.error("Failed to refresh products");
-        });
+  const handleProductWebSocketUpdate = useCallback((message: WebSocketMessage) => {
+    const { eventType, data } = message;
+    if (eventType === "DELETE") {
+      const id = data as number;
+      setProducts((prev) => prev.filter((p) => p.id !== id));
+    } else if (eventType === "CREATE") {
+      const product = data as Product;
+      setProducts((prev) => (prev.some((p) => p.id === product.id) ? prev : [...prev, product]));
+    } else if (eventType === "UPDATE") {
+      const product = data as Product;
+      setProducts((prev) => prev.map((p) => (p.id === product.id ? product : p)));
     }
-  }, [refetchTrigger]);
-
-  const handleProductWebSocketUpdate = useCallback((_message: WebSocketMessage) => {
-    setRefetchTrigger((prev) => prev + 1);
   }, []);
 
   useWebSocketContext("PRODUCT", handleProductWebSocketUpdate, true);

@@ -62,24 +62,55 @@ export default function CategoriesPage() {
   const [productTypeFilter, setProductTypeFilter] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
 
-  const [refetchTrigger, setRefetchTrigger] = useState(0);
-
   useEffect(() => {
     void loadCategories();
   }, []);
 
-  useEffect(() => {
-    if (refetchTrigger > 0) {
-      getCategories()
-        .then(setCategories)
-        .catch(() => {
-          toast.error("Failed to refresh categories");
-        });
+  const handleCategoryWebSocketUpdate = useCallback((message: WebSocketMessage) => {
+    const { eventType, entityType, data } = message;
+    if (entityType === "SUBCATEGORY") {
+      if (eventType === "DELETE") {
+        const id = data as number;
+        setCategories((prev) =>
+          prev.map((c) => ({
+            ...c,
+            subcategories: (c.subcategories ?? []).filter((s) => s.id !== id),
+          })),
+        );
+      } else if (eventType === "CREATE") {
+        const sub = data as Subcategory;
+        setCategories((prev) =>
+          prev.map((c) => {
+            if (c.id !== sub.categoryId) return c;
+            if ((c.subcategories ?? []).some((s) => s.id === sub.id)) return c;
+            return { ...c, subcategories: [...(c.subcategories ?? []), sub] };
+          }),
+        );
+      } else if (eventType === "UPDATE") {
+        const sub = data as Subcategory;
+        setCategories((prev) =>
+          prev.map((c) =>
+            c.id !== sub.categoryId
+              ? c
+              : {
+                  ...c,
+                  subcategories: (c.subcategories ?? []).map((s) => (s.id === sub.id ? sub : s)),
+                },
+          ),
+        );
+      }
+    } else if (entityType === "CATEGORY") {
+      if (eventType === "DELETE") {
+        const id = data as number;
+        setCategories((prev) => prev.filter((c) => c.id !== id));
+      } else if (eventType === "CREATE") {
+        const cat = data as Category;
+        setCategories((prev) => (prev.some((c) => c.id === cat.id) ? prev : [...prev, cat]));
+      } else if (eventType === "UPDATE") {
+        const cat = data as Category;
+        setCategories((prev) => prev.map((c) => (c.id === cat.id ? cat : c)));
+      }
     }
-  }, [refetchTrigger]);
-
-  const handleCategoryWebSocketUpdate = useCallback((_message: WebSocketMessage) => {
-    setRefetchTrigger((prev) => prev + 1);
   }, []);
 
   useWebSocketContext(["CATEGORY", "SUBCATEGORY"], handleCategoryWebSocketUpdate, true);

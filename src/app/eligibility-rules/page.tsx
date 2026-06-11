@@ -43,8 +43,6 @@ export default function EligibilityRulesPage() {
 
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [refetchTrigger, setRefetchTrigger] = useState(0);
-
   // Build filter options from data
   const filterOptions: FilterOptions = {
     statuses: ["Active", "Draft"] as unknown as FilterOptions["statuses"],
@@ -58,21 +56,21 @@ export default function EligibilityRulesPage() {
     loadData();
   }, []);
 
-  useEffect(() => {
-    if (refetchTrigger > 0) {
-      getEligibilityRules()
-        .then((data) => {
-          setAllRules(data);
-          setRules(data);
-        })
-        .catch(() => {
-          toast.error("Failed to refresh eligibility rules");
-        });
-    }
-  }, [refetchTrigger]);
-
-  const handleEligibilityRuleUpdate = useCallback((_message: WebSocketMessage) => {
-    setRefetchTrigger((prev) => prev + 1);
+  const handleEligibilityRuleUpdate = useCallback((message: WebSocketMessage) => {
+    const { eventType, data } = message;
+    const transform = (prev: EligibilityRule[]): EligibilityRule[] => {
+      if (eventType === "DELETE") {
+        const id = data as number;
+        return prev.filter((r) => r.id !== id);
+      }
+      const rule = data as EligibilityRule;
+      if (eventType === "CREATE") {
+        return prev.some((r) => r.id === rule.id) ? prev : [...prev, rule];
+      }
+      return prev.map((r) => (r.id === rule.id ? rule : r));
+    };
+    setAllRules(transform);
+    setRules(transform);
   }, []);
 
   useWebSocketContext("ELIGIBILITY_RULE", handleEligibilityRuleUpdate, true);
